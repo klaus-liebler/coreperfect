@@ -39,4 +39,10 @@ public interface IAnmeldeBruecke
 
     /// <summary>Eintrag im Protokoll der Anwendung (ohne Personendaten im Text).</summary>
     Task ProtokollierenAsync(string art, Guid? konto, string text, CancellationToken abbruch = default);
+
+    /// <summary>
+    /// Ein Zugang wurde in der Verwaltung gesperrt oder entsperrt. Die Anmeldung sperrt ohnehin; hier kann die Anwendung die Sperre in ihren eigenen
+    /// Daten festhalten (z. B. keine Mitteilungen mehr an gesperrte Zugänge). Ohne Überschreiben geschieht nichts.
+    /// </summary>
+    Task GesperrtAsync(Guid konto, bool gesperrt, CancellationToken abbruch = default) => Task.CompletedTask;
 }

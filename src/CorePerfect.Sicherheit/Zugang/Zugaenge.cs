@@ -214,6 +214,7 @@ public sealed class Zugaenge(UserManager<Anmeldekonto> identitaet, IAnmeldeBruec
         var konto = await SicherstellenAsync(fach);
         await identitaet.SetLockoutEndDateAsync(konto, sperren ? DateTimeOffset.MaxValue : null);
         await identitaet.UpdateSecurityStampAsync(konto);   // offene Sitzungen enden
+        await bruecke.GesperrtAsync(kontoId, sperren);
         await bruecke.ProtokollierenAsync(sperren ? "Anmeldung.Gesperrt" : "Anmeldung.Entsperrt", kontoId, sperren ? "Zugang gesperrt" : "Zugang entsperrt");
     }
 
