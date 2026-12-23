@@ -672,6 +672,12 @@ msgstr "لا توجد نفقات بانتظار الموافقة."
 msgid "Person"
 msgstr "الشخص"
 
+#. {0} = z.Zweck
+#: Components/Auslagen/Auslagenpruefung.razor:10
+#, csharp-format, maschinell
+msgid "{0} (verzichtet auf Erstattung)"
+msgstr "{0} (تنازل عن الاسترداد)"
+
 #: Components/Auslagen/Auslagenpruefung.razor:11
 #: Components/Kalender.razor:143
 #: Components/Pruefliste.razor:18
@@ -752,6 +758,11 @@ msgstr "سُحبت"
 
 #: Components/Auslagen/Auslagentexte.cs:20
 #, maschinell
+msgid "gespendet"
+msgstr "تم التبرع به"
+
+#: Components/Auslagen/Auslagentexte.cs:21
+#, maschinell
 msgid "wartet auf Freigabe"
 msgstr "بانتظار الموافقة"
 
@@ -770,22 +781,46 @@ msgstr "تقديم نفقة"
 msgid "Noch keine Auslagen. Wer etwas für die Gemeinschaft bezahlt hat, bekommt das Geld hier zurück: Beleg fotografieren, Betrag eintragen, fertig."
 msgstr "لا توجد نفقات بعد. من دفع شيئًا من أجل المجموعة يسترد ماله هنا: صوّر الإيصال، أدخل المبلغ، وانتهى الأمر."
 
+#. {0} = verzicht.ToString("d")
+#: Components/Auslagen/EigeneAuslagen.razor:31
+#, csharp-format, maschinell
+msgid "Auf die Erstattung verzichtet am {0}, der Betrag wird gespendet."
+msgstr "تم التنازل عن الاسترداد في {0}، ويجري التبرع بالمبلغ."
+
 #. {0} = z.Zweck
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, csharp-format, maschinell
 msgid "{0} zurückziehen"
 msgstr "سحب {0}"
 
 #. {0} = z.Zweck
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, csharp-format, maschinell
 msgid "„{0}“ zurückziehen? Dann wird nichts erstattet."
 msgstr "سحب «{0}»؟ عندها لن يُسترد أي مبلغ."
 
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, maschinell
 msgid "Zurückziehen"
 msgstr "سحب"
+
+#. {0} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, csharp-format, maschinell
+msgid "Auf die Erstattung von „{0}“ verzichten"
+msgstr "التنازل عن استرداد «{0}»"
+
+#. {0} = Auslagentexte.Betrag(z.BetragCent)
+#. {1} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, csharp-format, maschinell
+msgid "{0} für „{1}“ spenden? Dann wird nichts erstattet. Verzichten ist freiwillig."
+msgstr "هل تريد التبرع بمبلغ {0} مقابل «{1}»؟ لن يُسترد أي مبلغ. التنازل طوعي."
+
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, maschinell
+msgid "Verzichten und spenden"
+msgstr "التنازل والتبرع"
 
 #: Components/Auswahlfeld.razor:6
 #, maschinell
@@ -1206,7 +1241,7 @@ msgstr "الجدول"
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:182
-#: Components/Umfragen/Umfrageblatt.razor:69
+#: Components/Umfragen/Umfrageblatt.razor:70
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} من {1}"
@@ -2207,12 +2242,12 @@ msgstr "تمت الإجابة"
 msgid "Zwischenstand"
 msgstr "النتيجة حتى الآن"
 
-#: Components/Umfragen/Umfrageblatt.razor:67
+#: Components/Umfragen/Umfrageblatt.razor:68
 #, maschinell
 msgid "passt am besten"
 msgstr "الأنسب"
 
-#: Components/Umfragen/Umfrageblatt.razor:67
+#: Components/Umfragen/Umfrageblatt.razor:68
 #, maschinell
 msgid "liegt vorn"
 msgstr "في المقدمة"
@@ -2220,59 +2255,59 @@ msgstr "في المقدمة"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:69
+#: Components/Umfragen/Umfrageblatt.razor:70
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} نعم، {1} عند الضرورة، {2} لا"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "تحديد «{0}»؟ سيتم إبلاغ جميع من سُئلوا."
 
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "تحديد هذا الموعد"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:82
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "لم يُجب بعد: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:86
+#: Components/Umfragen/Umfrageblatt.razor:87
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "إنهاء الاستطلاع الآن؟ لن يتمكن أحد من الإجابة بعد ذلك."
 
-#: Components/Umfragen/Umfrageblatt.razor:86
+#: Components/Umfragen/Umfrageblatt.razor:87
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "إنهاء الآن"
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:88
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "إزالة الاستطلاع؟ لن يتمكن أحد من رؤية الأسئلة والإجابات بعد ذلك."
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:88
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "إزالة الاستطلاع"
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 #, maschinell
 msgid "ja"
 msgstr "نعم"
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "عند الضرورة"
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 #, maschinell
 msgid "nein"
 msgstr "لا"

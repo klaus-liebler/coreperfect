@@ -660,6 +660,12 @@ msgstr "Немає витрат, що очікують погодження."
 msgid "Person"
 msgstr "Особа"
 
+#. {0} = z.Zweck
+#: Components/Auslagen/Auslagenpruefung.razor:10
+#, csharp-format, maschinell
+msgid "{0} (verzichtet auf Erstattung)"
+msgstr "{0} (відмова від відшкодування)"
+
 #: Components/Auslagen/Auslagenpruefung.razor:11
 #: Components/Kalender.razor:143
 #: Components/Pruefliste.razor:18
@@ -740,6 +746,11 @@ msgstr "відкликано"
 
 #: Components/Auslagen/Auslagentexte.cs:20
 #, maschinell
+msgid "gespendet"
+msgstr "пожертвувано"
+
+#: Components/Auslagen/Auslagentexte.cs:21
+#, maschinell
 msgid "wartet auf Freigabe"
 msgstr "очікує погодження"
 
@@ -758,22 +769,46 @@ msgstr "Подати витрату"
 msgid "Noch keine Auslagen. Wer etwas für die Gemeinschaft bezahlt hat, bekommt das Geld hier zurück: Beleg fotografieren, Betrag eintragen, fertig."
 msgstr "Витрат ще немає. Хто заплатив за щось для спільноти, поверне гроші тут: сфотографуйте чек, укажіть суму, і готово."
 
+#. {0} = verzicht.ToString("d")
+#: Components/Auslagen/EigeneAuslagen.razor:31
+#, csharp-format, maschinell
+msgid "Auf die Erstattung verzichtet am {0}, der Betrag wird gespendet."
+msgstr "Від відшкодування відмовлено {0}, сума йде як пожертва."
+
 #. {0} = z.Zweck
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, csharp-format, maschinell
 msgid "{0} zurückziehen"
 msgstr "Відкликати {0}"
 
 #. {0} = z.Zweck
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, csharp-format, maschinell
 msgid "„{0}“ zurückziehen? Dann wird nichts erstattet."
 msgstr "Відкликати «{0}»? Тоді нічого не буде відшкодовано."
 
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, maschinell
 msgid "Zurückziehen"
 msgstr "Відкликати"
+
+#. {0} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, csharp-format, maschinell
+msgid "Auf die Erstattung von „{0}“ verzichten"
+msgstr "Відмовитися від відшкодування «{0}»"
+
+#. {0} = Auslagentexte.Betrag(z.BetragCent)
+#. {1} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, csharp-format, maschinell
+msgid "{0} für „{1}“ spenden? Dann wird nichts erstattet. Verzichten ist freiwillig."
+msgstr "Пожертвувати {0} за «{1}»? Нічого не буде відшкодовано. Відмова добровільна."
+
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, maschinell
+msgid "Verzichten und spenden"
+msgstr "Відмовитися й пожертвувати"
 
 #: Components/Auswahlfeld.razor:6
 #, maschinell
@@ -1194,7 +1229,7 @@ msgstr "Таблиця"
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:182
-#: Components/Umfragen/Umfrageblatt.razor:69
+#: Components/Umfragen/Umfrageblatt.razor:70
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} з {1}"
@@ -2180,12 +2215,12 @@ msgstr "є відповідь"
 msgid "Zwischenstand"
 msgstr "Проміжний результат"
 
-#: Components/Umfragen/Umfrageblatt.razor:67
+#: Components/Umfragen/Umfrageblatt.razor:68
 #, maschinell
 msgid "passt am besten"
 msgstr "підходить найкраще"
 
-#: Components/Umfragen/Umfrageblatt.razor:67
+#: Components/Umfragen/Umfrageblatt.razor:68
 #, maschinell
 msgid "liegt vorn"
 msgstr "попереду"
@@ -2193,59 +2228,59 @@ msgstr "попереду"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:69
+#: Components/Umfragen/Umfrageblatt.razor:70
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} так, {1} за потреби, {2} ні"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "Визначити «{0}»? Усі опитані отримають повідомлення."
 
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "Визначити цю дату"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:82
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "Ще немає відповіді від: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:86
+#: Components/Umfragen/Umfrageblatt.razor:87
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "Завершити опитування зараз? Після цього ніхто не зможе відповісти."
 
-#: Components/Umfragen/Umfrageblatt.razor:86
+#: Components/Umfragen/Umfrageblatt.razor:87
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "Завершити зараз"
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:88
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "Видалити опитування? Тоді ніхто більше не побачить запитань і відповідей."
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:88
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "Видалити опитування"
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 #, maschinell
 msgid "ja"
 msgstr "так"
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "за потреби"
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 #, maschinell
 msgid "nein"
 msgstr "ні"

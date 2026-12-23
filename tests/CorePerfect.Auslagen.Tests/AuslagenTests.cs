@@ -32,7 +32,23 @@ public class AuslagenTests
         Auslagenregeln.Stand(false, false, true, true, true).ShouldBe(Auslagenstand.Erstattet);
         Auslagenregeln.Stand(true, false, false, false, false).ShouldBe(Auslagenstand.Zurueckgegeben);
         Auslagenregeln.Stand(false, true, true, false, false).ShouldBe(Auslagenstand.Zurueckgezogen);
+        Auslagenregeln.Stand(false, false, true, false, false, true).ShouldBe(Auslagenstand.Freigegeben);
+        Auslagenregeln.Stand(false, false, true, false, true, true).ShouldBe(Auslagenstand.Gespendet);
         Enum.GetValues<Auslagenstand>().Where(Auslagenregeln.Zurueckziehbar).ShouldBe([Auslagenstand.Eingereicht, Auslagenstand.Freigegeben]);
+    }
+
+    [Fact]
+    public void Verzichten_geht_nur_zeitnah_und_solange_kein_Geld_unterwegs_ist()
+    {
+        var r = new Auslagenregeln();
+        r.Verzichten(Auslagenstand.Eingereicht, Heute, false, Heute).Erlaubt.ShouldBeTrue();
+        r.Verzichten(Auslagenstand.Freigegeben, Heute.AddMonths(-3), false, Heute).Erlaubt.ShouldBeTrue();
+        r.Verzichten(Auslagenstand.Freigegeben, Heute.AddMonths(-3).AddDays(-1), false, Heute).Grundcode.ShouldBe("VERZICHT_ZU_SPAET");
+        r.Verzichten(Auslagenstand.Freigegeben, Heute, true, Heute).Grundcode.ShouldBe("SCHON_VERZICHTET");
+        foreach (var stand in new[] { Auslagenstand.InErstattung, Auslagenstand.Erstattet, Auslagenstand.Zurueckgegeben, Auslagenstand.Zurueckgezogen, Auslagenstand.Gespendet })
+        {
+            r.Verzichten(stand, Heute, false, Heute).Grundcode.ShouldBe("NICHT_MOEGLICH");
+        }
     }
 
     [Fact]

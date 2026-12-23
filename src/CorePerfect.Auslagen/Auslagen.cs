@@ -11,6 +11,9 @@ public enum Auslagenstand
     Erstattet,
     Zurueckgegeben,
     Zurueckgezogen,
+
+    /// <summary>Auf die Erstattung verzichtet und als Spende gebucht.</summary>
+    Gespendet,
 }
 
 /// <summary>Wohin die Ausgabe gehört, z. B. Abteilung, Projekt oder Kasse.</summary>
@@ -27,8 +30,10 @@ public sealed record Auslagenangabe(DateOnly Tag, string Zweck, long BetragCent,
 /// <summary>Auslage zum Anzeigen. Was die lesende Person damit tun darf, hat die Anwendung schon geprüft.</summary>
 /// <param name="Grund">Bei zurückgegebenen Auslagen: was nicht stimmt.</param>
 /// <param name="ErstattungAm">Tag der Überweisung oder Barzahlung.</param>
+/// <param name="VerzichtAm">Tag, an dem die Person auf die Erstattung verzichtet hat; dann fließt kein Geld.</param>
+/// <param name="Verzicht">Ob die Person jetzt noch verzichten kann, gesperrt mit Grund; leer = die Anwendung bietet es nicht an.</param>
 public sealed record Auslagenzeile(Guid Id, Guid PersonId, string Person, DateOnly Tag, string Zweck, long BetragCent, string Ziel, Auslagenstand Stand, string? Grund,
-    string? FreigegebenVon, DateOnly? ErstattungAm, IReadOnlyList<Belegverweis> Belege);
+    string? FreigegebenVon, DateOnly? ErstattungAm, IReadOnlyList<Belegverweis> Belege, DateOnly? VerzichtAm = null, Freigabe? Verzicht = null);
 
 /// <param name="Einreichen">Gesperrt mit Grund, wenn diese Person nichts einreichen kann.</param>
 /// <param name="Hinweis">Was noch fehlt, damit erstattet werden kann, z. B. eine Bankverbindung.</param>
@@ -45,6 +50,13 @@ public interface IAuslagenquelle
     Task<NaechsteSchritte> AuslageEinreichenAsync(Auslagenangabe angabe, CancellationToken abbruch = default);
 
     Task<NaechsteSchritte> AuslageZurueckziehenAsync(Guid id, CancellationToken abbruch = default);
+
+    /// <summary>
+    /// Verzicht auf die Erstattung, der Betrag wird gespendet. Nur nötig, wenn die Anwendung <see cref="Auslagenzeile.Verzicht"/> füllt; ob der Verzicht
+    /// eine Spende ist, regelt das Steuerrecht, die Voraussetzungen prüft die Anwendung.
+    /// </summary>
+    Task<NaechsteSchritte> AufErstattungVerzichtenAsync(Guid id, CancellationToken abbruch = default) =>
+        throw new FachlicherFehler("NICHT_ANGEBOTEN", "Ein Verzicht auf die Erstattung wird hier nicht angeboten.");
 
     /// <summary>Eingereichte Auslagen, die diese Person freigeben darf, nie die eigenen.</summary>
     Task<IReadOnlyList<Auslagenzeile>> AuslagenZurFreigabeAsync(CancellationToken abbruch = default);

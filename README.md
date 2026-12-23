@@ -390,7 +390,9 @@ Wer etwas ausgelegt hat, fotografiert den Beleg, trägt den Betrag ein und sieht
 
 - **`IAuslagenquelle`** implementiert der Dienst der Anwendung. Er prüft jeden Aufruf mit **`Auslagenregeln`** (vollständige Angaben, Höchstbetrag, Frist, niemand
   gibt die eigene Auslage frei) und **`Belegpruefung`** (Art nach dem Inhalt, Fotos ohne Aufnahmeort). `Auslagenregeln.Stand` leitet den Stand aus dem Geschehenen ab.
-- Bausteine in `CorePerfect.Oberflaeche.Components.Auslagen`: **`<EigeneAuslagen>`** (einreichen, Stand, zurückziehen; zuerst fürs Handy) und
+- **Verzicht als Spende:** Füllt die Anwendung `Auslagenzeile.Verzicht`, bietet der Baustein „Verzichten und spenden“ an und ruft `AufErstattungVerzichtenAsync`;
+  `Auslagenregeln.Verzichten` prüft Stand und Frist (Vorgabe drei Monate nach dem Kauf ⚑ prüfen). Rechtsgrundlage, Buchung und Bestätigung bleiben in der Anwendung.
+- Bausteine in `CorePerfect.Oberflaeche.Components.Auslagen`: **`<EigeneAuslagen>`** (einreichen, Stand, zurückziehen, verzichten; zuerst fürs Handy) und
   **`<Auslagenpruefung>`** (Tabelle zum Freigeben und Zurückgeben). Beide laden selbst, deshalb je Seite nur einen verwenden.
 - `Belegadresse` ist ein POST-Endpunkt der Anwendung mit Fälschungsschutz, der jede Ausgabe protokolliert.
 

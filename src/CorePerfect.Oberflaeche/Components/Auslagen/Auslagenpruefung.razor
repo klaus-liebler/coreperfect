@@ -7,7 +7,7 @@
     <Datentabelle Bezeichnung="@T["Auslagen zur Freigabe"]" Zeilen="zeilen" Schluessel="z => z.Id" Kennung="@Kennung" Ausgabename="@T["Auslagen zur Freigabe"]" Leer="@T["Keine Auslage wartet auf Freigabe."]">
         <Spalten>
             <Spalte Titel="@T["Person"]" Kennung="person" Wert="z => z.Person" Haupt Vertraulich />
-            <Spalte Titel="@T["Wofür?"]" Kennung="zweck" Wert="z => z.Zweck" />
+            <Spalte Titel="@T["Wofür?"]" Kennung="zweck" Wert="@(z => z.VerzichtAm is null ? z.Zweck : T["{0} (verzichtet auf Erstattung)", z.Zweck])" />
             <Spalte Titel="@T["Tag"]" Kennung="tag" Wert="z => z.Tag" />
             <Spalte Titel="@(Zieltitel ?? T["Bereich"])" Kennung="ziel" Wert="z => z.Ziel" />
             <Spalte Titel="@T["Betrag"]" Kennung="betrag" Wert="z => z.BetragCent / 100m" Text="z => Auslagentexte.Betrag(z.BetragCent)" Zahl />

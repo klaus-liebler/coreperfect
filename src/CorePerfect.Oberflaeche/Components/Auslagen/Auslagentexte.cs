@@ -17,6 +17,7 @@ public static class Auslagentexte
             Auslagenstand.Erstattet => T["erstattet"],
             Auslagenstand.Zurueckgegeben => T["zurückgegeben"],
             Auslagenstand.Zurueckgezogen => T["zurückgezogen"],
+            Auslagenstand.Gespendet => T["gespendet"],
             _ => T["wartet auf Freigabe"],
         };
     }

@@ -567,6 +567,12 @@ msgstr ""
 msgid "Person"
 msgstr ""
 
+#. {0} = z.Zweck
+#: Components/Auslagen/Auslagenpruefung.razor:10
+#, csharp-format
+msgid "{0} (verzichtet auf Erstattung)"
+msgstr ""
+
 #: Components/Auslagen/Auslagenpruefung.razor:11
 #: Components/Kalender.razor:143
 #: Components/Pruefliste.razor:18
@@ -634,6 +640,10 @@ msgid "zurückgezogen"
 msgstr ""
 
 #: Components/Auslagen/Auslagentexte.cs:20
+msgid "gespendet"
+msgstr ""
+
+#: Components/Auslagen/Auslagentexte.cs:21
 msgid "wartet auf Freigabe"
 msgstr ""
 
@@ -649,20 +659,43 @@ msgstr ""
 msgid "Noch keine Auslagen. Wer etwas für die Gemeinschaft bezahlt hat, bekommt das Geld hier zurück: Beleg fotografieren, Betrag eintragen, fertig."
 msgstr ""
 
+#. {0} = verzicht.ToString("d")
+#: Components/Auslagen/EigeneAuslagen.razor:31
+#, csharp-format
+msgid "Auf die Erstattung verzichtet am {0}, der Betrag wird gespendet."
+msgstr ""
+
 #. {0} = z.Zweck
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, csharp-format
 msgid "{0} zurückziehen"
 msgstr ""
 
 #. {0} = z.Zweck
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 #, csharp-format
 msgid "„{0}“ zurückziehen? Dann wird nichts erstattet."
 msgstr ""
 
-#: Components/Auslagen/EigeneAuslagen.razor:34
+#: Components/Auslagen/EigeneAuslagen.razor:35
 msgid "Zurückziehen"
+msgstr ""
+
+#. {0} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, csharp-format
+msgid "Auf die Erstattung von „{0}“ verzichten"
+msgstr ""
+
+#. {0} = Auslagentexte.Betrag(z.BetragCent)
+#. {1} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:40
+#, csharp-format
+msgid "{0} für „{1}“ spenden? Dann wird nichts erstattet. Verzichten ist freiwillig."
+msgstr ""
+
+#: Components/Auslagen/EigeneAuslagen.razor:40
+msgid "Verzichten und spenden"
 msgstr ""
 
 #: Components/Auswahlfeld.razor:6
@@ -1018,7 +1051,7 @@ msgstr ""
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:182
-#: Components/Umfragen/Umfrageblatt.razor:69
+#: Components/Umfragen/Umfrageblatt.razor:70
 #, csharp-format
 msgid "{0} von {1}"
 msgstr ""
@@ -1857,63 +1890,63 @@ msgstr ""
 msgid "Zwischenstand"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:67
+#: Components/Umfragen/Umfrageblatt.razor:68
 msgid "passt am besten"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:67
+#: Components/Umfragen/Umfrageblatt.razor:68
 msgid "liegt vorn"
 msgstr ""
 
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:69
+#: Components/Umfragen/Umfrageblatt.razor:70
 #, csharp-format
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr ""
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, csharp-format
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:77
 msgid "Diesen Termin festlegen"
 msgstr ""
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:82
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, csharp-format
 msgid "Es fehlen noch: {0}"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:86
+#: Components/Umfragen/Umfrageblatt.razor:87
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:86
+#: Components/Umfragen/Umfrageblatt.razor:87
 msgid "Jetzt beenden"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:88
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:88
 msgid "Umfrage entfernen"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 msgid "ja"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 msgid "wenn es sein muss"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:139
+#: Components/Umfragen/Umfrageblatt.razor:140
 msgid "nein"
 msgstr ""
 

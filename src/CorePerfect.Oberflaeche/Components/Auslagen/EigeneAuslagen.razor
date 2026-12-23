@@ -1,5 +1,5 @@
 @inherits Handlungsseite
-@* Meine Auslagen: einreichen, Stand verfolgen, zurückziehen. Interaktive Seite nötig; Rechte prüft die Quelle. *@
+@* Meine Auslagen: einreichen, Stand verfolgen, zurückziehen, auf die Erstattung verzichten. Interaktive Seite nötig; Rechte prüft die Quelle. *@
 <FehlerHinweis Fehler="Fehler" />
 @if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
 @if (daten is { } d)
@@ -26,12 +26,24 @@
             {
                 <li @key="z.Id">
                     <p><strong>@z.Zweck</strong> · @Auslagentexte.Betrag(z.BetragCent)</p>
-                    <p>@z.Tag.ToString("d") · @z.Ziel · <span class="status @(z.Stand is Auslagenstand.Freigegeben or Auslagenstand.InErstattung or Auslagenstand.Erstattet ? "ok" : z.Stand == Auslagenstand.Zurueckgezogen ? null : "offen")">@Auslagentexte.Text(T, z.Stand)@(z.ErstattungAm is { } am ? $" ({am:d})" : "")</span></p>
+                    <p>@z.Tag.ToString("d") · @z.Ziel · <span class="status @(z.Stand is Auslagenstand.Freigegeben or Auslagenstand.InErstattung or Auslagenstand.Erstattet or Auslagenstand.Gespendet ? "ok" : z.Stand == Auslagenstand.Zurueckgezogen ? null : "offen")">@Auslagentexte.Text(T, z.Stand)@(z.ErstattungAm is { } am ? $" ({am:d})" : "")</span></p>
                     @if (z.Grund is { } g) { <p class="hinweis">@g</p> }
+                    @if (z.VerzichtAm is { } verzicht) { <p>@T["Auf die Erstattung verzichtet am {0}, der Betrag wird gespendet.", verzicht.ToString("d")]</p> }
                     <Belegverweise Belege="z.Belege" Adresse="Belegadresse" />
                     @if (Auslagenregeln.Zurueckziehbar(z.Stand))
                     {
                         <button type="button" class="leise" aria-label="@T["{0} zurückziehen", z.Zweck]" data-coreperfect-rueckfrage="@T["„{0}“ zurückziehen? Dann wird nichts erstattet.", z.Zweck]" @onclick="() => AusfuehrenAsync(() => Quelle.AuslageZurueckziehenAsync(z.Id))">@T["Zurückziehen"]</button>
+                        @if (z.VerzichtAm is null && z.Verzicht is { } darf)
+                        {
+                            @if (darf.Erlaubt)
+                            {
+                                <button type="button" class="leise" aria-label="@T["Auf die Erstattung von „{0}“ verzichten", z.Zweck]" data-coreperfect-rueckfrage="@T["{0} für „{1}“ spenden? Dann wird nichts erstattet. Verzichten ist freiwillig.", Auslagentexte.Betrag(z.BetragCent), z.Zweck]" @onclick="() => AusfuehrenAsync(() => Quelle.AufErstattungVerzichtenAsync(z.Id))">@T["Verzichten und spenden"]</button>
+                            }
+                            else
+                            {
+                                <p class="hinweis">@darf.Erklaerung</p>
+                            }
+                        }
                     }
                 </li>
             }
