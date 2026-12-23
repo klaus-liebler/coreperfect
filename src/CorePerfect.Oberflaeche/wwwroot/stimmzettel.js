@@ -83,7 +83,7 @@ async function senden(o, s, optionen) {
                 headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nummer: s.nummer, unterschrift: s.unterschrift, optionen }),
             });
             if (r.ok) { return; }
-            if (r.status === 422) { throw { text: (await r.json()).text }; }
+            if (r.status === 422) { throw { text: (await r.json()).text, abgelehnt: true }; }
         } catch (e) {
             if (e.text) { throw e; }
         }
@@ -116,13 +116,16 @@ export async function starten(element, dotnet, o) {
         try {
             const s = await holen(dotnet, o);
             if (!s.pruefcode) {
+                kreuze.forEach((k) => { k.disabled = true; });   // Ging nur die Antwort verloren, zählt schon die erste Abgabe: beim nächsten Versuch dieselben Kreuze
                 await senden(o, s, optionen);
                 const code = await pruefcode(ausText(s.nummer));
                 schreiben(o.kennung, { pruefcode: code });
                 formular.reset();
+                kreuze.forEach((k) => { k.disabled = false; });
                 fertig(element, code);
             } else { fertig(element, s.pruefcode); }
         } catch (f) {
+            if (f.abgelehnt) { kreuze.forEach((k) => { k.disabled = false; }); }
             zeigen(element, 'zettel', f.text ?? o.netz);
         } finally {
             sendet = false;

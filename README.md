@@ -363,6 +363,7 @@ Getrennte Tabellen genügen nicht: Wer Vermerk und Stimme in einer Transaktion s
 3. Die Stimme schickt das Gerät ohne Cookie an `Adresse`. Der Endpunkt prüft **`VerdeckteUnterschrift.Gueltig`**, Auswahl und ob die Nummer neu ist, und schreibt weder Person noch
    Internetadresse in Datenbank oder Log. Dieselbe Nummer noch einmal ist kein Fehler, zählt aber nicht. Im Webserver das Zugriffsprotokoll für diese Adresse abschalten.
 4. Am Ende zählen, Nummern und Stimmzettel getrennt und in zufälliger Reihenfolge neu schreiben, geheimen Schlüssel löschen. Es dürfen nie mehr Nummern als Berechtigungen sein.
+   Für Tests und Vorführdaten rechnet `Stimmgeraet` den Teil des Browsers in C#.
 5. **`<Pruefcodeliste>`** zeigt Teilnehmenden `Pruefcode.Aus(nummer)` aller gezählten Stimmen; den eigenen sucht der Browser heraus.
 
 Was bleibt, sagt der Stimmzettel selbst: Wer den Server betreibt und währenddessen mitliest oder das Programm ändert, kann Personen erkennen. Eine Zertifizierung gibt es nicht.

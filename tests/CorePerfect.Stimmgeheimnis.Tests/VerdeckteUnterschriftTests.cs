@@ -67,6 +67,17 @@ public sealed class VerdeckteUnterschriftTests
     }
 
     [Fact]
+    public void Verdecken_und_Aufdecken_wie_der_Browser()
+    {
+        var geraet = new Stimmgeraet(Schluessel.Oeffentlich);
+        var verdeckt = VerdeckteUnterschrift.Unterschreiben(Schluessel.Geheim, geraet.Verdeckt);
+        var offen = geraet.Aufdecken(verdeckt);
+        VerdeckteUnterschrift.Gueltig(Schluessel.Oeffentlich, geraet.Nummer, offen).ShouldBeTrue();
+        offen.ShouldNotBe(verdeckt);
+        Should.Throw<CryptographicException>(() => new Stimmgeraet(Schluessel.Oeffentlich).Aufdecken(verdeckt));
+    }
+
+    [Fact]
     public void Pruefcode_ist_kurz_und_haengt_nur_an_der_Nummer()
     {
         // SHA-256 von 32 Nullbyte beginnt mit 66 68 7a ad f8; das Handy muss auf dasselbe kommen
