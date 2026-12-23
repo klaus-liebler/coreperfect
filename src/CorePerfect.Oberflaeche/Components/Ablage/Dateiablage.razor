@@ -1,0 +1,268 @@
+@inherits Handlungsseite
+@* Ordner öffnen, Dateien ablegen, frühere Versionen und Papierkorb (WK-1119). Ordner sind gewöhnliche Verweise, damit „Zurück“ im Browser und Lesezeichen gehen.
+   Interaktive Seite nötig; Rechte prüft die Quelle. *@
+<FehlerHinweis Fehler="Fehler" />
+@if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
+@if (daten is { } d)
+{
+    @if (d.Ordner is not null)
+    {
+        <nav class="coreperfect-pfad" aria-label="@T["Ordnerpfad"]">
+            <ol>
+                <li><a href="@Ordneradresse(null)">@T["Alle Ordner"]</a></li>
+                @foreach (var o in d.Weg) { <li>@if (o == d.Ordner) { <span aria-current="page">@o.Name</span> } else { <a href="@Ordneradresse(o.Id)">@o.Name</a> }</li> }
+            </ol>
+        </nav>
+    }
+    @if (d.Ordner is { Schreiben: true } hier)
+    {
+        <div class="coreperfect-ablageleiste">
+            <Dialogfenster @key="@($"h{neu}")" Knopf="@T["Dateien"]" Titel="@T["Dateien ablegen in {0}", hier.Name]" Neu Klasse="knopf"
+                           Erklaerung="@T["Heißt eine Datei hier schon so, wird sie zur neuen Version; die alte bleibt erhalten."]">
+                <form @onsubmit="HochladenAsync">
+                    <label>@T["Dateien auswählen (je höchstens {0} MB)", Ablageregeln.HoechstensBytes / 1024 / 1024] <InputFile OnChange="WaehlenAsync" multiple accept="@Ablageregeln.Endungen" /></label>
+                    @if (lesefehler is not null) { <p role="alert">@lesefehler</p> }
+                    @if (gewaehlt.Count > 0) { <ul>@foreach (var g in gewaehlt) { <li>@g.Name (@Ablageregeln.Groesse(g.Inhalt.Length))</li> }</ul> }
+                    @if (liest) { <p role="status">@T["Dateien werden übertragen …"]</p> }
+                    <button type="submit" class="knopf" disabled="@(liest || gewaehlt.Count == 0)">@T["Ablegen"]</button>
+                </form>
+            </Dialogfenster>
+            @if (d.Weg.Count < Ablageregeln.HoechstensEbenen)
+            {
+                <Dialogfenster @key="@($"o{neu}")" Knopf="@T["Ordner"]" Titel="@T["Neuer Ordner in {0}", hier.Name]" Neu>
+                    <form @onsubmit="OrdnerAsync">
+                        <label>@T["Name"] <input required maxlength="@Ablageregeln.HoechstlaengeName" @bind="name" /></label>
+                        @if (Vertraulichfrage is { } frage && !hier.Vertraulich) { <label class="auswahl"><input type="checkbox" @bind="vertraulich" /> <span>@frage</span></label> }
+                        <button type="submit" class="knopf">@T["Anlegen"]</button>
+                    </form>
+                </Dialogfenster>
+            }
+            @if (d.Weg.Count > 1)
+            {
+                <Aktionsmenue Beschriftung="@T["Aktionen für {0}", hier.Name]">
+                    <button type="button" @onclick="() => OrdnerUmbenennen(hier)">@T["Ordner umbenennen"]</button>
+                    <button type="button" data-coreperfect-rueckfrage="@T["Ordner „{0}“ entfernen? Das geht nur, wenn er leer ist.", hier.Name]" @onclick="() => EntfernenAsync(d)">@T["Ordner entfernen"]</button>
+                </Aktionsmenue>
+            }
+        </div>
+    }
+    @if (d.Ordner is { Vertraulich: true }) { <p class="hinweis">@T["Diesen Ordner sehen nur Personen, die hier auch ablegen dürfen."]</p> }
+    @if (d.Unterordner.Count > 0)
+    {
+        <ul class="coreperfect-ordner">
+            @foreach (var o in d.Unterordner)
+            {
+                <li @key="o.Id">
+                    <a href="@Ordneradresse(o.Id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2.2h8.4A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" /></svg>
+                        <span><strong>@o.Name</strong><small>@(o.Art is { } a ? $"{a} · " : "")@T.Plural(o.Dateien, "eine Datei", "{0} Dateien")@(o.Vertraulich ? $" · {T["vertraulich"]}" : "")</small></span></a>
+                </li>
+            }
+        </ul>
+    }
+    else if (d.Ordner is null)
+    {
+        <p>@T["Hier gibt es für Sie noch keinen Ordner."]</p>
+    }
+    @if (d.Ordner is not null)
+    {
+        <Datentabelle @key="d.Ordner.Id" TZeile="Ablagezeile" Bezeichnung="@T["Dateien"]" Zeilen="d.Dateien" Schluessel="z => z.Id" Leer="@T["In diesem Ordner liegt noch nichts."]" Platzhalter="@T["Dateiname"]" Suchbar="d.Dateien.Count > 5">
+            <Spalten>
+                <Spalte TZeile="Ablagezeile" Titel="@T["Name"]" Kennung="name" Wert="z => z.Name" Haupt Context="z"><a href="@Dateiadresse(z.Id, null)" target="_blank">@z.Name</a></Spalte>
+                <Spalte TZeile="Ablagezeile" Titel="@T["Geändert"]" Kennung="am" Wert="z => Ort(z.Am)" />
+                <Spalte TZeile="Ablagezeile" Titel="@T["Von"]" Kennung="von" Wert="z => z.Von" Breit />
+                <Spalte TZeile="Ablagezeile" Titel="@T["Größe"]" Kennung="groesse" Wert="z => z.Groesse" Text="z => Ablageregeln.Groesse(z.Groesse)" Zahl Breit Filterbar="false" />
+                <Spalte TZeile="Ablagezeile" Titel="@T["Version"]" Kennung="version" Wert="z => z.Version" Zahl Filterbar="false" Context="z">
+                    @if (z.Version > 1) { <button type="button" class="coreperfect-textknopf" aria-haspopup="dialog" aria-label="@T["Versionen von {0}", z.Name]" @onclick="() => VersionenAsync(z)">@z.Version</button> } else { @z.Version }
+                </Spalte>
+                @if (d.Ordner.Schreiben)
+                {
+                    <Spalte TZeile="Ablagezeile" Titel="" Kennung="aktionen" Filterbar="false" Context="z">
+                        <Aktionsmenue Beschriftung="@T["Aktionen für {0}", z.Name]">
+                            <button type="button" @onclick="() => Aendern(z, d.Ordner.Id)">@T["Umbenennen oder verschieben"]</button>
+                            <button type="button" @onclick="() => AusfuehrenAsync(() => Quelle.InPapierkorbAsync(z.Id))">@T["In den Papierkorb"]</button>
+                        </Aktionsmenue>
+                    </Spalte>
+                }
+            </Spalten>
+        </Datentabelle>
+        @if (d.ImPapierkorb > 0)
+        {
+            <p><button type="button" class="coreperfect-textknopf" aria-haspopup="dialog" @onclick="PapierkorbAsync">@T.Plural(d.ImPapierkorb, "Papierkorb: eine Datei", "Papierkorb: {0} Dateien")</button></p>
+        }
+    }
+    @if (aendern is { } x)
+    {
+        <Dialogfenster @key="@($"a{x.Id}")" Offen Titel="@(x.Ordner ? T["Ordner umbenennen"] : T["Umbenennen oder verschieben"])" Geschlossen="() => aendern = null">
+            <form @onsubmit="AendernAsync">
+                <label>@T["Name"] <input required maxlength="@Ablageregeln.HoechstlaengeName" @bind="name" /></label>
+                @if (!x.Ordner)
+                {
+                    <label>@T["Ordner"]
+                        <select @bind="ziel">@foreach (var z in d.Ziele) { <option value="@z.Id">@z.Pfad</option> }</select>
+                    </label>
+                }
+                <button type="submit" class="knopf">@T["Speichern"]</button>
+            </form>
+        </Dialogfenster>
+    }
+    @if (versionen is { } v)
+    {
+        <Dialogfenster @key="@($"v{v.Datei.Id}")" Offen NurLesen Titel="@T["Versionen von {0}", v.Datei.Name]" Geschlossen="() => versionen = null">
+            <ul class="coreperfect-versionen">
+                @foreach (var n in v.Liste) { <li><a href="@Dateiadresse(v.Datei.Id, n.Nummer)" target="_blank">@T["Version {0}", n.Nummer]</a> <small>@Ort(n.Am).ToString("g") · @n.Von · @Ablageregeln.Groesse(n.Groesse)</small></li> }
+            </ul>
+        </Dialogfenster>
+    }
+    @if (papierkorb is { } p)
+    {
+        <Dialogfenster @key="@("papierkorb")" Offen NurLesen Titel="@T["Papierkorb"]" Erklaerung="@T["Gelöschtes lässt sich {0} Tage lang zurückholen, danach ist es endgültig weg.", Ablageregeln.PapierkorbTage]" Geschlossen="() => papierkorb = null">
+            <ul class="coreperfect-versionen">
+                @foreach (var z in p)
+                {
+                    <li @key="z.Id">@z.Name <small>@T["endgültig weg ab {0}", Ort(Ablageregeln.EndgueltigAb(z.GeloeschtAm!.Value)).ToString("d")]</small>
+                        <button type="button" class="leise" aria-label="@T["{0} wiederherstellen", z.Name]" @onclick="() => HolenAsync(z)">@T["Wiederherstellen"]</button></li>
+                }
+            </ul>
+        </Dialogfenster>
+    }
+}
+
+@code {
+    private bool geoeffnet, liest, vertraulich;
+    private Guid? offen;
+    private Guid ziel;
+    private int neu;
+    private string? name, lesefehler;
+    private Ablageansicht? daten;
+    private List<Ablagedatei> gewaehlt = [];
+    private (Guid Id, bool Ordner)? aendern;
+    private (Ablagezeile Datei, IReadOnlyList<Ablageversion> Liste)? versionen;
+    private IReadOnlyList<Ablagezeile>? papierkorb;
+
+    [Parameter, EditorRequired] public IAblagequelle Quelle { get; set; } = default!;
+
+    /// <summary>Geöffneter Ordner aus der Adresse; leer = Übersicht.</summary>
+    [Parameter] public Guid? Ordner { get; set; }
+
+    [Parameter, EditorRequired] public Func<Guid?, string> Ordneradresse { get; set; } = default!;
+
+    /// <summary>Adresse zum Öffnen einer Datei; ohne Nummer die neueste Version.</summary>
+    [Parameter, EditorRequired] public Func<Guid, int?, string> Dateiadresse { get; set; } = default!;
+
+    /// <summary>Beschriftung des Häkchens für vertrauliche Ordner in den Worten der Anwendung, z. B. „nur für die Leitung“; leer = gibt es hier nicht.</summary>
+    [Parameter] public string? Vertraulichfrage { get; set; }
+
+    [Parameter] public TimeZoneInfo Zeitzone { get; set; } = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private DateTime Ort(DateTimeOffset z) => TimeZoneInfo.ConvertTime(z, Zeitzone).DateTime;
+
+    /// <summary>Lädt beim Öffnen und beim Wechsel des Ordners, nicht wenn die umgebende Seite neu zeichnet: Sie teilen sich eine Datenbankverbindung.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (geoeffnet && offen == Ordner)
+        {
+            return Task.CompletedTask;
+        }
+
+        (geoeffnet, offen, aendern, versionen, papierkorb, daten) = (true, Ordner, null, null, null, null);
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task LadenAsync() => daten = await Quelle.AblageAsync(Ordner);
+
+    private async Task WaehlenAsync(InputFileChangeEventArgs e)
+    {
+        (lesefehler, liest, gewaehlt) = (null, true, []);
+        try
+        {
+            foreach (var datei in e.GetMultipleFiles(Ablageregeln.HoechstensDateien))
+            {
+                using var inhalt = new MemoryStream();
+                await using (var quelle = datei.OpenReadStream(Ablageregeln.HoechstensBytes))
+                {
+                    await quelle.CopyToAsync(inhalt);
+                }
+
+                gewaehlt.Add(new(datei.Name, inhalt.ToArray()));
+            }
+        }
+        catch (Exception f) when (f is IOException or InvalidOperationException or JSException or TaskCanceledException)
+        {
+            gewaehlt = [];
+            lesefehler = T["Das ließ sich nicht laden. Bitte höchstens {0} Dateien mit je höchstens {1} MB wählen.", Ablageregeln.HoechstensDateien, Ablageregeln.HoechstensBytes / 1024 / 1024];
+        }
+
+        liest = false;
+    }
+
+    private async Task HochladenAsync()
+    {
+        if (await AusfuehrenAsync(() => Quelle.HochladenAsync(Ordner!.Value, gewaehlt)))
+        {
+            gewaehlt = [];
+            neu++;
+        }
+    }
+
+    private async Task OrdnerAsync()
+    {
+        if (await AusfuehrenAsync(() => Quelle.OrdnerAnlegenAsync(Ordner!.Value, name ?? "", vertraulich)))
+        {
+            (name, vertraulich) = (null, false);
+            neu++;
+        }
+    }
+
+    private void OrdnerUmbenennen(Ablageordner o) => (name, aendern) = (o.Name, (o.Id, true));
+
+    private void Aendern(Ablagezeile z, Guid ordner) => (name, ziel, aendern) = (z.Name, ordner, (z.Id, false));
+
+    private async Task AendernAsync()
+    {
+        if (aendern is { } x && await AusfuehrenAsync(() => x.Ordner ? Quelle.OrdnerUmbenennenAsync(x.Id, name ?? "") : Quelle.DateiAendernAsync(x.Id, name ?? "", ziel)))
+        {
+            (aendern, name) = (null, null);
+        }
+    }
+
+    private async Task EntfernenAsync(Ablageansicht d)
+    {
+        // Danach gibt es den Ordner nicht mehr: neu geladen wird der darüber
+        FachlicherFehler? fehler = null;
+        try
+        {
+            await Quelle.OrdnerEntfernenAsync(d.Ordner!.Id);
+        }
+        catch (FachlicherFehler f)
+        {
+            fehler = f;
+        }
+
+        if (fehler is null)
+        {
+            Navigation.NavigateTo(Ordneradresse(d.Ordner!.UeberId));
+        }
+        else
+        {
+            await AusfuehrenAsync(() => Task.FromException<NaechsteSchritte>(fehler));
+        }
+    }
+
+    private Task VersionenAsync(Ablagezeile z) => LesenAsync(async () => versionen = (z, await Quelle.VersionenAsync(z.Id)));
+
+    private Task PapierkorbAsync() => LesenAsync(async () => papierkorb = await Quelle.PapierkorbAsync(Ordner!.Value));
+
+    private Task LesenAsync(Func<Task> lesen) => AusfuehrenAsync(async () =>
+    {
+        await lesen();
+        return null!;
+    });
+
+    private async Task HolenAsync(Ablagezeile z)
+    {
+        await AusfuehrenAsync(() => Quelle.WiederherstellenAsync(z.Id));
+        papierkorb = null;
+    }
+}

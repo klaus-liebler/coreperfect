@@ -1,0 +1,25 @@
+@* Kopf jeder Verwaltungsseite: Rücksprung, Überschrift mit Unterzeile, Aktionen rechts. Farben und Flächen kommen vom System (Klassen seitenkopf, knopfreihe). *@
+@if (Zurueck is not null)
+{
+    <p class="zurueck"><a href="@Zurueck" @attributes="Rueckweg.Attribute">@ZurueckText</a></p>
+}
+<div class="seitenkopf">
+    <div>
+        <h1>@Titel</h1>
+        @if (Unterzeile is not null) { <p class="unterzeile" aria-live="@(Angesagt ? "polite" : null)">@Unterzeile</p> }
+    </div>
+    @if (ChildContent is not null) { <div class="knopfreihe">@ChildContent</div> }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titel { get; set; } = string.Empty;
+    [Parameter] public string? Unterzeile { get; set; }
+    [Parameter] public string? Zurueck { get; set; }
+    [Parameter] public string? ZurueckText { get; set; }
+
+    /// <summary>Die Unterzeile ändert sich beim Filtern und wird dann vorgelesen.</summary>
+    [Parameter] public bool Angesagt { get; set; }
+
+    /// <summary>Aktionen: Hauptaktion „+ …“ zuletzt, als <c>Dialogfenster</c> mit <c>Haupt</c> oder Verweis mit <c>class="knopf"</c>.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

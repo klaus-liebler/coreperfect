@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Postausgang: Versanddurchlauf, Wiederholung, Testmodus, Web Push, Übersicht. Rundschreiben. Ohne Pakete, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Post</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Ablauf\CorePerfect.Ablauf.csproj" />
+    <ProjectReference Include="..\CorePerfect.Gestaltung\CorePerfect.Gestaltung.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CorePerfect.Post.Tests" />
+  </ItemGroup>
+
+</Project>

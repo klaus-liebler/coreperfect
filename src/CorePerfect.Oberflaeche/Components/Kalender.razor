@@ -1,0 +1,174 @@
+@using System.Globalization
+@* Kalender mit Tag, Woche, Monat und auf Wunsch einem Plan (Räume × Tage). Die Seite liefert die Einträge des Zeitraums und bekommt Zeitraumwechsel gemeldet.
+   Keine Inline-Stile (CSP): Die Lage im Raster steht in Klassen. Auf schmalen Geräten wird jede Ansicht zur Liste je Tag. *@
+<section class="@($"coreperfect-kalender {Ansicht.ToString().ToLowerInvariant()}")" aria-label="@Bezeichnung">
+    <div class="coreperfect-kalender-kopf">
+        <div class="coreperfect-kalender-blaettern">
+            <button type="button" class="leise" aria-label="@T["Zurück"]" @onclick="() => WaehlenAsync(Ansicht, Kalendersicht.Blaettern(Ansicht, Tag, -1))">‹</button>
+            <button type="button" class="leise" disabled="@(Tag == Heute)" @onclick="() => WaehlenAsync(Ansicht, Heute)">@T["Heute"]</button>
+            <button type="button" class="leise" aria-label="@T["Weiter"]" @onclick="() => WaehlenAsync(Ansicht, Kalendersicht.Blaettern(Ansicht, Tag, 1))">›</button>
+            <label><span class="coreperfect-unsichtbar">@T["Zu diesem Tag springen"]</span><input type="date" value="@Tag.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" @onchange="SpringenAsync" /></label>
+        </div>
+        <h2 aria-live="polite">@Kalendersicht.Titel(Ansicht, Tag)</h2>
+        <div class="coreperfect-kalender-wahl" role="group" aria-label="@T["Zeitraum"]">
+            @foreach (var a in Auswahl)
+            {
+                <button type="button" @key="a" class="leise" aria-pressed="@(a == Ansicht ? "true" : "false")" @onclick="() => WaehlenAsync(a, Tag)">@Name(a)</button>
+            }
+        </div>
+    </div>
+    @switch (Ansicht)
+    {
+        case Kalenderansicht.Plan:
+            @Plan
+            break;
+        case Kalenderansicht.Monat:
+            <div class="coreperfect-monat">
+                <table>
+                    <thead><tr>@for (var i = 0; i < 7; i++) { var t = von.AddDays(i); <th scope="col" @key="i"><abbr title="@t.ToString("dddd")">@t.ToString("ddd")</abbr></th> }</tr></thead>
+                    <tbody>
+                        @for (var w = von; w <= bis; w = w.AddDays(7))
+                        {
+                            var woche = w;
+                            <tr @key="woche">
+                                @for (var i = 0; i < 7; i++)
+                                {
+                                    var t = woche.AddDays(i);
+                                    var hier = Kalendersicht.AmTag(Eintraege, t);
+                                    <td @key="t" class="@Tagesklasse(t, hier.Count == 0)">
+                                        <div class="coreperfect-tag-kopf">
+                                            <button type="button" class="coreperfect-tag-knopf" aria-label="@t.ToString("D")" aria-current="@(t == Heute ? "date" : null)" @onclick="() => WaehlenAsync(Kalenderansicht.Tag, t)"><span class="zahl">@t.Day</span><span class="lang">@t.ToString("ddd, d. MMMM")</span></button>
+                                            @Anlegeknopf(t)
+                                        </div>
+                                        @if (Grund(t) is { } g) { <small>@g.Text</small> }
+                                        <ul>
+                                            @foreach (var e in hier.Take(JeTag)) { <li @key="e.Schluessel" class="@Eintragsklasse(e)">@Inhalt(e, t)</li> }
+                                        </ul>
+                                        @if (hier.Count > JeTag) { <button type="button" class="coreperfect-mehr" @onclick="() => WaehlenAsync(Kalenderansicht.Tag, t)">@T["{0} weitere", hier.Count - JeTag]</button> }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            break;
+        default:
+            <div class="@($"coreperfect-raster coreperfect-ab-{stunden.Von}")">
+                <div class="coreperfect-stunden" aria-hidden="true">
+                    <div class="coreperfect-tag-kopf"></div>
+                    <div class="coreperfect-ganztags"></div>
+                    <div class="coreperfect-spalte">@for (var h = stunden.Von; h < stunden.Bis; h++) { <span @key="h" class="@($"wk-z{h * 4}")">@h:00</span> }</div>
+                </div>
+                @foreach (var (t, ganztags, plaetze) in tage)
+                {
+                    <div @key="t" class="@($"coreperfect-rastertag {Tagesklasse(t, ganztags.Count + plaetze.Count == 0)}")" role="group" aria-label="@t.ToString("D")">
+                        <div class="coreperfect-tag-kopf">
+                            <button type="button" class="coreperfect-tag-knopf" aria-label="@t.ToString("D")" aria-current="@(t == Heute ? "date" : null)" @onclick="() => WaehlenAsync(Kalenderansicht.Tag, t)">@t.ToString("ddd, dd.MM.")</button>
+                            @Anlegeknopf(t)
+                        </div>
+                        <div class="coreperfect-ganztags">
+                            @if (Grund(t) is { } g) { <small>@g.Text</small> }
+                            <ul>@foreach (var e in ganztags) { <li @key="e.Schluessel" class="@Eintragsklasse(e)">@Inhalt(e, t)</li> }</ul>
+                        </div>
+                        <div class="coreperfect-spalte">
+                            @for (var h = stunden.Von; h < stunden.Bis; h++)
+                            {
+                                var stunde = h;
+                                @* Nur für die Maus; mit Tastatur und Vorleseprogramm führt die Schaltfläche am Tag zum selben Dialog *@
+                                <div @key="@($"h{h}")" class="@($"coreperfect-stunde wk-z{h * 4}{(Anlegen.HasDelegate ? " anlegbar" : "")}")" aria-hidden="true" @onclick="() => AnlegenAsync(t.ToDateTime(new(stunde, 0)))"></div>
+                            }
+                            <ul>
+                                @foreach (var p in plaetze)
+                                {
+                                    <li @key="p.Eintrag.Schluessel" class="@($"{Eintragsklasse(p.Eintrag)} wk-z{p.Beginn} wk-d{p.Dauer} wk-s{Math.Min(p.Spuren, 4)}-{Math.Min(p.Spur, 3)}")">@Inhalt(p.Eintrag, t)</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
+            </div>
+            break;
+    }
+    @if (Ansicht != Kalenderansicht.Plan && Eintraege.All(e => !Zeitraum().Any(e.AmTag))) { <p class="coreperfect-tabelle-leer">@(Leer ?? T["In diesem Zeitraum steht nichts an."])</p> }
+</section>
+
+@code {
+    private const int JeTag = 4;
+    private DateOnly von, bis;
+    private (int Von, int Bis) stunden;
+    private List<(DateOnly Tag, IReadOnlyList<Kalenderposten> Ganztags, IReadOnlyList<Rasterplatz> Plaetze)> tage = [];
+
+    /// <summary>Name für Vorleseprogramme, z. B. „Belegung der Räume“.</summary>
+    [Parameter, EditorRequired] public string Bezeichnung { get; set; } = string.Empty;
+
+    /// <summary>Einträge mindestens des angezeigten Zeitraums (<see cref="Kalendersicht.Zeitraum"/>).</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Kalenderposten> Eintraege { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly Tag { get; set; }
+
+    [Parameter] public Kalenderansicht Ansicht { get; set; } = Kalenderansicht.Woche;
+
+    /// <summary>Geblättert oder Ansicht gewechselt: Die Seite setzt beides und lädt den neuen Zeitraum, falls sie nicht alles hat.</summary>
+    [Parameter, EditorRequired] public EventCallback<Kalenderwahl> Gewaehlt { get; set; }
+
+    [Parameter, EditorRequired] public DateOnly Heute { get; set; }
+
+    /// <summary>Feiertage, Ferien, Sperren.</summary>
+    [Parameter] public Func<DateOnly, Tagesgrund?>? Hintergrund { get; set; }
+
+    /// <summary>Neuer Eintrag zu dieser Zeit; die Seite öffnet ihren Dialog. Ohne Uhrzeit gewählt: 0 Uhr.</summary>
+    [Parameter] public EventCallback<DateTime> Anlegen { get; set; }
+
+    /// <summary>Inhalt der Ansicht „Plan“, meist ein <see cref="Wochenplan"/> ab dem Montag; ohne ihn gibt es die Ansicht nicht.</summary>
+    [Parameter] public RenderFragment? Plan { get; set; }
+
+    [Parameter] public string? Leer { get; set; }
+
+    private IEnumerable<Kalenderansicht> Auswahl => Plan is null ? [Kalenderansicht.Tag, Kalenderansicht.Woche, Kalenderansicht.Monat] : [Kalenderansicht.Plan, Kalenderansicht.Tag, Kalenderansicht.Woche, Kalenderansicht.Monat];
+
+    protected override void OnParametersSet()
+    {
+        (von, bis) = Kalendersicht.Zeitraum(Ansicht, Tag);
+        tage = Ansicht is Kalenderansicht.Tag or Kalenderansicht.Woche
+            ? [.. Zeitraum().Select(t => (t, (IReadOnlyList<Kalenderposten>)[.. Kalendersicht.AmTag(Eintraege, t).Where(e => e.Ganztags)], Kalendersicht.Raster(Eintraege, t)))]
+            : [];
+        stunden = Kalendersicht.Stunden(tage.SelectMany(t => t.Plaetze));
+    }
+
+    private IEnumerable<DateOnly> Zeitraum() => Enumerable.Range(0, bis.DayNumber - von.DayNumber + 1).Select(von.AddDays);
+
+    private Tagesgrund? Grund(DateOnly t) => Hintergrund?.Invoke(t);
+
+    private string Name(Kalenderansicht a) => a switch { Kalenderansicht.Tag => T["Tag"], Kalenderansicht.Woche => T["Woche"], Kalenderansicht.Monat => T["Monat"], _ => T["Plan"] };
+
+    private string Tagesklasse(DateOnly t, bool leer) =>
+        (t == Heute ? "heute " : "") + (Grund(t) is { Frei: true } ? "frei " : "") + (Ansicht == Kalenderansicht.Monat && t.Month != Tag.Month ? "nebenmonat " : "") + (leer ? "leer" : "");
+
+    private static string Eintragsklasse(Kalenderposten e) => $"coreperfect-eintrag {e.Art.ToString().ToLowerInvariant()}";
+
+    private Task SpringenAsync(ChangeEventArgs e) =>
+        DateOnly.TryParseExact(e.Value as string, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var t) && t.Year is > 1900 and < 2200 ? WaehlenAsync(Ansicht, t) : Task.CompletedTask;
+
+    private Task WaehlenAsync(Kalenderansicht ansicht, DateOnly tag) => Gewaehlt.InvokeAsync(new(ansicht, tag));
+
+    private Task AnlegenAsync(DateTime zeit) => Anlegen.InvokeAsync(zeit);
+
+    private RenderFragment? Anlegeknopf(DateOnly t) => !Anlegen.HasDelegate ? null :
+        @<button type="button" class="coreperfect-tag-neu" aria-label="@T["Neuer Eintrag am {0}", t.ToString("D")]" @onclick="() => AnlegenAsync(t.ToDateTime(TimeOnly.MinValue))">+</button>;
+
+    private RenderFragment Inhalt(Kalenderposten e, DateOnly t) =>
+        @<text>
+            @if (!e.Ganztags) { <span class="zeit">@Zeit(e, t)</span> }
+            @if (e.Ziel is { } ziel) { <a href="@ziel">@e.Titel</a> } else { <span>@e.Titel</span> }
+            @if (e.Art == Belegungsart.Ausfall) { <small>@T["fällt aus"]</small> } else if (e.Art == Belegungsart.Anfrage) { <small>@T["angefragt"]</small> }
+            @if (e.Zusatz is { Length: > 0 } z) { <small>@z</small> }
+        </text>;
+
+    /// <summary>Über Mitternacht steht am ersten Tag der Beginn, am letzten das Ende.</summary>
+    private static string Zeit(Kalenderposten e, DateOnly t)
+    {
+        var (beginnt, endet) = (DateOnly.FromDateTime(e.Von) == t, DateOnly.FromDateTime(e.Bis) == t);
+        return e.Von == e.Bis ? $"{e.Von:HH:mm}" : $"{(beginnt ? e.Von.ToString("HH:mm") : "…")}–{(endet ? e.Bis.ToString("HH:mm") : beginnt && e.Bis <= t.AddDays(1).ToDateTime(new(6, 0)) ? e.Bis.ToString("HH:mm") : "…")}";
+    }
+}

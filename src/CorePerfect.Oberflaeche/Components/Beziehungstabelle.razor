@@ -1,0 +1,25 @@
+@* Beziehungen einer Person zu anderen (Eltern, Kinder, Notfallkontakte) mit dem, was daraus am Stichtag folgt. Nur zum Lesen. *@
+<Datentabelle TZeile="Personenbeziehung" Bezeichnung="@Bezeichnung" Zeilen="Beziehungen" Kennung="@Kennung" Leer="@(Leer ?? T["Keine."])">
+    <Spalten>
+        <Spalte TZeile="Personenbeziehung" Titel="@T["Name"]" Kennung="name" Wert="b => b.Name" Haupt Vertraulich Context="b">
+            @if (b.Ziel is { } z) { <a href="@z">@b.Name</a> } else { @b.Name }
+        </Spalte>
+        <Spalte TZeile="Personenbeziehung" Titel="@T["Beziehung"]" Kennung="beziehung" Wert="b => b.Art" Vertraulich />
+        <Spalte TZeile="Personenbeziehung" Titel="@T["Befugnisse"]" Kennung="befugnisse" Wert="b => b.Rechte" Vertraulich />
+        @if (Beziehungen.Any(b => b.Hinweis is not null))
+        {
+            <Spalte TZeile="Personenbeziehung" Titel="@T["Hinweis"]" Kennung="hinweis" Wert="b => b.Hinweis" Vertraulich />
+        }
+    </Spalten>
+</Datentabelle>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Personenbeziehung> Beziehungen { get; set; } = [];
+
+    [Parameter, EditorRequired] public string Bezeichnung { get; set; } = string.Empty;
+
+    /// <summary>Kurzname in der Adresse, wenn mehrere Tabellen auf der Seite stehen.</summary>
+    [Parameter] public string? Kennung { get; set; }
+
+    [Parameter] public string? Leer { get; set; }
+}

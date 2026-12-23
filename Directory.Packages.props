@@ -1,0 +1,23 @@
+<Project>
+  <!-- CorePerfect.Oberflaeche braucht keine Pakete (nur das ASP.NET-Core-Framework). Pakete nur für die Tests,
+       gleiche Versionen wie in den Systemen. Neue Pakete nur nach Freigabe durch Klaus. -->
+  <PropertyGroup>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- CorePerfect.Sicherheit (Baustein „Anmeldung“): dieselben Pakete und Versionen wie bisher in den Systemen (freigegeben mit dem
+         Zielbild Sicherheit und Betrieb) -->
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.1" />
+    <!-- 11.0.1: Sicherheitskorrekturen (GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr, GHSA-jhxf-6qff-p2jg), transitiv gepinnt -->
+    <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Identity.Stores" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageVersion Include="Sustainsys.Saml2.AspNetCore2" Version="2.11.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <PackageVersion Include="QRCoder" Version="1.6.0" />
+    <!-- CorePerfect.Tabellen (Excel lesen), wie in VhsPerfekt und SchulPerfekt -->
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.3" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+  </ItemGroup>
+</Project>

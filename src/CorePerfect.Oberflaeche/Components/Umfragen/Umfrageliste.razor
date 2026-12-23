@@ -1,0 +1,62 @@
+@inherits Handlungsseite
+@* Alle Umfragen, die die Person beantworten oder auswerten kann, und „+ Umfrage“ (WK-1120). Interaktive Seite nötig; Rechte prüft die Quelle. *@
+<FehlerHinweis Fehler="Fehler" />
+@if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
+@if (daten is { } d)
+{
+    @if (d.Kreise.Count > 0)
+    {
+        <div class="coreperfect-ablageleiste">
+            <Dialogfenster @key="neu" Knopf="@T["Umfrage"]" Titel="@T["Umfrage anlegen"]" Neu Klasse="knopf"
+                           Erklaerung="@T["Für ein Meinungsbild oder um einen Termin zu finden. Verbindliche Beschlüsse fasst eine Versammlung."]">
+                <Umfrageformular Kreise="d.Kreise" Heute="Heute" Anlegen="AnlegenAsync" />
+            </Dialogfenster>
+        </div>
+    }
+    <Datentabelle TZeile="Umfragezeile" Bezeichnung="@T["Umfragen"]" Zeilen="d.Zeilen" Schluessel="z => z.Id" Leer="@T["Zurzeit gibt es keine Umfrage für Sie."]" Platzhalter="@T["Frage"]" Suchbar="d.Zeilen.Count > 5">
+        <Spalten>
+            <Spalte TZeile="Umfragezeile" Titel="@T["Frage"]" Kennung="frage" Wert="z => z.Titel" Haupt Context="z"><a href="@Adresse(z.Id)">@z.Titel</a></Spalte>
+            <Spalte TZeile="Umfragezeile" Titel="@T["Stand"]" Kennung="stand" Wert="Stand" Filterbar Context="z"><span class="status @(z.Beendet ? null : z.Fehlt ? "offen" : "ok")">@Stand(z)</span></Spalte>
+            <Spalte TZeile="Umfragezeile" Titel="@T["Bis"]" Kennung="bis" Wert="z => z.Frist" Filterbar="false" />
+            <Spalte TZeile="Umfragezeile" Titel="@T["Gefragt"]" Kennung="kreis" Wert="z => z.Kreis" Filterbar Breit />
+            <Spalte TZeile="Umfragezeile" Titel="@T["Antworten"]" Kennung="antworten" Wert="z => z.Antworten" Zahl Breit Filterbar="false" Context="z">@z.Antworten@(z.Gefragt is { } g ? $" / {g}" : "")</Spalte>
+        </Spalten>
+    </Datentabelle>
+}
+
+@code {
+    private bool geoeffnet;
+    private int neu;
+    private Umfragenuebersicht? daten;
+
+    [Parameter, EditorRequired] public IUmfragequelle Quelle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DateOnly Heute { get; set; }
+
+    /// <summary>Adresse einer Umfrage mit <see cref="Umfrageblatt"/>.</summary>
+    [Parameter, EditorRequired] public Func<Guid, string> Adresse { get; set; } = default!;
+
+    /// <summary>Lädt nur beim Öffnen und nach eigenen Aktionen: Die umgebende Seite teilt sich die Datenbankverbindung.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (geoeffnet)
+        {
+            return Task.CompletedTask;
+        }
+
+        geoeffnet = true;
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task LadenAsync() => daten = await Quelle.UmfragenAsync();
+
+    private async Task AnlegenAsync(Umfrageentwurf e)
+    {
+        if (await AusfuehrenAsync(() => Quelle.UmfrageAnlegenAsync(e)))
+        {
+            neu++;
+        }
+    }
+
+    private string Stand(Umfragezeile z) => z.Beendet ? T["beendet"] : z.Fehlt ? T["Antwort fehlt"] : T["läuft"];
+}

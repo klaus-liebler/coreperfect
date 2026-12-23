@@ -1,0 +1,93 @@
+@* Prüfungen und Wartung: was wann fällig ist, Ergebnis eintragen, Frist hinzufügen oder beenden. Ohne Rückrufe nur zum Lesen. *@
+<ul class="@Listenklasse">
+    @foreach (var p in Pruefungen)
+    {
+        <li @key="p.Id">
+            <p>
+                <strong>@p.Name</strong> @T.Plural(p.Frist.Monate, "jeden Monat", "alle {0} Monate")@(p.Frist.FesterStichtag ? $", {T["fester Stichtag"]}" : ""):
+                <span class="@($"status {(p.Zustand is Pruefzustand.Ueberfaellig or Pruefzustand.NichtBestanden ? "offen" : "ok")}")">@Stand(p)</span>
+                @if (p.Letzte is { } l)
+                {
+                    <br /><small>@T["zuletzt {0}", l.Am.ToString("d")], @(l.Bestanden ? T["bestanden"] : T["nicht bestanden"])@(p.Befund is { Length: > 0 } b ? $" ({b})" : "")</small>
+                }
+            </p>
+            @if (Eintragen is not null)
+            {
+                <Dialogfenster Knopf="@T["Prüfung eintragen"]" Beschriftung="@($"{T["Prüfung eintragen"]}: {p.Name}")">
+                    <form class="@Formularklasse" @onsubmit="() => EintragenAsync(p.Id)" @onsubmit:preventDefault>
+                        <label>@T["Tag"] <input type="date" required max="@Heute.ToString("yyyy-MM-dd")" @bind="am" /></label>
+                        <label>@T["Wer hat geprüft, was fiel auf?"] <input maxlength="200" required @bind="befund" /></label>
+                        <label class="auswahl"><input type="checkbox" @bind="bestanden" /> @T["Bestanden"]</label>
+                        <button type="submit">@T["Eintragen"]</button>
+                        @if (Beenden is not null) { <button type="button" class="leise" @onclick="() => Beenden(p.Id)">@T["Nicht mehr prüfen"]</button> }
+                    </form>
+                </Dialogfenster>
+            }
+        </li>
+    }
+</ul>
+@if (Hinzufuegen is not null)
+{
+    <Dialogfenster Knopf="@T["Prüffrist hinzufügen"]" Neu>
+        <form class="@Formularklasse" @onsubmit="HinzufuegenAsync" @onsubmit:preventDefault>
+            <label>@T["Was wird geprüft?"] <input maxlength="200" required @bind="name" /></label>
+            <label>@T["Alle wie viele Monate?"] <input type="number" min="1" max="@Pruefintervall.HoechstensMonate" inputmode="numeric" required @bind="monate" /></label>
+            <label>@T["Zum ersten Mal fällig am"] <input type="date" required @bind="erstesMal" /></label>
+            <label class="auswahl"><input type="checkbox" @bind="fest" /> @T["Fester Stichtag: bleibt, auch wenn früher oder später geprüft wird"]</label>
+            <button type="submit">@T["Hinzufügen"]</button>
+        </form>
+    </Dialogfenster>
+}
+
+@code {
+    private DateOnly am, erstesMal;
+    private string befund = "", name = "";
+    private bool bestanden = true, fest;
+    private int monate = 12;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Pruefposten> Pruefungen { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public DateOnly Heute { get; set; }
+
+    [Parameter]
+    public Func<Pruefeintrag, Task<bool>>? Eintragen { get; set; }
+
+    [Parameter]
+    public Func<Guid, Task>? Beenden { get; set; }
+
+    [Parameter]
+    public Func<Prueffristentwurf, Task<bool>>? Hinzufuegen { get; set; }
+
+    [Parameter]
+    public string Listenklasse { get; set; } = "coreperfect-liste";
+
+    [Parameter]
+    public string Formularklasse { get; set; } = "coreperfect-formular";
+
+    protected override void OnInitialized() => (am, erstesMal) = (Heute, Heute);
+
+    private string Stand(Pruefposten p) => p.Zustand switch
+    {
+        Pruefzustand.NichtBestanden => T["nicht bestanden, Nachprüfung nötig"],
+        Pruefzustand.Ueberfaellig => T["überfällig seit {0}", p.Faellig.ToString("d")],
+        _ => T["fällig am {0}", p.Faellig.ToString("d")],
+    };
+
+    private async Task EintragenAsync(Guid id)
+    {
+        if (await Eintragen!(new(id, am, bestanden, befund)))
+        {
+            (am, bestanden, befund) = (Heute, true, "");
+        }
+    }
+
+    private async Task HinzufuegenAsync()
+    {
+        if (await Hinzufuegen!(new(name, new(monate, erstesMal, fest))))
+        {
+            (name, monate, erstesMal, fest) = ("", 12, Heute, false);
+        }
+    }
+}

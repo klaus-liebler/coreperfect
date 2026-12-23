@@ -1,0 +1,316 @@
+@page "/konto/sicherheit"
+@attribute [Authorize]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AnmeldeLayout
+@using Microsoft.AspNetCore.Identity
+@using CorePerfect.Sicherheit
+@inject UserManager<Anmeldekonto> Identitaet
+@inject SignInManager<Anmeldekonto> Anmeldung
+@inject Zugaenge Zugaenge
+@inject IAnmeldeBruecke Bruecke
+@inject Anmeldeangebot Angebot
+@* Eigene Anmeldung verwalten: Passwort, zweiter Faktor (TOTP), Passkeys, verknüpfte Identitätsdienste. Statisch gerendert (Formulare),
+   Passkeys über anmeldung.js. Jede Änderung erneuert den Sicherheitsstempel – andere Sitzungen enden, diese bleibt. *@
+
+<PageTitle>@T["Anmeldung und Sicherheit"] · @Bruecke.Produkt</PageTitle>
+
+<div class="anm-seite">
+    <AnmeldeKopfzeile Titel="@T["Anmeldung und Sicherheit"]" />
+    <p><a href="./"><span class="wk-richtung" aria-hidden="true">←</span> @T["zurück"]</a></p>
+
+    @if (meldung is not null)
+    {
+        <div class="anm-hinweis anm-gut" role="status">@meldung</div>
+    }
+    @if (fehler is not null)
+    {
+        <div class="anm-hinweis anm-krit" role="alert">@fehler</div>
+    }
+
+    @if (konto is not null && fach is not null)
+    {
+        <p class="anm-leise">@T["Angemeldet als {0} (Kennung {1}).", Texte.Isoliert(fach.Name), Texte.Isoliert(fach.Kennung)]</p>
+
+        <div class="anm-kacheln">
+            @if (Angebot.Hat(Anmeldeverfahren.Passwort))
+            {
+                <section class="anm-kachel">
+                    <h2>@T["Passwort"]</h2>
+                    <form method="post" @formname="passwort" @onsubmit="PasswortAsync" class="anm-felder">
+                        <AntiforgeryToken />
+                        <input type="text" name="benutzername" autocomplete="username" value="@fach.Kennung" hidden readonly />
+                        @if (hatPasswort)
+                        {
+                            <label class="anm-feld">@T["Bisheriges Passwort"]
+                                <input name="Alt" type="password" class="anm-eingabe" autocomplete="current-password" required /></label>
+                        }
+                        <label class="anm-feld">@T["Neues Passwort (mind. {0} Zeichen)", AnmeldeOptionen.MinPasswortLaenge]
+                            <input name="Neu" type="password" class="anm-eingabe" autocomplete="new-password" required minlength="@AnmeldeOptionen.MinPasswortLaenge" /></label>
+                        <label class="anm-feld">@T["Neues Passwort wiederholen"]
+                            <input name="Neu2" type="password" class="anm-eingabe" autocomplete="new-password" required /></label>
+                        <div><button type="submit" class="anm-knopf">@(hatPasswort ? T["Passwort ändern"] : T["Passwort festlegen"])</button></div>
+                    </form>
+                </section>
+            }
+
+            <section class="anm-kachel">
+                <h2>@T["Zweiter Faktor (Authenticator-App)"]</h2>
+                @if (codes is not null)
+                {
+                    <p>@T["Neue Wiederherstellungscodes – sicher aufbewahren, sie werden nur jetzt angezeigt. Die bisherigen gelten nicht mehr."]</p>
+                    <ul class="anm-codes" dir="ltr">@foreach (var c in codes) { <li>@c</li> }</ul>
+                }
+                @if (konto.TwoFactorEnabled)
+                {
+                    <p>@T["Eingerichtet. Bei der Anmeldung mit Passwort fragt {0} nach dem Code aus der App.", Bruecke.Produkt]</p>
+                    <form method="post" @formname="codes" @onsubmit="CodesAsync"><AntiforgeryToken />
+                        <button type="submit" class="anm-knopf">@T["Neue Wiederherstellungscodes"]</button></form>
+                    @if (!fach.ZweiterFaktorPflicht)
+                    {
+                        <form method="post" @formname="abschalten" @onsubmit="AbschaltenAsync"><AntiforgeryToken />
+                            <button type="submit" class="anm-knopf anm-gefahr">@T["Zweiten Faktor abschalten"]</button></form>
+                    }
+                    else
+                    {
+                        <p class="anm-klein anm-leise">@T["Für diese Rolle ist der zweite Faktor Pflicht; abschalten geht deshalb nicht."]</p>
+                    }
+                }
+                else if (einrichtung is not null)
+                {
+                    <p>@T["QR-Code mit der Authenticator-App scannen, dann den angezeigten Code eingeben."]</p>
+                    <div class="anm-qr-zeile">
+                        <img class="anm-qr" src="@QrCode.SvgDatenUri(einrichtung.OtpauthUri)" alt="@T["QR-Code für die Authenticator-App"]" width="200" height="200" />
+                        <div class="anm-klein"><p>@T["Schlüssel zum Abtippen:"]</p><p class="anm-mono" dir="ltr">@einrichtung.Schluessel</p></div>
+                    </div>
+                    <form method="post" @formname="einrichten" @onsubmit="EinrichtenAsync" class="anm-felder">
+                        <AntiforgeryToken />
+                        <label class="anm-feld">@T["Code aus der App"]
+                            <input name="Code" class="anm-eingabe" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,8}" maxlength="8" required /></label>
+                        <div><button type="submit" class="anm-knopf anm-haupt">@T["Einrichten"]</button></div>
+                    </form>
+                }
+                else
+                {
+                    <p>@(fach.ZweiterFaktorPflicht ? T["Noch nicht eingerichtet – für diese Rolle Pflicht."] : T["Noch nicht eingerichtet."])</p>
+                    <form method="post" @formname="vorbereiten" @onsubmit="VorbereitenAsync"><AntiforgeryToken />
+                        <button type="submit" class="anm-knopf anm-haupt">@T["Einrichten"]</button></form>
+                }
+            </section>
+
+            @if (Angebot.Hat(Anmeldeverfahren.Passkey))
+            {
+                <section class="anm-kachel">
+                    <h2>@T["Passkeys"]</h2>
+                    @if (passkeys.Count == 0)
+                    {
+                        <p class="anm-leise">@T["Noch kein Passkey. Mit einem Passkey geht die Anmeldung ohne Passwort – per Fingerabdruck, Gesicht oder Geräte-PIN."]</p>
+                    }
+                    <div class="anm-liste">
+                        @foreach (var p in passkeys)
+                        {
+                            <div>
+                                <span class="anm-wachsen"><b><bdi>@p.Name</bdi></b><br /><span class="anm-klein anm-leise">@T["angelegt {0:g}", p.Angelegt.ToLocalTime()]</span></span>
+                                <form method="post" @formname="@("passkey-" + p.Id)" data-rueckfrage="@T["Diesen Passkey entfernen? Mit ihm ist dann keine Anmeldung mehr möglich."]" @onsubmit="() => PasskeyEntfernenAsync(p.Id)"><AntiforgeryToken />
+                                    <button type="submit" class="anm-knopf anm-gefahr">@T["Entfernen"]</button></form>
+                            </div>
+                        }
+                    </div>
+                    <form method="post" @formname="passkey" @onsubmit="PasskeyAsync" class="anm-felder" @attributes="Passkeytexte.Attribute(T)">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="Anmeldedaten" />
+                        <label class="anm-feld">@T["Bezeichnung (z. B. „Laptop“, „Telefon“)"]
+                            <input name="Bezeichnung" class="anm-eingabe" maxlength="60" /></label>
+                        <p class="anm-klein anm-leise" data-passkey-status role="status"></p>
+                        <div><button type="button" class="anm-knopf anm-haupt" data-passkey="hinzufuegen" data-optionen="konto/sicherheit/passkey/optionen">@T["Passkey hinzufügen"]</button></div>
+                    </form>
+                </section>
+            }
+
+            @if (Angebot.Hat(Anmeldeverfahren.Saml) || Angebot.Hat(Anmeldeverfahren.Oidc) || verknuepfungen.Count > 0)
+            {
+                <section class="anm-kachel">
+                    <h2>@T["Verknüpfte Identitätsdienste"]</h2>
+                    <div class="anm-liste">
+                        @foreach (var v in verknuepfungen)
+                        {
+                            <div>
+                                <span class="anm-wachsen"><b>@(v.LoginProvider == ExterneIdentitaet.Saml ? Angebot.SamlName : Angebot.OidcName)</b><br />
+                                    <span class="anm-klein anm-leise"><bdi>@v.ProviderDisplayName</bdi></span></span>
+                                <form method="post" @formname="@("trennen-" + v.LoginProvider + v.ProviderKey.GetHashCode())" @onsubmit="() => TrennenAsync(v.LoginProvider, v.ProviderKey)">
+                                    <AntiforgeryToken /><button type="submit" class="anm-knopf anm-gefahr">@T["Trennen"]</button></form>
+                            </div>
+                        }
+                    </div>
+                    @if (Angebot.Hat(Anmeldeverfahren.Saml) && verknuepfungen.All(v => v.LoginProvider != ExterneIdentitaet.Saml))
+                    {
+                        <p><a class="anm-knopf" href="anmelden/extern/saml?zweck=verknuepfen">@T["Mit {0} verknüpfen", Angebot.SamlName]</a></p>
+                    }
+                    @if (Angebot.Hat(Anmeldeverfahren.Oidc) && verknuepfungen.All(v => v.LoginProvider != ExterneIdentitaet.Oidc))
+                    {
+                        <p><a class="anm-knopf" href="anmelden/extern/oidc?zweck=verknuepfen">@T["Mit {0} verknüpfen", Angebot.OidcName]</a></p>
+                    }
+                </section>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm(FormName = "passwort")] private string? Alt { get; set; }
+    [SupplyParameterFromForm(FormName = "passwort")] private string? Neu { get; set; }
+    [SupplyParameterFromForm(FormName = "passwort")] private string? Neu2 { get; set; }
+    [SupplyParameterFromForm(FormName = "einrichten")] private string? Code { get; set; }
+    [SupplyParameterFromForm(FormName = "passkey")] private string? Anmeldedaten { get; set; }
+    [SupplyParameterFromForm(FormName = "passkey")] private string? Bezeichnung { get; set; }
+    [SupplyParameterFromQuery(Name = "ok")] private string? Ok { get; set; }
+    [SupplyParameterFromQuery(Name = "fehler")] private string? FehlerCode { get; set; }
+
+    private Anmeldekonto? konto;
+    private Fachkonto? fach;
+    private bool hatPasswort;
+    private AuthenticatorEinrichtung? einrichtung;
+    private IReadOnlyList<string>? codes;
+    private IReadOnlyList<PasskeyEintrag> passkeys = [];
+    private IList<UserLoginInfo> verknuepfungen = [];
+    private string? meldung, fehler;
+
+    protected override async Task OnInitializedAsync()
+    {
+        meldung = Ok == "verknuepft" ? T["Der Identitätsdienst ist verknüpft."] : null;
+        fehler = Anmeldefehler.Text(FehlerCode);
+        await LadenAsync();
+    }
+
+    private async Task LadenAsync()
+    {
+        konto = await Identitaet.GetUserAsync(HttpContext.User);
+        if (konto is null)
+        {
+            return;
+        }
+
+        fach = await Bruecke.KontoAsync(konto.Id);
+        hatPasswort = await Identitaet.HasPasswordAsync(konto);
+        passkeys = await Zugaenge.PasskeysAsync(konto);
+        verknuepfungen = await Zugaenge.VerknuepfungenAsync(konto);
+        // Einrichtung begonnen (Schlüssel vorhanden, noch nicht bestätigt): QR-Code und Code-Formular zeigen
+        einrichtung = !konto.TwoFactorEnabled && !string.IsNullOrEmpty(await Identitaet.GetAuthenticatorKeyAsync(konto))
+            ? await Zugaenge.AuthenticatorAsync(konto)
+            : null;
+    }
+
+    /// <summary>Nach jeder Änderung: neuer Stempel – diese Sitzung behalten, andere enden.</summary>
+    private async Task FertigAsync(string text)
+    {
+        await Anmeldung.RefreshSignInAsync(konto!);
+        meldung = text;
+        await LadenAsync();
+    }
+
+    private async Task PasswortAsync()
+    {
+        if (konto is null)
+        {
+            return;
+        }
+
+        if (Neu != Neu2)
+        {
+            fehler = T["Die beiden neuen Passwörter stimmen nicht überein."];
+            return;
+        }
+
+        var ergebnis = await Zugaenge.PasswortAendernAsync(konto, Alt, Neu ?? "");
+        if (!ergebnis.Succeeded)
+        {
+            fehler = string.Join(" ", ergebnis.Errors.Select(e => e.Description));
+            return;
+        }
+
+        await FertigAsync(T["Das Passwort ist geändert."]);
+    }
+
+    private async Task VorbereitenAsync()
+    {
+        if (konto is not null)
+        {
+            einrichtung = await Zugaenge.AuthenticatorAsync(konto);
+            await Anmeldung.RefreshSignInAsync(konto);   // neuer Schlüssel = neuer Stempel
+        }
+    }
+
+    private async Task EinrichtenAsync()
+    {
+        if (konto is null)
+        {
+            return;
+        }
+
+        codes = await Zugaenge.ZweitenFaktorAktivierenAsync(konto, Code);
+        if (codes is null)
+        {
+            fehler = T["Der Code stimmt nicht. Bitte die Uhrzeit des Telefons prüfen und den aktuellen Code eingeben."];
+            return;
+        }
+
+        await FertigAsync(T["Der zweite Faktor ist eingerichtet."]);
+    }
+
+    private async Task CodesAsync()
+    {
+        if (konto is not null)
+        {
+            codes = await Zugaenge.WiederherstellungscodesNeuAsync(konto);
+        }
+    }
+
+    private async Task AbschaltenAsync()
+    {
+        if (konto is null || fach is not { ZweiterFaktorPflicht: false })
+        {
+            return;
+        }
+
+        await Zugaenge.ZweitenFaktorZuruecksetzenAsync(konto, "zweiter Faktor selbst abgeschaltet");
+        await FertigAsync(T["Der zweite Faktor ist abgeschaltet."]);
+    }
+
+    private async Task PasskeyAsync()
+    {
+        if (konto is null || string.IsNullOrEmpty(Anmeldedaten))
+        {
+            return;
+        }
+
+        var ergebnis = await Anmeldung.PerformPasskeyAttestationAsync(Anmeldedaten);
+        if (!ergebnis.Succeeded)
+        {
+            fehler = T["Der Passkey ließ sich nicht anlegen: {0}", ergebnis.Failure?.Message];
+            return;
+        }
+
+        await Zugaenge.PasskeyHinzufuegenAsync(konto, ergebnis.Passkey, Bezeichnung);
+        await FertigAsync(T["Der Passkey ist angelegt."]);
+    }
+
+    private async Task PasskeyEntfernenAsync(string id)
+    {
+        if (konto is not null)
+        {
+            await Zugaenge.PasskeyEntfernenAsync(konto, id);
+            await FertigAsync(T["Der Passkey ist entfernt."]);
+        }
+    }
+
+    private async Task TrennenAsync(string anbieter, string schluessel)
+    {
+        if (konto is not null)
+        {
+            await Zugaenge.TrennenAsync(konto, anbieter, schluessel);
+            await FertigAsync(T["Die Verknüpfung ist getrennt."]);
+        }
+    }
+}

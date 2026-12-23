@@ -1,0 +1,65 @@
+@* Zwei mögliche Dubletten nebeneinander: Unterschiede sind markiert, darunter die Wahl, welcher Eintrag bleibt, oder dass es zwei Personen sind. *@
+<div class="coreperfect-tabelle-rollbar coreperfect-personenpaar">
+    <table>
+        <caption class="coreperfect-unsichtbar">@T["Vergleich von {0} und {1}", Links.Name, Rechts.Name]</caption>
+        <thead>
+            <tr>
+                <td></td>
+                @foreach (var p in Beide)
+                {
+                    <th scope="col">@if (p.Ziel is { } z) { <a href="@z">@p.Name</a> } else { @p.Name }</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (name, l, r) in Zeilen)
+            {
+                var anders = !l.SequenceEqual(r, StringComparer.CurrentCultureIgnoreCase);
+                <tr class="@(anders ? "coreperfect-anders" : null)">
+                    <th scope="row">@name@if (anders) { <small>@T["verschieden"]</small> }</th>
+                    <td>@Werte(l)</td>
+                    <td>@Werte(r)</td>
+                </tr>
+            }
+        </tbody>
+        @if (Behalten.HasDelegate)
+        {
+            <tfoot>
+                <tr>
+                    <td></td>
+                    @foreach (var p in Beide)
+                    {
+                        <td><button type="button" aria-pressed="@(Bleibt == p.Id ? "true" : "false")" @onclick="() => Behalten.InvokeAsync(p.Id)">@T["Dieser Eintrag bleibt"]</button></td>
+                    }
+                </tr>
+            </tfoot>
+        }
+    </table>
+</div>
+@if (Verschieden.HasDelegate)
+{
+    <p><button type="button" class="leise" @onclick="Verschieden">@T["Es sind verschiedene Personen"]</button></p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Personenblatt Links { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Personenblatt Rechts { get; set; } = default!;
+
+    /// <summary>Der gewählte bleibende Eintrag.</summary>
+    [Parameter] public Guid? Bleibt { get; set; }
+
+    [Parameter] public EventCallback<Guid> Behalten { get; set; }
+
+    [Parameter] public EventCallback Verschieden { get; set; }
+
+    private Personenblatt[] Beide => [Links, Rechts];
+
+    private IEnumerable<(string Name, IReadOnlyList<string> Links, IReadOnlyList<string> Rechts)> Zeilen =>
+        Links.Angaben.Concat(Rechts.Angaben).Select(a => a.Bezeichnung).Distinct()
+            .Select(n => (n, Von(Links, n), Von(Rechts, n))).Where(z => z.Item2.Count + z.Item3.Count > 0);
+
+    private static IReadOnlyList<string> Von(Personenblatt p, string name) => p.Angaben.FirstOrDefault(a => a.Bezeichnung == name)?.Werte ?? [];
+
+    private static RenderFragment Werte(IReadOnlyList<string> werte) =>@<text>@if (werte.Count == 0) { <span>–</span> } else { @foreach (var w in werte) { <span>@w</span> } }</text>;
+}

@@ -1,0 +1,141 @@
+@*
+    Belegungsplan Raum × Tag. Rein aus Verweisen und Text, läuft also auch statisch gerendert; Blättern und Filtern macht das System über Adressen.
+    Ist das Ganze belegt (Halle), steht das auch bei seinen Teilen (Hallendrittel). Auf schmalen Geräten eine Liste je Raum, gedruckt eine Tabelle.
+*@
+<div class="@($"coreperfect-plan {Klasse}".TrimEnd())">
+    <table>
+        <caption class="coreperfect-unsichtbar">@T["Belegung vom {0} bis {1}", Ab.ToString("d"), Ab.AddDays(Tage - 1).ToString("d")]</caption>
+        <thead>
+            <tr>
+                <th scope="col">@T["Raum"]</th>
+                @foreach (var tag in Zeitraum)
+                {
+                    <th scope="col" class="@(tag == Heute ? "heute" : null)" aria-current="@(tag == Heute ? "date" : null)">
+                        @tag.ToString("ddd"), @tag.ToString("dd.MM.")
+                        @if (Tageshinweis?.Invoke(tag) is { Length: > 0 } hinweis)
+                        {
+                            <small>@hinweis</small>
+                        }
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var zeile in Zeilen)
+            {
+                <tr @key="zeile.Id" class="@(jeRaum[zeile.Id].Any() ? null : "frei")">
+                    <th scope="row" class="@($"ebene-{Math.Min(zeile.Ebene, 3)}")">
+                        @if (zeile.Ziel is { } ziel)
+                        {
+                            <a href="@ziel">@zeile.Name</a>
+                        }
+                        else
+                        {
+                            @zeile.Name
+                        }
+                    </th>
+                    @foreach (var tag in Zeitraum)
+                    {
+                        var hier = jeRaum[zeile.Id].Where(x => AmTag(x.Eintrag, tag)).ToList();
+                        <td class="@(hier.Count == 0 ? "leer" : tag == Heute ? "heute" : null)">
+                            @if (hier.Count > 0)
+                            {
+                                <span class="tag" aria-hidden="true">@tag.ToString("ddd dd.MM.")</span>
+                            }
+                            @foreach (var (e, geerbt) in hier)
+                            {
+                                <div @key="@(e.Schluessel)" class="@Stil(e, geerbt)">
+                                    <span class="zeit">@Ressourcentexte.Zeit(T, e, tag)</span>
+                                    @if (e.Ziel is { } hin && !geerbt)
+                                    {
+                                        <a href="@hin">@e.Titel</a>
+                                    }
+                                    else
+                                    {
+                                        <span>@e.Titel</span>
+                                    }
+                                    @if (Zusatz(e, geerbt) is { } zusatz)
+                                    {
+                                        <small>@zusatz</small>
+                                    }
+                                </div>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private ILookup<Guid, (Belegungseintrag Eintrag, bool Geerbt)> jeRaum = Array.Empty<(Guid, Belegungseintrag, bool)>().ToLookup(x => x.Item1, x => (x.Item2, x.Item3));
+    private HashSet<string> konflikte = [];
+
+    /// <summary>Erster Tag.</summary>
+    [Parameter, EditorRequired]
+    public DateOnly Ab { get; set; }
+
+    [Parameter]
+    public int Tage { get; set; } = 7;
+
+    [Parameter]
+    public DateOnly? Heute { get; set; }
+
+    /// <summary>Räume in Anzeigereihenfolge: das Ganze vor seinen Teilen.</summary>
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Planzeile> Zeilen { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Belegungseintrag> Eintraege { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public Raumbaum Baum { get; set; } = new(new Dictionary<Guid, Guid?>());
+
+    /// <summary>Feiertag oder Ferien im Kopf des Tages.</summary>
+    [Parameter]
+    public Func<DateOnly, string?>? Tageshinweis { get; set; }
+
+    [Parameter]
+    public string? Klasse { get; set; }
+
+    private IEnumerable<DateOnly> Zeitraum => Enumerable.Range(0, Tage).Select(Ab.AddDays);
+
+    protected override void OnParametersSet()
+    {
+        konflikte = Belegungsregeln.Konflikte(Eintraege, Baum).SelectMany(k => new[] { k.A.Schluessel, k.B.Schluessel }).ToHashSet(StringComparer.Ordinal);
+        jeRaum = Zeilen.SelectMany(z => Eintraege.Where(e => e.Ressource == z.Id || (e.Belegt && Baum.Gehoert(z.Id, e.Ressource))).OrderBy(e => e.Von)
+            .Select(e => (z.Id, e, e.Ressource != z.Id))).ToLookup(x => x.Id, x => (x.e, x.Item3));
+    }
+
+    private static bool AmTag(Belegungseintrag e, DateOnly tag) =>
+        Belegungsregeln.Ueberschneidet(e.Von, e.Bis, tag.ToDateTime(TimeOnly.MinValue), tag.AddDays(1).ToDateTime(TimeOnly.MinValue));
+
+    private string Stil(Belegungseintrag e, bool geerbt) =>
+        $"eintrag {e.Art.ToString().ToLowerInvariant()}{(geerbt ? " geerbt" : "")}{(!geerbt && konflikte.Contains(e.Schluessel) ? " konflikt" : "")}";
+
+    private string? Zusatz(Belegungseintrag e, bool geerbt)
+    {
+        var teile = new List<string>();
+        if (geerbt)
+        {
+            teile.Add(T["belegt den ganzen Raum"]);
+        }
+        else if (konflikte.Contains(e.Schluessel))
+        {
+            teile.Add(T["überschneidet sich"]);
+        }
+
+        if (e.Art is Belegungsart.Ausfall or Belegungsart.Anfrage or Belegungsart.Sperre)
+        {
+            teile.Add(e.Art switch { Belegungsart.Ausfall => T["fällt aus"], Belegungsart.Anfrage => T["angefragt"], _ => T["gesperrt"] });
+        }
+
+        if (e.Hinweis is { Length: > 0 } h)
+        {
+            teile.Add(h);
+        }
+
+        return teile.Count == 0 ? null : string.Join(" · ", teile);
+    }
+}

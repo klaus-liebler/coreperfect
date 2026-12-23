@@ -1,0 +1,30 @@
+@typeparam TWert
+@* Ein Filter als Reihe von Knöpfen. Mit Alle lässt sich die Wahl aufheben, sonst ist immer genau einer gesetzt. *@
+<div class="coreperfect-filtergruppe" role="group" aria-label="@Titel">
+    <span aria-hidden="true">@Titel</span>
+    @if (Alle is not null)
+    {
+        <button type="button" aria-pressed="@An(default)" @onclick="() => GewaehltChanged.InvokeAsync(default)">@Alle</button>
+    }
+    @foreach (var w in Werte)
+    {
+        <button type="button" @key="w.Wert" aria-pressed="@An(w.Wert)" disabled="@(w.Anzahl == 0 && !Gleich(w.Wert, Gewaehlt))" @onclick="() => GewaehltChanged.InvokeAsync(w.Wert)">@w.Text@if (w.Anzahl is { } n) { <small> @n</small> }</button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titel { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Filterwert<TWert>> Werte { get; set; } = [];
+
+    /// <summary>Beschriftung für „kein Filter“ (Wert <c>default</c>); leer = ein Wert ist immer gewählt.</summary>
+    [Parameter] public string? Alle { get; set; }
+
+    [Parameter] public TWert? Gewaehlt { get; set; }
+
+    [Parameter] public EventCallback<TWert?> GewaehltChanged { get; set; }
+
+    private static bool Gleich(TWert? a, TWert? b) => EqualityComparer<TWert?>.Default.Equals(a, b);
+
+    private string An(TWert? wert) => Gleich(wert, Gewaehlt) ? "true" : "false";
+}

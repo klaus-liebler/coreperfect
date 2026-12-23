@@ -1,0 +1,130 @@
+@page "/verwaltung/zugaenge"
+@attribute [Authorize]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AnmeldeLayout
+@using Microsoft.AspNetCore.Identity
+@using CorePerfect.Sicherheit
+@inject UserManager<Anmeldekonto> Identitaet
+@inject Zugaenge Zugaenge
+@inject IAnmeldeBruecke Bruecke
+@* Zugänge verwalten (nur Verwaltung, siehe Brücke): Zugangslink erzeugen (Passwort setzen, einmal gültig), zweiten Faktor zurücksetzen
+   (Telefon verloren), Zugang sperren. Personen und Rollen pflegt die Anwendung selbst; hier geht es nur um die Anmeldung. *@
+
+<PageTitle>@T["Zugänge"] · @Bruecke.Produkt</PageTitle>
+
+<div class="anm-seite anm-breit">
+    <AnmeldeKopfzeile Titel="@T["Zugänge"]" />
+    <p><a href="./"><span class="wk-richtung" aria-hidden="true">←</span> @T["zurück"]</a></p>
+
+    @if (!erlaubt)
+    {
+        <div class="anm-hinweis anm-krit" role="alert">@T["Zugänge verwaltet nur die Verwaltung."]</div>
+    }
+    else
+    {
+        @if (link is not null)
+        {
+            <div class="anm-hinweis anm-gut" role="status">
+                <p>@T["Zugangslink für {0} – gilt einmal und nur einige Tage. Bitte persönlich oder per Mail weitergeben; wer ihn öffnet, legt sein Passwort fest (und ggf. den zweiten Faktor).", Texte.Isoliert(linkName)]</p>
+                <p class="anm-mono anm-umbruch" dir="ltr">@link</p>
+            </div>
+        }
+        @if (meldung is not null)
+        {
+            <div class="anm-hinweis anm-gut" role="status">@meldung</div>
+        }
+
+        <table class="anm-tabelle">
+            <thead><tr><th>@T["Person"]</th><th>@T["Rollen"]</th><th>@T["Passwort"]</th><th>@T["Passkeys"]</th><th>@T["2. Faktor"]</th><th>@T["SSO"]</th><th>@T["Letzte Anmeldung"]</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var z in liste)
+                {
+                    <tr class="@(z.Konto.Aktiv ? "" : "anm-leise")">
+                        <td><b><bdi>@z.Konto.Name</bdi></b><br /><span class="anm-mono anm-klein" dir="ltr">@z.Konto.Kennung</span></td>
+                        <td class="anm-klein">@string.Join(", ", z.Konto.Rollen)</td>
+                        <td>@(z.HatPasswort ? T["ja"] : "–")</td>
+                        <td>@(z.Passkeys > 0 ? z.Passkeys.ToString() : "–")</td>
+                        <td>@(z.ZweiterFaktor ? T["ja"] : z.Konto.ZweiterFaktorPflicht ? T["fehlt (Pflicht)"] : "–")</td>
+                        <td class="anm-klein">@string.Join(", ", z.Verknuepfungen)</td>
+                        <td class="anm-klein">@(z.GesperrtBis is not null ? T["gesperrt"] : z.LetzteAnmeldung?.ToLocalTime().ToString("g") ?? "–")</td>
+                        <td class="anm-aktionen">
+                            @if (z.Konto.Aktiv)
+                            {
+                                <form method="post" @formname="@("link-" + z.Konto.Id)" @onsubmit="() => LinkAsync(z.Konto)"><AntiforgeryToken />
+                                    <button type="submit" class="anm-knopf">@T["Zugangslink"]</button></form>
+                            }
+                            @if (z.ZweiterFaktor)
+                            {
+                                <form method="post" @formname="@("faktor-" + z.Konto.Id)" @onsubmit="() => FaktorAsync(z.Konto)"><AntiforgeryToken />
+                                    <button type="submit" class="anm-knopf" title="@T["Telefon verloren: beim nächsten Anmelden neu einrichten"]">@T["2. Faktor zurücksetzen"]</button></form>
+                            }
+                            <form method="post" @formname="@("sperre-" + z.Konto.Id)" data-rueckfrage="@(z.GesperrtBis is null ? T["Diesen Zugang sperren? Laufende Sitzungen enden binnen einer Minute."] : T["Diesen Zugang wieder entsperren?"])" @onsubmit="() => SperreAsync(z.Konto, z.GesperrtBis is null)"><AntiforgeryToken />
+                                <button type="submit" class="anm-knopf @(z.GesperrtBis is null ? "anm-gefahr" : "")">@(z.GesperrtBis is null ? T["Sperren"] : T["Entsperren"])</button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="anm-klein anm-leise">@T["Ersten Zugang auf einem neuen Server ohne Oberfläche erzeugen (als Dienstbenutzer mit der Umgebung des Dienstes):"]
+            <span class="anm-mono" dir="ltr">&lt;Programm&gt; --zugangslink &lt;kennung&gt;</span></p>
+    }
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private bool erlaubt;
+    private IReadOnlyList<Zugangsstand> liste = [];
+    private string? link, linkName, meldung;
+
+    protected override async Task OnInitializedAsync()
+    {
+        erlaubt = Bruecke.IstVerwaltung(HttpContext.User);
+        if (erlaubt)
+        {
+            await LadenAsync();
+        }
+    }
+
+    private async Task LadenAsync()
+    {
+        liste = await Zugaenge.UebersichtAsync();
+    }
+
+    private async Task LinkAsync(Fachkonto k)
+    {
+        if (!Bruecke.IstVerwaltung(HttpContext.User))
+        {
+            return;
+        }
+
+        link = new Uri(new Uri($"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}{HttpContext.Request.PathBase}/"), await Zugaenge.ZugangslinkAsync(k.Id)).ToString();
+        linkName = k.Name;
+    }
+
+    private async Task FaktorAsync(Fachkonto k)
+    {
+        if (!Bruecke.IstVerwaltung(HttpContext.User) || await Identitaet.FindByIdAsync(k.Id.ToString("D")) is not { } konto)
+        {
+            return;
+        }
+
+        await Zugaenge.ZweitenFaktorZuruecksetzenAsync(konto, "zweiter Faktor von der Verwaltung zurückgesetzt");
+        await Identitaet.UpdateSecurityStampAsync(konto);
+        meldung = T["Zweiter Faktor von {0} zurückgesetzt – beim nächsten Anmelden neu einrichten.", Texte.Isoliert(k.Name)];
+        await LadenAsync();
+    }
+
+    private async Task SperreAsync(Fachkonto k, bool sperren)
+    {
+        if (!Bruecke.IstVerwaltung(HttpContext.User))
+        {
+            return;
+        }
+
+        await Zugaenge.SperrenAsync(k.Id, sperren);
+        meldung = sperren ? T["Zugang von {0} gesperrt (offene Sitzungen enden).", Texte.Isoliert(k.Name)] : T["Zugang von {0} entsperrt.", Texte.Isoliert(k.Name)];
+        await LadenAsync();
+    }
+}

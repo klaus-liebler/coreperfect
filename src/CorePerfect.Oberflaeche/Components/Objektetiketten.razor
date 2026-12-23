@@ -1,0 +1,12 @@
+@* Etiketten mit QR-Code für Räume und Gegenstände, 24 auf A4 (70 × 37 mm). *@
+<ul class="coreperfect-etiketten">
+    @foreach (var e in Etiketten)
+    {
+        <li><img src="@e.QrBild" alt="" /><div><strong>@e.Titel</strong><span>@e.Text</span><small>@T["Etwas kaputt? Scannen und melden."]<br />@e.Code</small></div></li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Etikett> Etiketten { get; set; } = [];
+}

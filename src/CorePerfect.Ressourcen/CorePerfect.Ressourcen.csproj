@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Regeln für Räume und Gegenstände: Belegung mit Teilflächen, Prüffristen, Mängelablauf, Merkmale. Ohne Abhängigkeiten, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Ressourcen</RootNamespace>
+  </PropertyGroup>
+
+</Project>

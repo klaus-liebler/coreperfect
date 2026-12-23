@@ -1,0 +1,17 @@
+@* Folgeschritte nach einer Aktion (WK-905): Meldung und Links, der Hauptschritt hervorgehoben. *@
+@if (Schritte is not null)
+{
+    <div class="naechste-schritte" role="status" data-coreperfect-erfolg="@System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Schritte)">
+        <p>@Schritte.Meldung</p>
+        <ul>
+            @foreach (var s in Schritte.Schritte)
+            {
+                <li><a href="@s.Adresse.TrimStart('/')" class="@(s == Schritte.Hauptschritt ? "haupt" : null)">@s.Text</a></li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter] public NaechsteSchritte? Schritte { get; set; }
+}

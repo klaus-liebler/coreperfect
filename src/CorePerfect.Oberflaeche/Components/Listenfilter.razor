@@ -1,0 +1,73 @@
+@implements IDisposable
+@* Suchfeld und Filter über einer Liste. Auf dem Handy sind die Filter eingeklappt und nennen, wie viele gesetzt sind; ab Tablet stehen sie offen. *@
+<search class="coreperfect-listenfilter">
+    <label>@T["Suchen"] <input type="search" maxlength="100" placeholder="@Platzhalter" value="@Suche" data-coreperfect-merken="@(RendererInfo.IsInteractive && Bereit ? "bereit" : null)" @oninput="GetipptAsync" /></label>
+    @if (ChildContent is not null)
+    {
+        <details open="@(Aktiv > 0)">
+            <summary>@(Aktiv == 0 ? T["Filter"] : T["Filter ({0} gesetzt)", Aktiv])</summary>
+            <div>@ChildContent</div>
+        </details>
+    }
+    @if (Aktiv > 0 || !string.IsNullOrWhiteSpace(Suche))
+    {
+        <button type="button" class="@Leiseklasse" @onclick="ZuruecksetzenAsync">@T["Filter zurücksetzen"]</button>
+    }
+</search>
+@if (Treffer is { } n) { <p class="coreperfect-treffer" role="status">@T["Treffer: {0}", n]</p> }
+
+@code {
+    private CancellationTokenSource? tippen;
+
+    [Parameter] public string? Suche { get; set; }
+
+    /// <summary>Kommt eine Viertelsekunde nach dem letzten Buchstaben.</summary>
+    [Parameter] public EventCallback<string?> SucheChanged { get; set; }
+
+    [Parameter] public string? Platzhalter { get; set; }
+
+    /// <summary>Zahl der gesetzten Filter ohne die Suche.</summary>
+    [Parameter] public int Aktiv { get; set; }
+
+    [Parameter] public EventCallback Zuruecksetzen { get; set; }
+
+    /// <summary>Zahl der gefundenen Einträge; leer = nicht nennen.</summary>
+    [Parameter] public int? Treffer { get; set; }
+
+    /// <summary>Filter, z. B. <see cref="Filtergruppe{TWert}"/> oder eigene Felder.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Falsch, solange die Seite noch lädt: Erst danach trägt der Rückweg den gemerkten Suchtext ein.</summary>
+    [Parameter] public bool Bereit { get; set; } = true;
+
+    [Parameter] public string Leiseklasse { get; set; } = "leise";
+
+    public void Dispose()
+    {
+        tippen?.Cancel();
+        tippen?.Dispose();
+    }
+
+    private async Task GetipptAsync(ChangeEventArgs e)
+    {
+        var text = e.Value as string;
+        Dispose();
+        var meine = (tippen = new()).Token;
+        try
+        {
+            await Task.Delay(250, meine);
+        }
+        catch (OperationCanceledException)
+        {
+            return;   // es wird noch getippt
+        }
+
+        await SucheChanged.InvokeAsync(text);
+    }
+
+    private Task ZuruecksetzenAsync()
+    {
+        tippen?.Cancel();
+        return Zuruecksetzen.InvokeAsync();
+    }
+}

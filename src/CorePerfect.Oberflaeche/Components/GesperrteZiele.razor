@@ -1,0 +1,17 @@
+@* Menüpunkte, die es gibt, die diese Person aber nicht öffnen darf (WK-904): zusammengeklappt am Ende des Menüs, je Punkt mit Grund. So bleibt das Menü kurz, und niemand sucht vergeblich. *@
+@if (Ziele.Count > 0)
+{
+    <details class="coreperfect-gesperrte">
+        <summary>@T.Plural(Ziele.Count, "Ein gesperrter Bereich", "{0} gesperrte Bereiche")</summary>
+        <ul>
+            @foreach (var z in Ziele)
+            {
+                <li><span aria-disabled="true">@z.Titel</span> <small>@z.Grund</small></li>
+            }
+        </ul>
+    </details>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GesperrtesZiel> Ziele { get; set; } = [];
+}

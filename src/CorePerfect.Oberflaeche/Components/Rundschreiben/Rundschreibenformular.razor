@@ -1,0 +1,114 @@
+@using CorePerfect.Ablauf
+@using CorePerfect.Post
+@using CorePerfect.Oberflaeche.Components.Editor
+@* Rundschreiben verfassen (WK-1115): Vorlage oder früher Gesendetes übernehmen, Anrede wählen, gestalten, Vorschau an der ersten Person, senden. Empfänger,
+   Rechte und Versand gehören der Anwendung. Interaktive Seite nötig. *@
+<form class="formular coreperfect-rundschreiben" @onsubmit="() => Senden(Angabe)" @onsubmit:preventDefault>
+    <p>@T["Geht an {0}.", An] @Hinweis</p>
+    @if (Muster is not null)
+    {
+        @* Lädt erst beim Aufklappen, nicht gleichzeitig mit der Seite: eine Datenbankverbindung. *@
+        <label>@T["Vorlage"]
+            <select @onfocus="LadenAsync" @onpointerdown="LadenAsync" @bind="gewaehlt" @bind:after="Uebernehmen">
+                <option value="">@T["ohne Vorlage"]</option>
+                @foreach (var g in (muster ?? []).Select((m, i) => (m, i)).GroupBy(x => x.m.Gruppe))
+                {
+                    <optgroup label="@g.Key">@foreach (var (m, i) in g) { <option value="@i">@m.Name</option> }</optgroup>
+                }
+            </select>
+        </label>
+    }
+    <label>@T["Betreff"] <input required maxlength="@Rundschreibenangabe.BetreffZeichen" @bind="betreff" @bind:after="Veraltet" /></label>
+    <label>@T["Anrede"]
+        <select @bind="anrede" @bind:after="Veraltet">
+            <option value="@Anredestil.Neutral">@T["Guten Tag Kim Beispiel"]</option>
+            <option value="@Anredestil.Freundlich">@T["Hallo Kim"]</option>
+            <option value="@Anredestil.Foermlich">@T["Sehr geehrte Frau Beispiel"]</option>
+            <option value="@Anredestil.Gemeinsam">@T["für alle gleich"]</option>
+        </select>
+    </label>
+    @if (anrede == Anredestil.Gemeinsam)
+    {
+        <label>@T["Gemeinsame Anrede"] <input required maxlength="@Rundschreibenangabe.AnredeZeichen" @bind="gemeinsam" @bind:after="Veraltet" placeholder="@T["z. B. Liebe Helferinnen und Helfer"]" /></label>
+    }
+    <Texteditor Bezeichnung="@T["Text"]" Text="@text" TextChanged="t => { text = t; Veraltet(); }" Bilder="bilder" />
+    @if (Platzhalter.Count > 0) { <p class="fussnote">@T["Platzhalter: {0}", string.Join(", ", Platzhalter.Select(p => $"{{{p}}}"))]</p> }
+    @if (fehler is not null) { <p class="hinweis" role="alert">@fehler</p> }
+    @if (vorschau is { } v)
+    {
+        <section class="coreperfect-vorschau" aria-label="@T["Vorschau"]" role="status">
+            <p><strong>@T["Vorschau für {0}", v.An]</strong> · @T.Plural(v.Empfaenger, "geht an eine Person", "geht an {0} Personen")</p>
+            @if (v.Unerreichbar.Count > 0) { <p class="hinweis">@T["Ohne Mailadresse und ohne Gerät: {0}", string.Join(", ", v.Unerreichbar)]</p> }
+            <p><strong>@v.Betreff</strong></p>
+            <div class="coreperfect-nachricht coreperfect-gestaltet">@((MarkupString)v.Html)</div>
+        </section>
+    }
+    <div class="knopfreihe">
+        <button type="button" class="leise" @onclick="VorschauAsync">@T["Vorschau"]</button>
+        <button type="submit" class="knopf">@T["Senden"]</button>
+    </div>
+</form>
+
+@code {
+    private readonly Dictionary<string, byte[]> bilder = [];
+    private IReadOnlyList<Rundschreibenmuster>? muster;
+    private Rundschreibenvorschau? vorschau;
+    private Anredestil anrede;
+    private string betreff = "", gewaehlt = "";
+    private string? text, gemeinsam, fehler;
+
+    /// <summary>Empfänger in Worten, z. B. „12 Mitglieder“.</summary>
+    [Parameter, EditorRequired] public string An { get; set; } = string.Empty;
+
+    /// <summary>Zusatz zu den Empfängern, z. B. dass bei Minderjährigen die Eltern angeschrieben werden.</summary>
+    [Parameter] public string? Hinweis { get; set; }
+
+    [Parameter] public Func<Task<IReadOnlyList<Rundschreibenmuster>>>? Muster { get; set; }
+
+    /// <summary>Womit das Formular beginnt, z. B. „als Vorlage“ aus dem Archiv.</summary>
+    [Parameter] public Rundschreibenmuster? Start { get; set; }
+
+    [Parameter] public IReadOnlyList<string> Platzhalter { get; set; } = [];
+
+    [Parameter, EditorRequired] public Func<Rundschreibenangabe, Task<Rundschreibenvorschau>> Vorschau { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<Rundschreibenangabe, Task> Senden { get; set; } = default!;
+
+    private Rundschreibenangabe Angabe => new Rundschreibenangabe(betreff, text ?? "", anrede, gemeinsam, bilder).Bereinigt();
+
+    protected override void OnInitialized()
+    {
+        if (Start is { } s)
+        {
+            Uebernehmen(s);
+        }
+    }
+
+    private async Task LadenAsync() => muster ??= await Muster!();
+
+    private void Uebernehmen()
+    {
+        if (int.TryParse(gewaehlt, out var i) && muster?.ElementAtOrDefault(i) is { } m)
+        {
+            Uebernehmen(m);
+        }
+    }
+
+    private void Uebernehmen(Rundschreibenmuster m) => (betreff, text, anrede, gemeinsam, vorschau) = (m.Betreff, m.Text, m.Anrede, m.GemeinsameAnrede, null);
+
+    /// <summary>Eine Vorschau, die nicht mehr stimmt, verschwindet.</summary>
+    private void Veraltet() => vorschau = null;
+
+    private async Task VorschauAsync()
+    {
+        fehler = null;
+        try
+        {
+            vorschau = await Vorschau(Angabe);
+        }
+        catch (FachlicherFehler f)
+        {
+            (vorschau, fehler) = (null, f.Message);
+        }
+    }
+}

@@ -1,0 +1,21 @@
+@*
+    Daten für coreperfect.js (Tastaturbefehle, Übersicht mit „?“): einmal ins Layout setzen. Enthält nur Befehle, die der angemeldete
+    Benutzer ausführen darf. Kein Inline-Script (CSP): Die Daten stehen als JSON in einem Attribut, coreperfect.js liest sie beim Tastendruck.
+*@
+@inject BefehlsSuche Suche
+
+<span id="coreperfect-daten" hidden data-coreperfect="@daten"></span>
+
+@code {
+    private string daten = "{}";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Anmeldung { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var benutzer = Anmeldung is null ? new ClaimsPrincipal() : (await Anmeldung).User;
+        var erlaubte = await Suche.ErlaubteAsync(benutzer);
+        daten = Kuerzeldaten.AlsJson(Suche.Register, erlaubte);
+    }
+}

@@ -1,0 +1,78 @@
+@inherits Handlungsseite
+@* Meine Auslagen: einreichen, Stand verfolgen, zurückziehen. Interaktive Seite nötig; Rechte prüft die Quelle. *@
+<FehlerHinweis Fehler="Fehler" />
+@if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
+@if (daten is { } d)
+{
+    @if (d.Hinweis is { } h) { <p class="hinweis"><a href="@h.Adresse">@h.Text</a></p> }
+    @if (d.Einreichen.Erlaubt)
+    {
+        <Dialogfenster @key="neu" Knopf="@T["Auslage"]" Titel="@T["Auslage einreichen"]" Neu Klasse="knopf">
+            <Auslagenformular Heute="Heute" Ziele="d.Ziele" Zielfrage="@Zielfrage" Beispiel="@Beispiel" Einreichen="EinreichenAsync" />
+        </Dialogfenster>
+    }
+    else
+    {
+        <p class="hinweis">@d.Einreichen.Erklaerung</p>
+    }
+    @if (d.Zeilen.Count == 0)
+    {
+        <p>@T["Noch keine Auslagen. Wer etwas für die Gemeinschaft bezahlt hat, bekommt das Geld hier zurück: Beleg fotografieren, Betrag eintragen, fertig."]</p>
+    }
+    else
+    {
+        <ul class="coreperfect-auslagen">
+            @foreach (var z in d.Zeilen)
+            {
+                <li @key="z.Id">
+                    <p><strong>@z.Zweck</strong> · @Auslagentexte.Betrag(z.BetragCent)</p>
+                    <p>@z.Tag.ToString("d") · @z.Ziel · <span class="status @(z.Stand is Auslagenstand.Freigegeben or Auslagenstand.InErstattung or Auslagenstand.Erstattet ? "ok" : z.Stand == Auslagenstand.Zurueckgezogen ? null : "offen")">@Auslagentexte.Text(T, z.Stand)@(z.ErstattungAm is { } am ? $" ({am:d})" : "")</span></p>
+                    @if (z.Grund is { } g) { <p class="hinweis">@g</p> }
+                    <Belegverweise Belege="z.Belege" Adresse="Belegadresse" />
+                    @if (Auslagenregeln.Zurueckziehbar(z.Stand))
+                    {
+                        <button type="button" class="leise" aria-label="@T["{0} zurückziehen", z.Zweck]" data-coreperfect-rueckfrage="@T["„{0}“ zurückziehen? Dann wird nichts erstattet.", z.Zweck]" @onclick="() => AusfuehrenAsync(() => Quelle.AuslageZurueckziehenAsync(z.Id))">@T["Zurückziehen"]</button>
+                    }
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private bool geoeffnet;
+    private MeineAuslagen? daten;
+    private int neu;
+
+    [Parameter, EditorRequired] public IAuslagenquelle Quelle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DateOnly Heute { get; set; }
+
+    [Parameter, EditorRequired] public Func<Guid, string> Belegadresse { get; set; } = default!;
+
+    [Parameter] public string? Zielfrage { get; set; }
+
+    [Parameter] public string? Beispiel { get; set; }
+
+    /// <summary>Lädt nur beim Öffnen und nach eigenen Aktionen, nicht wenn die umgebende Seite neu zeichnet: Sie teilen sich eine Datenbankverbindung.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (geoeffnet)
+        {
+            return Task.CompletedTask;
+        }
+
+        geoeffnet = true;
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task LadenAsync() => daten = await Quelle.MeineAuslagenAsync();
+
+    private async Task EinreichenAsync(Auslagenangabe angabe)
+    {
+        if (await AusfuehrenAsync(() => Quelle.AuslageEinreichenAsync(angabe)))
+        {
+            neu++;   // frisches Formular für die nächste Auslage
+        }
+    }
+}

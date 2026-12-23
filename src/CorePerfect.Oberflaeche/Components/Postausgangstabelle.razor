@@ -1,0 +1,102 @@
+@* Alles, was nach außen geht (WK-1104). Die Liste wächst ohne Grenze: Suche, Filter und Sortierung rechnet die Datenbank der Anwendung. Interaktive Seite nötig.
+   Rechte prüft die Seite vorher und die Quelle bei jedem Aufruf. *@
+@using CorePerfect.Post
+@if (Betrieb?.Art == Mailbetriebsart.Umgeleitet)
+{
+    <p class="hinweis"><strong>@T["Testmodus: Alle Mails gehen an die Umleitungsadresse."]</strong> @T["Die Empfänger in der Liste bekommen nichts."]</p>
+}
+else if (Betrieb?.Art == Mailbetriebsart.Scheinbar)
+{
+    <p class="hinweis"><strong>@T["Mails werden nicht verschickt, der Postausgang zeigt sie nur."]</strong> @Betrieb.Hinweis</p>
+}
+@if (fehler is not null)
+{
+    <p class="hinweis" role="alert">@fehler</p>
+}
+@if (anlaesse is not null)
+{
+    <Datentabelle TZeile="Postzeile" Bezeichnung="@T["Postausgang"]" Laden="LadenAsync" Schluessel="z => z.Id" Kennung="t" Ausgabename="Postausgang" Leer="@T["Noch keine Nachrichten."]" Platzhalter="@T["Name, Adresse, Betreff"]">
+        <Spalten>
+            <Spalte TZeile="Postzeile" Titel="@T["Eingestellt"]" Kennung="eingestellt" Wert="z => TimeZoneInfo.ConvertTime(z.Eingestellt, Zeitzone).DateTime" />
+            <Spalte TZeile="Postzeile" Titel="@T["An"]" Kennung="empfaenger" Wert="z => z.Empfaenger" Vertraulich />
+            <Spalte TZeile="Postzeile" Titel="@T["Adresse oder Gerät"]" Kennung="adresse" Wert="z => z.Adresse" Breit Vertraulich />
+            <Spalte TZeile="Postzeile" Titel="@T["Betreff"]" Kennung="betreff" Wert="z => z.Betreff" Haupt Context="z">
+                <button type="button" class="coreperfect-textknopf" aria-haspopup="dialog" @onclick="() => LesenAsync(z)">@z.Betreff</button>
+            </Spalte>
+            <Spalte TZeile="Postzeile" Titel="@T["Anlass"]" Kennung="anlass" Wert="z => z.Anlass" Breit Werte="anlaesse" />
+            <Spalte TZeile="Postzeile" Titel="@T["Weg"]" Kennung="weg" Wert="z => Weg(z.Weg)" Breit Werte="@([.. Enum.GetValues<Zustellweg>().Select(Weg)])" />
+            <Spalte TZeile="Postzeile" Titel="@T["Stand"]" Kennung="stand" Wert="z => Stand(z.Stand)" Werte="@([.. Enum.GetValues<Zustellstand>().Select(Stand)])" Context="z">
+                <span class="status @(z.Stand switch { Zustellstand.Zugestellt => "ok", Zustellstand.Unterdrueckt => null, _ => "offen" })">@Stand(z.Stand)</span>
+                @if (z.Versuche > 0 && z.Stand is Zustellstand.Wartet or Zustellstand.Fehlgeschlagen) { <small>@T.Plural(z.Versuche, "ein Versuch", "{0} Versuche")</small> }
+            </Spalte>
+            <Spalte TZeile="Postzeile" Titel="@T["Bemerkung"]" Kennung="bemerkung" Wert="z => z.Bemerkung" Breit />
+        </Spalten>
+    </Datentabelle>
+}
+@if (offen is { } o)
+{
+    <Dialogfenster @key="o.Zeile.Id" Offen NurLesen Titel="@o.Inhalt.Betreff" Geschlossen="() => offen = null">
+        <dl class="coreperfect-angaben">
+            <dt>@T["An"]</dt><dd>@o.Zeile.Empfaenger · @o.Zeile.Adresse</dd>
+            <dt>@T["Eingestellt"]</dt><dd>@TimeZoneInfo.ConvertTime(o.Zeile.Eingestellt, Zeitzone).ToString("g")</dd>
+            <dt>@T["Stand"]</dt><dd>@Stand(o.Zeile.Stand)@(o.Zeile.Bemerkung is { Length: > 0 } b ? $" · {b}" : "")</dd>
+        </dl>
+        @if (o.Inhalt.Html is { } html)
+        {
+            <div class="coreperfect-nachricht coreperfect-gestaltet">@((MarkupString)html)</div>
+        }
+        else
+        {
+            <div class="coreperfect-nachricht">@o.Inhalt.OhneZugangscodes()</div>
+        }
+    </Dialogfenster>
+}
+
+@code {
+    private IReadOnlyList<string>? anlaesse;
+    private string? fehler;
+    private (Postzeile Zeile, Postinhalt Inhalt)? offen;
+
+    [Parameter, EditorRequired] public IPostausgangsquelle Quelle { get; set; } = default!;
+
+    /// <summary>Für den Hinweis, dass Mails umgeleitet oder gar nicht verschickt werden.</summary>
+    [Parameter] public Mailbetrieb? Betrieb { get; set; }
+
+    [Parameter] public TimeZoneInfo Zeitzone { get; set; } = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
+
+    protected override async Task OnInitializedAsync() => anlaesse = await Quelle.AnlaesseAsync();   // erst danach lädt die Tabelle: dieselbe Datenbankverbindung
+
+    private async Task<Tabellenseite<Postzeile>> LadenAsync(Tabellenabfrage f)
+    {
+        var (zeilen, gesamt) = await Quelle.SeiteAsync(new(f.Suche, Gewaehlt<Zustellstand>(f, "stand", Stand), f.Filter.GetValueOrDefault("anlass"), Gewaehlt<Zustellweg>(f, "weg", Weg),
+            [.. f.Sortierung.Select(s => (Spalte: Enum.TryParse<Postspalte>(s.Spalte, ignoreCase: true, out var spalte) ? spalte : (Postspalte?)null, s.Absteigend))
+                .Where(s => s.Spalte is not null).Select(s => (s.Spalte!.Value, s.Absteigend))], f.Ab, f.Anzahl, f.Nur));
+        return new(zeilen, gesamt);
+    }
+
+    private async Task LesenAsync(Postzeile z)
+    {
+        fehler = null;
+        try
+        {
+            offen = (z, await Quelle.InhaltAsync(z.Id));
+        }
+        catch (CorePerfect.Ablauf.FachlicherFehler f)
+        {
+            fehler = f.Message;
+        }
+    }
+
+    private static List<TWert>? Gewaehlt<TWert>(Tabellenabfrage f, string spalte, Func<TWert, string> text) where TWert : struct, Enum =>
+        f.Filter.TryGetValue(spalte, out var werte) ? [.. Enum.GetValues<TWert>().Where(w => werte.Contains(text(w)))] : null;
+
+    private string Weg(Zustellweg w) => w == Zustellweg.Push ? T["Mitteilung aufs Handy"] : T["Mail"];
+
+    private string Stand(Zustellstand s) => s switch
+    {
+        Zustellstand.Zugestellt => T["zugestellt"],
+        Zustellstand.Fehlgeschlagen => T["fehlgeschlagen"],
+        Zustellstand.Unterdrueckt => T["unterdrückt"],
+        _ => T["wartet"],
+    };
+}

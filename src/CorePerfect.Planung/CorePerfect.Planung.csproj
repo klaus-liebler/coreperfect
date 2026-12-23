@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Jahresplan und Budgets: Plan, Ist, Vorgemerktes und Rest je Posten, Voraussicht aufs Jahresende, Vergleich zweier Fassungen. Ohne Abhängigkeiten, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Planung</RootNamespace>
+  </PropertyGroup>
+
+</Project>

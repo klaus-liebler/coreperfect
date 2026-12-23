@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Personen, ihre Rollen und Beziehungen und das Zusammenführen doppelter Personen: nur Regeln, ohne Tabellen, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Personen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Suche\CorePerfect.Suche.csproj" />
+  </ItemGroup>
+
+</Project>

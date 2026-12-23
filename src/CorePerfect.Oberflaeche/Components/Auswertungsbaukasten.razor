@@ -1,0 +1,395 @@
+@using CorePerfect.Oberflaeche.Auswertungen
+@* Auswertungen zusammenstellen, ansehen, speichern und teilen (WK-1212, WK-1508). Braucht eine interaktive Seite; Rechte und Rechnung liegen im Auswertungsdienst. *@
+@if (meldung is not null) { <p class="@Meldungsklasse" role="status" data-coreperfect-erfolg="@erfolge">@meldung</p> }
+@if (fehler.Count > 0) { <div class="@Fehlerklasse" role="alert">@foreach (var f in fehler) { <p>@f</p> }</div> }
+@if (katalog is { Kennzahlen.Count: 0 })
+{
+    <p>@T["Für Sie sind keine Kennzahlen freigegeben."]</p>
+}
+else if (katalog is not null && Aktuell is { } k)
+{
+    @if (gespeicherte.Count > 0)
+    {
+        <Abschnitt Titel="@T["Gespeichert"]">
+            <Datentabelle Bezeichnung="@T["Gespeicherte Auswertungen"]" Zeilen="gespeicherte" Schluessel="g => g.Id">
+                <Spalten>
+                    <Spalte Titel="@T["Titel"]" Wert="g => g.Titel" Haupt Context="g"><button type="button" class="coreperfect-textknopf" disabled="@laeuft" @onclick="() => OeffnenAsync(g)">@g.Titel</button></Spalte>
+                    <Spalte Titel="@T["Kennzahl"]" Wert="@(g => katalog.Kennzahl(g.Beschreibung.Kennzahl)?.Name ?? "–")" Breit />
+                    <Spalte Titel="@T["Sichtbar"]" Wert="@(g => string.Join(", ", Sichtbarkeit(g)))" />
+                    <Spalte Titel="@T["Aktionen"]" Context="g">
+                        @if (g.Eigen)
+                        {
+                            <Aktionsmenue Beschriftung="@T["Aktionen für {0}", g.Titel]">
+                                <button type="button" class="leise" disabled="@laeuft" data-coreperfect-rueckfrage="@(g.Geteilt ? T["Auch für alle, mit denen sie geteilt ist."] : T["Die Zahlen selbst bleiben unberührt."])" @onclick="() => EntfernenAsync(g)">@T["Löschen"]</button>
+                            </Aktionsmenue>
+                        }
+                    </Spalte>
+                </Spalten>
+            </Datentabelle>
+        </Abschnitt>
+    }
+    <Abschnitt Titel="@(offen is null ? T["Neue Auswertung"] : offen.Titel)">
+        <Aktionen>
+            @if (offen is not null) { <button type="button" class="leise" @onclick="NeuBeginnen">@T["Neue Auswertung"]</button> }
+            <Dialogfenster Knopf="@T["Mit KI entwerfen"]" Erklaerung="@T["Die KI bekommt nur die Liste der Kennzahlen, keine Daten. Geprüft und gerechnet wird hier."]">
+                <form class="@Formularklasse" @onsubmit="UebernehmenAsync" @onsubmit:preventDefault>
+                    <label>@T["1. Diesen Text in eine KI kopieren und die Frage darunterschreiben"] <textarea rows="6" readonly>@aufgabe</textarea></label>
+                    <label>@T["2. Antwort der KI hier einfügen"] <textarea rows="6" required @bind="kiAntwort"></textarea></label>
+                    <button type="submit" disabled="@laeuft">@T["Übernehmen"]</button>
+                </form>
+            </Dialogfenster>
+        </Aktionen>
+        <ChildContent>
+            <form class="@Formularklasse coreperfect-baukasten" @onsubmit="AuswertenAsync" @onsubmit:preventDefault>
+                <label>@T["Kennzahl"]
+                    <select value="@kennzahl" aria-describedby="coreperfect-kennzahl-zweck" @onchange="KennzahlGewaehlt">@foreach (var x in katalog.Kennzahlen) { <option value="@x.Schluessel">@x.Name</option> }</select>
+                </label>
+                <small id="coreperfect-kennzahl-zweck">@k.Zweck</small>
+                <div class="coreperfect-baukasten-reihe">
+                    @if (k.Stichtag)
+                    {
+                        <label>@T["Stichtag"] <input type="date" required @bind="bis" /></label>
+                    }
+                    else
+                    {
+                        <label>@T["Zeitraum"]
+                            <select @bind="art">@foreach (var a in Enum.GetValues<Zeitraumart>()) { <option value="@a">@Name(a)</option> }</select>
+                        </label>
+                        @if (art == Zeitraumart.Fest)
+                        {
+                            <label>@T["Von"] <input type="date" required @bind="von" /></label>
+                            <label>@T["Bis"] <input type="date" required @bind="bis" /></label>
+                        }
+                    }
+                </div>
+                <div class="coreperfect-baukasten-reihe">
+                    @for (var i = 0; i <= Math.Min(nach.Count, Math.Min(k.Dimensionen.Count, Auswertungsbeschreibung.HoechstensDimensionen) - 1); i++)
+                    {
+                        var n = i;
+                        <label>@(n == 0 ? T["Aufteilen nach"] : T["und nach"])
+                            <select value="@(n < nach.Count ? nach[n] : "")" @onchange="e => Aufteilen(n, e.Value as string)">
+                                <option value="">@T["nicht aufteilen"]</option>
+                                @foreach (var d in k.Dimensionen.Where(d => nach.IndexOf(d) is var j && (j < 0 || j == n))) { <option value="@d">@katalog.Dimension(d)!.Name</option> }
+                            </select>
+                        </label>
+                    }
+                </div>
+                @if (k.Dimensionen.Select(d => katalog.Dimension(d)!).Where(d => d.Werte is { Count: > 0 }).ToList() is { Count: > 0 } filterbar)
+                {
+                    <label>@T["Nur bestimmte zählen"]
+                        <select value="" @onchange="FilterDazu" @key="filterrunde">
+                            <option value="">@T["alle"]</option>
+                            @foreach (var d in filterbar)
+                            {
+                                <optgroup label="@d.Name">
+                                    @for (var i = 0; i < d.Werte!.Count; i++)
+                                    {
+                                        if (!Gefiltert(d.Schluessel, d.Werte[i])) { <option value="@($"{d.Schluessel}:{i}")">@d.Werte[i]</option> }
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </label>
+                    @if (filter.Count > 0)
+                    {
+                        <ul class="coreperfect-badges" aria-label="@T["Gesetzte Filter"]">
+                            @foreach (var (d, w) in filter)
+                            {
+                                var name = katalog.Dimension(d)?.Name ?? d;
+                                <li @key="(d, w)"><button type="button" aria-label="@T["Filter entfernen: {0}, {1}", name, w]" @onclick="() => filter.Remove((d, w))">@name: @w <span aria-hidden="true">×</span></button></li>
+                            }
+                        </ul>
+                    }
+                }
+                <fieldset class="coreperfect-filtergruppe coreperfect-baukasten-wahl">
+                    <legend>@T["Darstellung"]</legend>
+                    @foreach (var d in Enum.GetValues<Darstellung>())
+                    {
+                        var grund = Hindernis(d);
+                        <button type="button" aria-pressed="@(Gezeigt == d ? "true" : "false")" disabled="@(grund is not null)" title="@grund" @onclick="() => darstellung = d">@Name(d)</button>
+                    }
+                    @if (Hindernis(Darstellung.Linie) is { } h) { <small>@h</small> }
+                </fieldset>
+                <div class="knopfreihe">
+                    <button type="submit" disabled="@laeuft">@T["Auswerten"]</button>
+                    <button type="button" class="leise" disabled="@laeuft" @onclick="ProbierenAsync">@T["Mit erfundenen Zahlen ausprobieren"]</button>
+                </div>
+            </form>
+        </ChildContent>
+    </Abschnitt>
+    @if (antwort is { Ergebnis: not null, Kennzahl: { } gezaehlt } a)
+    {
+        <Abschnitt Titel="@(a.Probe ? T["Erfundene Zahlen: {0}", gezaehlt.Name] : gezaehlt.Name)" Kennung="ergebnis">
+            <Aktionen>
+                @if (!a.Probe)
+                {
+                    <Dialogfenster @key="@(offen?.Id)" Knopf="@T["Speichern"]" Titel="@T["Auswertung speichern"]">
+                        <form class="@Formularklasse" @onsubmit="SpeichernAsync" @onsubmit:preventDefault>
+                            <label>@T["Titel"] <input required maxlength="@Auswertungsdienst.HoechstlaengeTitel" @bind="titel" /></label>
+                            <label class="auswahl"><input type="checkbox" @bind="kachel" /> @T["Auf meiner Startseite zeigen"]</label>
+                            @if (Teilbar) { <label class="auswahl"><input type="checkbox" @bind="geteilt" /> @T["Mit allen teilen, die diese Kennzahl auswerten dürfen"]</label> }
+                            @if (offen is { Eigen: true }) { <label class="auswahl"><input type="checkbox" @bind="alsNeue" /> @T["Als neue speichern, „{0}“ bleibt", offen.Titel]</label> }
+                            <button type="submit" disabled="@laeuft">@T["Speichern"]</button>
+                        </form>
+                    </Dialogfenster>
+                }
+            </Aktionen>
+            <ChildContent><Auswertungsanzeige Antwort="a" Titel="@offen?.Titel" /></ChildContent>
+        </Abschnitt>
+    }
+}
+
+@code {
+    private Auswertungskatalog? katalog;
+    private IReadOnlyList<GespeicherteAuswertung> gespeicherte = [];
+    private GespeicherteAuswertung? offen;
+    private Auswertungsantwort? antwort;
+    private IReadOnlyList<string> fehler = [];
+    private readonly List<string> nach = [];
+    private readonly List<(string Dimension, string Wert)> filter = [];
+    private string kennzahl = "", titel = "", kiAntwort = "", aufgabe = "";
+    private string? meldung;
+    private Zeitraumart art = Zeitraumart.ZwoelfMonate;
+    private Darstellung darstellung = Darstellung.Balken;
+    private DateOnly von, bis;
+    private bool laeuft, geteilt, kachel, alsNeue;
+    private int erfolge, filterrunde;
+
+    [Parameter, EditorRequired] public Auswertungsdienst Dienst { get; set; } = default!;
+
+    /// <summary>Gespeicherte Auswertung gleich öffnen, z. B. von einer <see cref="Auswertungskachel"/> aus.</summary>
+    [Parameter] public Guid? Geoeffnet { get; set; }
+
+    /// <summary>Ob gespeicherte Auswertungen geteilt werden dürfen.</summary>
+    [Parameter] public bool Teilbar { get; set; } = true;
+
+    /// <summary>Text zu einem fachlichen Fehler der Anwendung; <c>null</c> = unerwartet, dann wird er weitergereicht.</summary>
+    [Parameter] public Func<Exception, string?>? Fehlertext { get; set; }
+
+    [Parameter] public string Formularklasse { get; set; } = "formular";
+
+    [Parameter] public string Fehlerklasse { get; set; } = "fehler";
+
+    [Parameter] public string Meldungsklasse { get; set; } = "erfolg";
+
+    private Kennzahl? Aktuell => katalog?.Kennzahl(kennzahl);
+
+    /// <summary>Was gewählt ist, soweit es zur Aufteilung passt; sonst die Tabelle.</summary>
+    private Darstellung Gezeigt => Hindernis(darstellung) is null ? darstellung : Darstellung.Tabelle;
+
+    protected override Task OnInitializedAsync() => VersuchenAsync(async () =>
+    {
+        (von, bis) = (new(Dienst.Heute.Year, 1, 1), Dienst.Heute);
+        katalog = await Dienst.KatalogAsync();
+        aufgabe = KiEntwurf.Aufgabe(katalog, Dienst.Heute);
+        Waehlen(katalog.Kennzahlen.FirstOrDefault());
+        gespeicherte = await Dienst.GespeicherteAsync();
+        if (Geoeffnet is { } id && gespeicherte.FirstOrDefault(g => g.Id == id) is { } g)
+        {
+            Einsetzen(g.Beschreibung);
+            Merken(g);
+            await RechnenAsync();
+        }
+    });
+
+    private Task AuswertenAsync() => VersuchenAsync(RechnenAsync);
+
+    private Task ProbierenAsync() => VersuchenAsync(async () => Zeigen(await Dienst.ProbierenAsync(Beschreibung())));
+
+    private Task OeffnenAsync(GespeicherteAuswertung g) => VersuchenAsync(async () =>
+    {
+        Einsetzen(g.Beschreibung);
+        Merken(g);
+        await RechnenAsync();
+    });
+
+    private Task EntfernenAsync(GespeicherteAuswertung g) => VersuchenAsync(async () =>
+    {
+        await Dienst.EntfernenAsync(g.Id);
+        gespeicherte = await Dienst.GespeicherteAsync();
+        if (offen?.Id == g.Id)
+        {
+            Merken(null);
+        }
+
+        Melden(T["„{0}“ gelöscht.", g.Titel]);
+    });
+
+    private Task SpeichernAsync() => VersuchenAsync(async () =>
+    {
+        // Gespeichert wird, was zu sehen ist, nicht was seither im Formular geändert wurde
+        var ziel = offen is { Eigen: true } && !alsNeue ? offen.Id : (Guid?)null;
+        (var id, fehler) = await Dienst.SpeichernAsync(ziel, titel, antwort!.Beschreibung, geteilt && Teilbar, kachel);
+        if (id is not null)
+        {
+            gespeicherte = await Dienst.GespeicherteAsync();
+            Merken(gespeicherte.FirstOrDefault(g => g.Id == id));
+            Melden(T["„{0}“ gespeichert.", titel]);
+        }
+    });
+
+    private Task UebernehmenAsync() => VersuchenAsync(async () =>
+    {
+        if (KiEntwurf.Lesen(kiAntwort) is not { } b)
+        {
+            fehler = [T["Das ist keine lesbare Beschreibung. Bitte die ganze Antwort der KI einfügen, sie enthält einen Teil in geschweiften Klammern."]];
+            return;
+        }
+
+        fehler = b.Pruefen(katalog!, Dienst.Heute);
+        if (fehler.Count == 0)
+        {
+            Einsetzen(b);
+            Merken(null);
+            kiAntwort = "";
+            await RechnenAsync();
+            Melden(fehler.Count == 0 ? T["Entwurf übernommen."] : null);
+        }
+    });
+
+    private async Task RechnenAsync() => Zeigen(await Dienst.AusfuehrenAsync(Beschreibung()));
+
+    private void Zeigen(Auswertungsantwort a) => (antwort, fehler) = (a, a.Fehler);
+
+    /// <summary>Eins nach dem anderen: Alles teilt sich eine Datenbankverbindung.</summary>
+    private async Task VersuchenAsync(Func<Task> aktion)
+    {
+        if (laeuft)
+        {
+            return;
+        }
+
+        (laeuft, fehler, meldung) = (true, [], null);
+        StateHasChanged();   // auch dieselbe Meldung noch einmal ist im Dialog neu
+        try
+        {
+            await aktion();
+        }
+        catch (Exception e) when (Fehlertext?.Invoke(e) is { } text)
+        {
+            fehler = [text];
+        }
+        finally
+        {
+            laeuft = false;
+        }
+    }
+
+    private void Melden(string? text)
+    {
+        meldung = text;
+        erfolge++;
+    }
+
+    private void NeuBeginnen()
+    {
+        Waehlen(katalog!.Kennzahlen[0]);
+        (antwort, fehler, meldung) = (null, [], null);
+        Merken(null);
+    }
+
+    private void Merken(GespeicherteAuswertung? g)
+    {
+        offen = g;
+        (titel, geteilt, kachel, alsNeue) = (g?.Titel ?? "", g is { Eigen: true, Geteilt: true }, g is { Eigen: true, Kachel: true }, false);
+    }
+
+    private void KennzahlGewaehlt(ChangeEventArgs e) => Waehlen(katalog!.Kennzahl(e.Value as string ?? ""));
+
+    /// <summary>Behält Aufteilungen und Filter, die auch zur neuen Kennzahl passen.</summary>
+    private void Waehlen(Kennzahl? k)
+    {
+        if (k is null)
+        {
+            return;
+        }
+
+        kennzahl = k.Schluessel;
+        nach.RemoveAll(d => !k.Dimensionen.Contains(d));
+        filter.RemoveAll(f => !k.Dimensionen.Contains(f.Dimension));
+        if (nach.Count == 0 && k.Dimensionen.Count > 0)
+        {
+            nach.Add(k.Dimensionen[0]);
+        }
+    }
+
+    private void Aufteilen(int stelle, string? dimension)
+    {
+        if (stelle < nach.Count)
+        {
+            nach.RemoveAt(stelle);
+        }
+
+        if (dimension is { Length: > 0 })
+        {
+            nach.Insert(stelle, dimension);
+        }
+    }
+
+    private bool Gefiltert(string dimension, string wert) => filter.Contains((dimension, wert));
+
+    private void FilterDazu(ChangeEventArgs e)
+    {
+        if ((e.Value as string)?.Split(':') is [var d, var nummer] && int.TryParse(nummer, out var i) && katalog!.Dimension(d)?.Werte is { } werte && i < werte.Count && !Gefiltert(d, werte[i]))
+        {
+            filter.Add((d, werte[i]));
+        }
+
+        filterrunde++;   // die Auswahl springt auf „alle“ zurück
+    }
+
+    private void Einsetzen(Auswertungsbeschreibung b)
+    {
+        kennzahl = katalog!.Kennzahl(b.Kennzahl)?.Schluessel ?? kennzahl;
+        nach.Clear();
+        nach.AddRange(b.Dimensionen);
+        filter.Clear();
+        filter.AddRange(b.Filter.SelectMany(f => f.Value.Select(w => (f.Key, w))));
+        (art, darstellung) = (b.Zeitraum.Art, b.Darstellung);
+        (von, bis) = b.Zeitraum.Tage(Dienst.Heute);
+    }
+
+    private Auswertungsbeschreibung Beschreibung() => new(kennzahl, [.. nach],
+        filter.GroupBy(f => f.Dimension).ToDictionary(g => g.Key, g => (IReadOnlyList<string>)[.. g.Select(f => f.Wert)]),
+        Aktuell!.Stichtag ? new(Zeitraumart.Fest, null, bis) : art == Zeitraumart.Fest ? Zeitraum.Fest(von, bis) : new(art), Gezeigt);
+
+    private string? Hindernis(Darstellung d) => d switch
+    {
+        Darstellung.Balken when nach.Count is 0 or > 2 => T["Balken brauchen eine oder zwei Aufteilungen."],
+        Darstellung.Linie when nach.Count > 2 || nach.Count(Zeitdimension.IstVerlauf) != 1 => T["Eine Linie braucht die Aufteilung nach Monat oder Jahr."],
+        _ => null,
+    };
+
+    private string Name(Darstellung d) => d switch
+    {
+        Darstellung.Balken => T["Balken"],
+        Darstellung.Linie => T["Linie"],
+        _ => T["Nur Tabelle"],
+    };
+
+    private string Name(Zeitraumart a) => a switch
+    {
+        Zeitraumart.LaufendesJahr => T["laufendes Jahr"],
+        Zeitraumart.Vorjahr => T["letztes Jahr"],
+        Zeitraumart.ZwoelfMonate => T["letzte 12 Monate"],
+        _ => T["von … bis …"],
+    };
+
+    private IEnumerable<string> Sichtbarkeit(GespeicherteAuswertung g)
+    {
+        if (!g.Eigen || g.Geteilt)
+        {
+            yield return T["geteilt"];
+        }
+
+        if (g.Eigen && !g.Geteilt)
+        {
+            yield return T["nur für mich"];
+        }
+
+        if (g.Eigen && g.Kachel)
+        {
+            yield return T["Startseite"];
+        }
+    }
+}

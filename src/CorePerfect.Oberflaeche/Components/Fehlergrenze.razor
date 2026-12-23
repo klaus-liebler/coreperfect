@@ -1,0 +1,27 @@
+@* Verständliche Meldung statt leerer oder eingefrorener Seite. Ins Layout um @Body: Fehler beim Aufbau der Seite fängt die Fehlergrenze ab. Fehler während der Bedienung
+   beenden die Sitzung der Seite; dann blendet Blazor das Element „blazor-error-ui“ ein, coreperfect.css zeigt es an derselben Stelle über dem Inhalt. Protokolliert wird beides vom Server. *@
+@inject NavigationManager Navigation
+<div id="blazor-error-ui" class="coreperfect-fehler" role="alert" data-nosnippet>
+    <p><strong>@T["Da ist etwas schiefgegangen."]</strong> @T["Die letzte Eingabe wurde möglicherweise nicht gespeichert. Bitte die Seite neu laden und nachsehen."]</p>
+    <p><a href="@Hier" class="reload">@T["Seite neu laden"]</a></p>
+</div>
+<ErrorBoundary @ref="grenze">
+    <ChildContent>@ChildContent</ChildContent>
+    <ErrorContent>
+        <section class="coreperfect-fehler" role="alert">
+            <h1>@T["Da ist etwas schiefgegangen."]</h1>
+            <p>@T["Diese Seite lässt sich gerade nicht anzeigen. Die übrigen Seiten funktionieren weiter."]</p>
+            <p><a href="@Hier" data-enhance-nav="false">@T["Seite neu laden"]</a> · <a href="">@T["Zur Startseite"]</a></p>
+        </section>
+    </ErrorContent>
+</ErrorBoundary>
+
+@code {
+    private ErrorBoundary? grenze;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Hier => Navigation.ToBaseRelativePath(Navigation.Uri);
+
+    protected override void OnParametersSet() => grenze?.Recover();   // nach dem Seitenwechsel wieder normal
+}

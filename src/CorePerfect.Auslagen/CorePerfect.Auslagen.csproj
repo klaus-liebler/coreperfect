@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Auslagen erstatten: Prüfregeln, Stand, Belegprüfung. Ohne Datenbank; Zuständigkeit, Konten und Buchung bleiben in der Anwendung. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Auslagen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Ablauf\CorePerfect.Ablauf.csproj" />
+    <ProjectReference Include="..\CorePerfect.Ressourcen\CorePerfect.Ressourcen.csproj" />
+  </ItemGroup>
+
+</Project>

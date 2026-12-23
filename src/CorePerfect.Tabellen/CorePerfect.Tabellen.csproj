@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tabellen aus Dateien lesen (CSV, Excel .xlsx) für Importe mit Vorschau. Getrennt von den anderen Bausteinen, weil Excel ein Paket braucht. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Tabellen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClosedXML" />
+  </ItemGroup>
+
+</Project>

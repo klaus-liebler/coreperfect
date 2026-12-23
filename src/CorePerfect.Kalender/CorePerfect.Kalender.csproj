@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Schulferien aus Kalenderdateien und gesetzliche Feiertage je Bundesland. Ohne Abhängigkeiten, ohne Netz. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Kalender</RootNamespace>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,16 @@
+@* Seltener gebrauchte Aktionen einer Zeile hinter einer Schaltfläche. Der Inhalt sind gewöhnliche Schaltflächen; nach der Wahl schließt sich das Menü (coreperfect.js). *@
+<button type="button" class="@Klasse" popovertarget="@id" aria-haspopup="true" aria-label="@Beschriftung">@Knopf</button>
+<div id="@id" class="coreperfect-menue" popover data-coreperfect-menue role="group" aria-label="@Beschriftung">@ChildContent</div>
+
+@code {
+    private readonly string id = "wm" + Guid.NewGuid().ToString("N")[..8];
+
+    [Parameter] public string Knopf { get; set; } = "⋯";
+
+    /// <summary>Name für Vorleseprogramme, z. B. „Aktionen für Fußball“.</summary>
+    [Parameter, EditorRequired] public string Beschriftung { get; set; } = string.Empty;
+
+    [Parameter] public string Klasse { get; set; } = "leise";
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+}

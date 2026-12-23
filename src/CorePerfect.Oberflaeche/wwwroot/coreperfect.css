@@ -1,0 +1,705 @@
+/* coreperfect: Übersicht der Tastenkürzel (Dialog mit „?“) und Befehls-Suchfeld. Farben über eigene Variablen, die ein System setzen kann. */
+:root {
+    --coreperfect-hintergrund: #fff;
+    --coreperfect-text: #1d2433;
+    --coreperfect-leise: #5b6475;
+    --coreperfect-rand: #d5dae3;
+    --coreperfect-markiert: #e8eefb;
+    --coreperfect-schrift: inherit;
+}
+
+.coreperfect-dialog {
+    max-width: min(40rem, 92vw);
+    max-height: 85vh;
+    overflow: auto;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--coreperfect-rand);
+    border-radius: 10px;
+    background: var(--coreperfect-hintergrund);
+    color: var(--coreperfect-text);
+    font-family: var(--coreperfect-schrift);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.coreperfect-dialog::backdrop {
+    background: rgb(0 0 0 / 0.35);
+}
+
+.coreperfect-dialog h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.2rem;
+}
+
+.coreperfect-dialog table,
+.coreperfect-kuerzeltabelle {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.coreperfect-dialog th,
+.coreperfect-dialog td,
+.coreperfect-kuerzeltabelle th,
+.coreperfect-kuerzeltabelle td {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid var(--coreperfect-rand);
+    text-align: start;
+    vertical-align: top;
+}
+
+.coreperfect-dialog-bereich td {
+    padding-top: 0.75rem;
+    color: var(--coreperfect-leise);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.coreperfect-dialog kbd,
+.coreperfect-kuerzeltabelle kbd,
+.coreperfect-suche kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    padding: 0 0.35em;
+    border: 1px solid var(--coreperfect-rand);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #f6f7f9;
+    font-family: inherit;
+    font-size: 0.85em;
+    text-align: center;
+}
+
+.coreperfect-dialog-fuss {
+    margin: 0.75rem 0;
+    color: var(--coreperfect-leise);
+    font-size: 0.85rem;
+}
+
+.coreperfect-dialog-schliessen {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--coreperfect-rand);
+    border-radius: 6px;
+    background: var(--coreperfect-hintergrund);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.coreperfect-suche {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 28rem;
+}
+
+.coreperfect-suche input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--coreperfect-rand);
+    border-radius: 6px;
+    font: inherit;
+}
+
+.coreperfect-suche-liste {
+    position: absolute;
+    z-index: 1000;
+    top: calc(100% + 4px);
+    inset-inline: 0;
+    padding: 0.25rem 0;
+    border: 1px solid var(--coreperfect-rand);
+    border-radius: 8px;
+    background: var(--coreperfect-hintergrund);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+
+.coreperfect-suche-gruppe {
+    padding: 0.3rem 0.75rem;
+    color: var(--coreperfect-leise);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.coreperfect-suche-treffer {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    color: var(--coreperfect-text);
+    text-decoration: none;
+}
+
+.coreperfect-suche-treffer small {
+    color: var(--coreperfect-leise);
+}
+
+.coreperfect-suche-treffer kbd {
+    margin-inline-start: auto;
+}
+
+.coreperfect-suche-treffer.markiert,
+.coreperfect-suche-treffer:hover {
+    background: var(--coreperfect-markiert);
+}
+
+.coreperfect-suche-leer,
+.coreperfect-suche-hinweis {
+    padding: 0.35rem 0.75rem;
+    color: var(--coreperfect-leise);
+    font-size: 0.8rem;
+}
+
+.coreperfect-nummer {
+    position: fixed;
+    z-index: 2000;
+    left: 50%;   /* richtungsfest: mittig */
+    bottom: 1.5rem;
+    transform: translateX(-50%);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: rgb(29 36 51 / 0.92);
+    color: #fff;
+    font-family: var(--coreperfect-schrift);
+    font-size: 1rem;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    pointer-events: none;
+}
+
+.coreperfect-nummer[hidden] {
+    display: none;
+}
+
+/* Mehrsprachigkeit (WK-701, WK-704) */
+.coreperfect-unsichtbar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.coreperfect-sprachwahl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+}
+
+.coreperfect-sprachwahl select {
+    font: inherit;
+    padding: 0.2rem 0.4rem;
+    border: 1px solid var(--coreperfect-rand);
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+}
+
+/* Arabische Schrift: Schriften mit arabischen Glyphen zuerst, etwas mehr Zeilenhöhe. Nur am body (vererbt), nicht an jedem Element:
+   Symbolschriften (Icons mit Ligaturen) behalten so ihre eigene Schrift. */
+html:lang(ar) body {
+    font-family: "Segoe UI", "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, system-ui, sans-serif;
+    line-height: 1.65;
+}
+
+/* Symbole mit Richtung (Zurück, Weiter, Aufklappen) spiegeln; Symbole ohne Richtung nicht */
+[dir="rtl"] .wk-richtung {
+    transform: scaleX(-1);
+}
+
+/* Kürzel, Codes und Nummern laufen immer von links nach rechts */
+kbd, code, .coreperfect-ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/* Wochenplan Raum × Tag, Mängel- und Prüfliste */
+:root {
+    --coreperfect-termin: #e3eefb;
+    --coreperfect-reserviert: #e6f3e6;
+    --coreperfect-gesperrt: #ececec;
+    --coreperfect-warnung: #b3261e;
+    --coreperfect-warnung-hell: #fbe4e2;
+}
+
+.coreperfect-plan {
+    overflow-x: auto;
+    background: var(--coreperfect-hintergrund);
+    color: var(--coreperfect-text);
+}
+
+.coreperfect-plan table {
+    width: 100%;
+    min-width: 60rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.coreperfect-plan th,
+.coreperfect-plan td {
+    padding: 0.35rem;
+    border: 1px solid var(--coreperfect-rand);
+    text-align: start;
+    vertical-align: top;
+    font-size: 0.85rem;
+}
+
+.coreperfect-plan thead small,
+.coreperfect-plan .eintrag small {
+    display: block;
+    color: var(--coreperfect-leise);
+    font-weight: normal;
+}
+
+.coreperfect-plan .heute { box-shadow: inset 0 3px 0 var(--coreperfect-text); }
+.coreperfect-plan tbody .heute { box-shadow: none; }
+.coreperfect-plan .ebene-1 { padding-inline-start: 1.1rem; font-weight: normal; }
+.coreperfect-plan .ebene-2 { padding-inline-start: 1.9rem; font-weight: normal; }
+.coreperfect-plan .ebene-3 { padding-inline-start: 2.7rem; font-weight: normal; }
+.coreperfect-plan .tag { display: none; }
+
+.coreperfect-plan .eintrag {
+    margin-bottom: 0.25rem;
+    padding: 0.25rem 0.4rem;
+    border-inline-start: 3px solid currentColor;
+    border-radius: 4px;
+    background: var(--coreperfect-termin);
+    overflow-wrap: anywhere;
+}
+
+.coreperfect-plan .zeit { display: block; font-variant-numeric: tabular-nums; }
+.coreperfect-plan .reservierung { background: var(--coreperfect-reserviert); }
+.coreperfect-plan .anfrage { background: transparent; border: 1px dashed currentColor; }
+.coreperfect-plan .sperre { background: var(--coreperfect-gesperrt); }
+.coreperfect-plan .ausfall { background: transparent; }
+.coreperfect-plan .ausfall a, .coreperfect-plan .ausfall > span { text-decoration: line-through; }
+.coreperfect-plan .geerbt { border-inline-start-style: dotted; color: var(--coreperfect-leise); }
+.coreperfect-plan .konflikt { background: var(--coreperfect-warnung-hell); border-color: var(--coreperfect-warnung); }
+.coreperfect-plan .konflikt small { color: var(--coreperfect-warnung); }
+
+@media (max-width: 48rem) {
+    .coreperfect-plan table { min-width: 0; }
+    .coreperfect-plan table, .coreperfect-plan tbody, .coreperfect-plan tr, .coreperfect-plan tbody th, .coreperfect-plan td { display: block; }
+    .coreperfect-plan thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .coreperfect-plan tbody th, .coreperfect-plan td { border: 0; }
+    .coreperfect-plan tbody th { font-size: 1rem; }
+    .coreperfect-plan tr { padding-block: 0.5rem; border-bottom: 1px solid var(--coreperfect-rand); }
+    .coreperfect-plan .leer, .coreperfect-plan tr.frei { display: none; }
+    .coreperfect-plan .tag { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+}
+
+@media print {
+    .coreperfect-plan { overflow: visible; }
+    .coreperfect-plan table { min-width: 0; }
+    .coreperfect-plan tr { break-inside: avoid; }
+}
+
+.coreperfect-dringend { color: var(--coreperfect-warnung); }
+
+/* Mangelmeldung: Fotos; das Feld „Website“ sehen nur Automaten */
+.coreperfect-leer { position: absolute; left: -200vw; }
+.coreperfect-fotos ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+.coreperfect-fotos ul:empty { display: none; }
+@media (hover: hover) and (pointer: fine) { .coreperfect-kamera { display: none; } }
+.coreperfect-bilder { display: flex; flex-wrap: wrap; gap: .5rem; }
+.coreperfect-bilder img { width: 7rem; height: 7rem; object-fit: cover; border-radius: 6px; display: block; }
+
+/* Etiketten mit QR-Code, 3 × 8 auf A4 */
+.coreperfect-etiketten { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, 70mm); }
+.coreperfect-etiketten > li { box-sizing: border-box; width: 70mm; height: 37mm; padding: 3mm; display: flex; gap: 3mm; align-items: center; background: #fff; color: #000; overflow: hidden; break-inside: avoid; outline: 1px dashed #999; }
+.coreperfect-etiketten img { width: 28mm; height: 28mm; flex: none; }
+.coreperfect-etiketten div { display: grid; gap: 1mm; min-width: 0; font-size: 9pt; overflow-wrap: anywhere; }
+.coreperfect-etiketten strong { font-size: 12pt; line-height: 1.1; }
+.coreperfect-etiketten small { font-size: 7.5pt; line-height: 1.25; }
+@page coreperfect-etiketten { size: A4 portrait; margin: 0; }
+@media print { body:has(.coreperfect-etiketten) { page: coreperfect-etiketten; } .coreperfect-etiketten > li { outline: 0; } }
+
+/* Listenfilter: Suche immer sichtbar, Filter auf dem Handy eingeklappt */
+.coreperfect-listenfilter { display: grid; gap: .6rem; margin-bottom: 1rem; }
+.coreperfect-listenfilter > label { display: grid; gap: .25rem; max-width: 34rem; font-weight: 600; }
+.coreperfect-listenfilter input[type=search] { width: 100%; box-sizing: border-box; font: inherit; font-weight: 400; }
+.coreperfect-listenfilter > button { justify-self: start; }
+.coreperfect-listenfilter details > div { display: grid; gap: .5rem; padding-top: .5rem; }
+.coreperfect-filtergruppe { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.coreperfect-filtergruppe > span { flex: 0 0 7.5rem; font-size: .85rem; font-weight: 600; color: var(--coreperfect-leise); }
+.coreperfect-filtergruppe button { min-height: 2.25rem; padding: .25rem .75rem; font: inherit; font-size: .9rem; color: inherit; background: transparent; border: 1px solid var(--coreperfect-rand); border-radius: 999px; cursor: pointer; }
+.coreperfect-filtergruppe button[aria-pressed=true] { background: var(--coreperfect-gewaehlt, var(--coreperfect-markiert)); border-color: currentColor; font-weight: 600; }
+.coreperfect-filtergruppe button[aria-pressed=true]:not(:disabled) { color: var(--coreperfect-gewaehlt-text, inherit); }
+.coreperfect-filtergruppe button:disabled { opacity: .5; cursor: default; }
+.coreperfect-filtergruppe small { margin-inline-start: .3rem; font-variant-numeric: tabular-nums; opacity: .8; }
+@media (max-width: 40rem) { .coreperfect-filtergruppe > span { flex-basis: 100%; } .coreperfect-filtergruppe button { min-height: 2.75rem; } }
+@media (min-width: 40.01rem) {
+    @supports selector(::details-content) {
+        .coreperfect-listenfilter summary { display: none; }
+        .coreperfect-listenfilter details::details-content { content-visibility: visible; block-size: auto; }
+        .coreperfect-listenfilter details > div { padding-top: 0; }
+    }
+}
+
+/* Auswahlfeld: Liste unter dem Feld, über dem übrigen Inhalt */
+.coreperfect-auswahl { position: relative; display: grid; gap: .25rem; min-width: min(16rem, 100%); }
+.coreperfect-auswahl > input { width: 100%; box-sizing: border-box; font: inherit; }
+.coreperfect-auswahl > ul { position: absolute; inset-inline: 0; top: 100%; z-index: 30; max-height: 16rem; overflow: auto; margin: .15rem 0 0; padding: .25rem; list-style: none; background: var(--coreperfect-hintergrund); color: var(--coreperfect-text); border: 1px solid var(--coreperfect-rand); border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / .18); }
+.coreperfect-auswahl > ul:is([hidden], :empty) { display: none; }
+.coreperfect-auswahl li { min-height: 2.75rem; box-sizing: border-box; padding: .5rem .65rem; border-radius: 6px; cursor: pointer; }
+.coreperfect-auswahl li small { color: var(--coreperfect-leise); }
+.coreperfect-auswahl li:is(:hover, [aria-selected=true]) { background: var(--coreperfect-markiert); outline: 1px solid currentColor; outline-offset: -1px; }
+.coreperfect-auswahl-stand { margin: 0; font-size: .85rem; color: var(--coreperfect-leise); }
+.coreperfect-auswahl-stand:empty { display: none; }
+
+/* Rückfrage vor Folgenreichem */
+.coreperfect-rueckfrage { max-width: min(30rem, 92vw); }
+.coreperfect-rueckfrage > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.25rem; }
+.coreperfect-rueckfrage button { min-height: 2.75rem; margin: 0; }
+.coreperfect-rueckfrage-ja { padding: .4rem 1rem; font: inherit; font-weight: 600; color: #fff; background: var(--coreperfect-gefahr, #a8271c); border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+
+/* Dialogfenster zum Anlegen und Bearbeiten */
+html:has(dialog[data-coreperfect-fenster][open]) { overflow: hidden; }
+.coreperfect-fenster { width: min(42rem, 100vw - 1rem); max-width: none; max-height: calc(100dvh - 1rem); box-sizing: border-box; overflow: auto; text-align: start; }
+.coreperfect-fenster-kopf { display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.coreperfect-fenster-kopf h2 { margin: 0; outline: 0; }
+.coreperfect-fenster-kopf .coreperfect-fenster-zu { min-width: 2.75rem; min-height: 2.75rem; margin: -.4rem -.4rem 0 0; padding: 0; font-size: 1.5rem; line-height: 1; color: inherit; background: none; border: 0; cursor: pointer; }
+.coreperfect-fenster-fehler { margin: 0 0 1rem; padding: .6rem .8rem; color: var(--coreperfect-gefahr, #a8271c); border: 1px solid currentColor; border-radius: 8px; }
+.coreperfect-fenster-fehler:empty { display: none; }
+.coreperfect-fenster-fuss { margin: 1.25rem 0 0; padding-top: .75rem; border-top: 1px solid var(--coreperfect-rand); }
+.coreperfect-fenster-fuss button { min-height: 2.75rem; }
+.coreperfect-fensterzeile { display: block; width: 100%; min-height: 3rem; margin: 0; padding: .6rem 1.25rem; font: inherit; text-align: start; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* Hierarchie als Tabelle */
+/* Suche und Filter in einer Zeile, damit die Tabelle früh beginnt */
+@media (min-width: 40.01rem) {
+    .coreperfect-tabelle .coreperfect-listenfilter { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: end; }
+    .coreperfect-tabelle .coreperfect-listenfilter > label { flex: 1 1 14rem; max-width: 22rem; }
+    .coreperfect-tabelle .coreperfect-listenfilter details > div { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: end; }
+    .coreperfect-tabelle .coreperfect-filtergruppe:not(.coreperfect-filterfeld) { min-height: 2.75rem; }
+    .coreperfect-tabelle .coreperfect-filtergruppe > span { flex-basis: auto; }
+    .coreperfect-tabelle-rollbar tbody th { white-space: nowrap; }
+}
+.coreperfect-filtergruppe button:disabled { background: transparent; }
+.coreperfect-tabelle-leiste { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 0 0 .6rem; }
+.coreperfect-tabelle-leiste .coreperfect-treffer { margin: 0 auto 0 0; }
+.coreperfect-tabelle-schalter { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; }
+.coreperfect-badges { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .75rem; padding: 0; list-style: none; }
+.coreperfect-badges button { min-height: 2rem; margin: 0; padding: .15rem .75rem; font: inherit; font-size: .9rem; font-weight: 600; color: var(--coreperfect-gewaehlt-text, inherit); background: var(--coreperfect-gewaehlt, var(--coreperfect-markiert)); border: 0; border-radius: 999px; cursor: pointer; }
+.coreperfect-filterfeld { width: max-content; max-width: min(26rem, 92vw); max-height: 60vh; overflow-y: auto; padding: .75rem; border: 1px solid var(--coreperfect-rand); border-radius: 10px; background: var(--coreperfect-flaeche, #fff); color: inherit; box-shadow: 0 8px 28px rgb(0 0 0 / .18); }
+.coreperfect-filterfeld:not(:popover-open) { display: none; }
+@supports (position-area: bottom) {
+    .coreperfect-filterfeld { inset: auto; margin: .25rem 0; position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; }
+}
+.coreperfect-auswahlleiste { position: sticky; top: var(--coreperfect-kopfhoehe, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 .6rem; padding: .5rem .75rem; border: 1px solid var(--coreperfect-rand); border-radius: 10px; background: var(--coreperfect-markiert); }
+.coreperfect-auswahlleiste[hidden] { display: none; }
+.coreperfect-auswahlleiste > p { margin: 0 auto 0 0; }
+.coreperfect-auswahlleiste > p > span { margin-inline-start: .5rem; }
+.coreperfect-auswahlleiste > button { margin: 0; }
+.coreperfect-tabelle-rollbar { position: relative; overflow-x: auto; }
+.coreperfect-tabelle-rollbar table { width: 100%; margin: 0; border-collapse: collapse; }
+.coreperfect-tabelle-rollbar tr { background: var(--coreperfect-flaeche, #fff); }
+.coreperfect-tabelle-rollbar tbody :is(th, td) { background: inherit; }
+.coreperfect-tabelle-rollbar tr.coreperfect-angehakt { background: var(--coreperfect-markiert); }
+.coreperfect-tabelle-rollbar tr.coreperfect-kontext { color: var(--coreperfect-leise); }
+.coreperfect-tabelle-rollbar table[aria-busy] { opacity: .6; }
+.coreperfect-tabelle-rollbar .coreperfect-zahl { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.coreperfect-tabelle-rollbar .coreperfect-sortieren { min-height: 2rem; margin: 0; padding: 0; font: inherit; color: inherit; text-align: inherit; background: none; border: 0; cursor: pointer; }
+.coreperfect-tabelle-rollbar .coreperfect-sortieren:hover { text-decoration: underline; }
+.coreperfect-tabelle-rollbar .coreperfect-haken { width: 2.75rem; padding: 0; }
+.coreperfect-haken label { display: grid; place-items: center; min-height: 2.75rem; margin: 0; cursor: pointer; }
+.coreperfect-haken input { width: 1.15rem; height: 1.15rem; margin: 0; }
+.coreperfect-tabelle-leer { margin: 0; padding: 1rem; }
+.coreperfect-tabelle-weiter { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: .75rem 0; }
+@media (max-width: 40rem) { .coreperfect-tabelle-rollbar .coreperfect-breit { display: none; } }
+/* Im Baum bleibt beim Rollen zur Seite der Name stehen */
+.coreperfect-baum :is(tbody th, thead th:first-child:not(.coreperfect-haken)) { position: sticky; left: 0; z-index: 1; background: inherit; }
+.coreperfect-baum-name { display: flex; align-items: center; }
+.coreperfect-baum-stufe { flex: 0 0 1.4rem; align-self: stretch; }
+.coreperfect-baum .coreperfect-baum-knopf { flex: 0 0 2rem; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0; color: inherit; background: none; border: 0; }
+.coreperfect-baum button.coreperfect-baum-knopf { cursor: pointer; }
+.coreperfect-baum button.coreperfect-baum-knopf::before { content: ''; display: inline-block; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+.coreperfect-baum button.coreperfect-baum-knopf[aria-expanded=true]::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .coreperfect-baum button.coreperfect-baum-knopf::before { transition: none; } }
+
+/* Aktionsmenü einer Zeile; ohne Unterstützung für Anker steht es in der Bildschirmmitte */
+.coreperfect-menue { min-width: 12rem; padding: .35rem; border: 1px solid var(--coreperfect-rand); border-radius: 10px; background: var(--coreperfect-flaeche, #fff); color: inherit; box-shadow: 0 8px 28px rgb(0 0 0 / .18); }
+.coreperfect-menue :is(button, a) { display: block; box-sizing: border-box; width: 100%; min-height: 2.75rem; margin: 0; padding: .5rem .9rem; font: inherit; text-align: start; color: inherit; text-decoration: none; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.coreperfect-menue :is(button, a):is(:hover, :focus-visible) { background: var(--coreperfect-termin, #eef3f0); }
+@supports (position-area: bottom) {
+    .coreperfect-menue { inset: auto; margin: .25rem 0; position-area: block-end span-inline-start; position-try-fallbacks: flip-block; }
+}
+
+/* Abschnitte einer Detailseite */
+.coreperfect-abschnitt { margin: 1.75rem 0; }
+.coreperfect-abschnitt-kopf { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin: 0 0 .6rem; }
+.coreperfect-abschnitt-kopf h2 { margin: 0; }
+.coreperfect-abschnitt-hinweis { margin: 0 0 .75rem; color: var(--coreperfect-leise); }
+
+/* Panels: wenige Einträge mit viel Inhalt */
+.coreperfect-panels { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.coreperfect-panels > li { display: flex; gap: .75rem; padding: 1rem 1.25rem; border: 1px solid var(--coreperfect-rand); border-radius: 12px; background: var(--coreperfect-flaeche, #fff); }
+.coreperfect-panels > li > div > :first-child { margin-top: 0; }
+.coreperfect-panels > li > div > :last-child { margin-bottom: 0; }
+.coreperfect-panels > li > div { flex: 1; min-width: 0; }
+.coreperfect-panels > li.coreperfect-angehakt { background: var(--coreperfect-markiert); }
+.coreperfect-panel-haken { flex: none; }
+.coreperfect-panel-haken input { width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; }
+
+/* Kalender: Tag und Woche als Raster in Viertelstunden, Monat als Tabelle. Die Lage steht in Klassen, weil Inline-Stile gesperrt sind. */
+.coreperfect-kalender-kopf { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin: 0 0 .75rem; }
+.coreperfect-kalender-kopf h2 { margin: 0; font-size: 1.15rem; }
+.coreperfect-kalender-blaettern { display: flex; gap: .35rem; align-items: center; }
+.coreperfect-kalender-blaettern :is(button, label, input) { margin: 0; }
+.coreperfect-kalender-wahl { display: inline-flex; }
+.coreperfect-kalender-wahl button { margin: 0; border-radius: 0; }
+.coreperfect-kalender-wahl button + button { border-inline-start-width: 0; }
+.coreperfect-kalender-wahl button:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.coreperfect-kalender-wahl button:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+.coreperfect-kalender-wahl button[aria-pressed="true"] { color: var(--coreperfect-gewaehlt-text, #fff); background: var(--coreperfect-gewaehlt, var(--coreperfect-text)); }
+.coreperfect-ansichtswahl { margin: 0 0 .75rem; }
+.coreperfect-eintrag { box-sizing: border-box; padding: .15rem .35rem; border-inline-start: 3px solid currentColor; border-radius: 4px; background: var(--coreperfect-termin); font-size: .8rem; line-height: 1.3; overflow: hidden; overflow-wrap: anywhere; }
+.coreperfect-eintrag .zeit { margin-inline-end: .4em; font-variant-numeric: tabular-nums; }
+.coreperfect-eintrag small { display: block; color: var(--coreperfect-leise); }
+.coreperfect-eintrag.reservierung { background: var(--coreperfect-reserviert); }
+.coreperfect-eintrag.anfrage { background: var(--coreperfect-flaeche, #fff); border: 1px dashed currentColor; }
+.coreperfect-eintrag.sperre { background: var(--coreperfect-gesperrt); }
+.coreperfect-eintrag.ausfall { background: var(--coreperfect-flaeche, #fff); }
+.coreperfect-eintrag.ausfall :is(a, span:not(.zeit)) { text-decoration: line-through; }
+.coreperfect-kalender ul { margin: 0; padding: 0; list-style: none; }
+.coreperfect-tag-kopf { display: flex; align-items: center; justify-content: space-between; }
+.coreperfect-kalender .coreperfect-tag-knopf, .coreperfect-kalender .coreperfect-tag-neu, .coreperfect-kalender .coreperfect-mehr { min-height: 1.75rem; margin: 0; padding: 0 .35rem; font: inherit; font-size: .85rem; font-weight: 600; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.coreperfect-kalender .coreperfect-mehr { font-weight: 400; text-decoration: underline; }
+.coreperfect-kalender .coreperfect-tag-neu { min-width: 1.75rem; font-size: 1.1rem; color: var(--coreperfect-leise); }
+.coreperfect-kalender :is(.coreperfect-tag-knopf, .coreperfect-tag-neu):hover { background: var(--coreperfect-markiert); }
+.coreperfect-kalender .coreperfect-tag-knopf[aria-current] { color: var(--coreperfect-gewaehlt-text, #fff); background: var(--coreperfect-gewaehlt, var(--coreperfect-text)); }
+.coreperfect-kalender .frei { background: var(--coreperfect-gesperrt); }
+
+.coreperfect-monat table { width: 100%; margin: 0; border-collapse: collapse; table-layout: fixed; background: var(--coreperfect-flaeche, #fff); }
+.coreperfect-monat :is(th, td) { padding: .25rem; border: 1px solid var(--coreperfect-rand); vertical-align: top; text-align: start; }
+.coreperfect-monat td { height: 6.5rem; }
+.coreperfect-monat td.nebenmonat { color: var(--coreperfect-leise); }
+.coreperfect-monat td.nebenmonat .coreperfect-eintrag { opacity: .75; }
+.coreperfect-monat td > small { display: block; font-size: .75rem; color: var(--coreperfect-leise); }
+.coreperfect-monat .coreperfect-eintrag { margin-bottom: .2rem; }
+.coreperfect-monat .coreperfect-eintrag small { display: none; }
+.coreperfect-monat .lang { display: none; }
+
+.coreperfect-raster { display: flex; border: 1px solid var(--coreperfect-rand); border-radius: 12px; background: var(--coreperfect-flaeche, #fff); overflow: hidden; }
+.coreperfect-stunden { flex: 0 0 3.25rem; color: var(--coreperfect-leise); font-size: .75rem; text-align: end; }
+.coreperfect-rastertag { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; border-inline-start: 1px solid var(--coreperfect-rand); }
+.coreperfect-stunden { display: flex; flex-direction: column; }
+.coreperfect-raster .coreperfect-tag-kopf { height: 2.25rem; padding: 0 .25rem; border-bottom: 1px solid var(--coreperfect-rand); }
+.coreperfect-raster .coreperfect-ganztags { height: 3.25rem; overflow-y: auto; padding: .15rem; border-bottom: 1px solid var(--coreperfect-rand); font-size: .75rem; }
+.coreperfect-spalte { display: grid; grid-auto-rows: .7rem; grid-template-columns: minmax(0, 1fr); }
+.coreperfect-stunden .coreperfect-spalte > span { padding-inline-end: .35rem; }
+.coreperfect-spalte .zeit { display: block; }
+.coreperfect-spalte > ul { display: contents; }
+.coreperfect-stunde { grid-column: 1; border-top: 1px solid var(--coreperfect-rand); }
+.coreperfect-stunde.anlegbar { cursor: pointer; }
+.coreperfect-stunde.anlegbar:hover { background: var(--coreperfect-markiert); }
+.coreperfect-spalte .coreperfect-eintrag { position: relative; z-index: 1; grid-column: 1; margin: 1px; border-inline-start-width: 3px; }
+.wk-z0{--wk-z:0}.wk-z1{--wk-z:1}.wk-z2{--wk-z:2}.wk-z3{--wk-z:3}.wk-z4{--wk-z:4}.wk-z5{--wk-z:5}.wk-z6{--wk-z:6}.wk-z7{--wk-z:7}.wk-z8{--wk-z:8}.wk-z9{--wk-z:9}.wk-z10{--wk-z:10}.wk-z11{--wk-z:11}.wk-z12{--wk-z:12}.wk-z13{--wk-z:13}.wk-z14{--wk-z:14}.wk-z15{--wk-z:15}.wk-z16{--wk-z:16}.wk-z17{--wk-z:17}.wk-z18{--wk-z:18}.wk-z19{--wk-z:19}.wk-z20{--wk-z:20}.wk-z21{--wk-z:21}.wk-z22{--wk-z:22}.wk-z23{--wk-z:23}.wk-z24{--wk-z:24}.wk-z25{--wk-z:25}.wk-z26{--wk-z:26}.wk-z27{--wk-z:27}.wk-z28{--wk-z:28}.wk-z29{--wk-z:29}.wk-z30{--wk-z:30}.wk-z31{--wk-z:31}.wk-z32{--wk-z:32}.wk-z33{--wk-z:33}.wk-z34{--wk-z:34}.wk-z35{--wk-z:35}.wk-z36{--wk-z:36}.wk-z37{--wk-z:37}.wk-z38{--wk-z:38}.wk-z39{--wk-z:39}.wk-z40{--wk-z:40}.wk-z41{--wk-z:41}.wk-z42{--wk-z:42}.wk-z43{--wk-z:43}.wk-z44{--wk-z:44}.wk-z45{--wk-z:45}.wk-z46{--wk-z:46}.wk-z47{--wk-z:47}.wk-z48{--wk-z:48}.wk-z49{--wk-z:49}.wk-z50{--wk-z:50}.wk-z51{--wk-z:51}.wk-z52{--wk-z:52}.wk-z53{--wk-z:53}.wk-z54{--wk-z:54}.wk-z55{--wk-z:55}.wk-z56{--wk-z:56}.wk-z57{--wk-z:57}.wk-z58{--wk-z:58}.wk-z59{--wk-z:59}.wk-z60{--wk-z:60}.wk-z61{--wk-z:61}.wk-z62{--wk-z:62}.wk-z63{--wk-z:63}.wk-z64{--wk-z:64}.wk-z65{--wk-z:65}.wk-z66{--wk-z:66}.wk-z67{--wk-z:67}.wk-z68{--wk-z:68}.wk-z69{--wk-z:69}.wk-z70{--wk-z:70}.wk-z71{--wk-z:71}.wk-z72{--wk-z:72}.wk-z73{--wk-z:73}.wk-z74{--wk-z:74}.wk-z75{--wk-z:75}.wk-z76{--wk-z:76}.wk-z77{--wk-z:77}.wk-z78{--wk-z:78}.wk-z79{--wk-z:79}.wk-z80{--wk-z:80}.wk-z81{--wk-z:81}.wk-z82{--wk-z:82}.wk-z83{--wk-z:83}.wk-z84{--wk-z:84}.wk-z85{--wk-z:85}.wk-z86{--wk-z:86}.wk-z87{--wk-z:87}.wk-z88{--wk-z:88}.wk-z89{--wk-z:89}.wk-z90{--wk-z:90}.wk-z91{--wk-z:91}.wk-z92{--wk-z:92}.wk-z93{--wk-z:93}.wk-z94{--wk-z:94}.wk-z95{--wk-z:95}
+.wk-d3{--wk-d:3}.wk-d4{--wk-d:4}.wk-d5{--wk-d:5}.wk-d6{--wk-d:6}.wk-d7{--wk-d:7}.wk-d8{--wk-d:8}.wk-d9{--wk-d:9}.wk-d10{--wk-d:10}.wk-d11{--wk-d:11}.wk-d12{--wk-d:12}.wk-d13{--wk-d:13}.wk-d14{--wk-d:14}.wk-d15{--wk-d:15}.wk-d16{--wk-d:16}.wk-d17{--wk-d:17}.wk-d18{--wk-d:18}.wk-d19{--wk-d:19}.wk-d20{--wk-d:20}.wk-d21{--wk-d:21}.wk-d22{--wk-d:22}.wk-d23{--wk-d:23}.wk-d24{--wk-d:24}.wk-d25{--wk-d:25}.wk-d26{--wk-d:26}.wk-d27{--wk-d:27}.wk-d28{--wk-d:28}.wk-d29{--wk-d:29}.wk-d30{--wk-d:30}.wk-d31{--wk-d:31}.wk-d32{--wk-d:32}.wk-d33{--wk-d:33}.wk-d34{--wk-d:34}.wk-d35{--wk-d:35}.wk-d36{--wk-d:36}.wk-d37{--wk-d:37}.wk-d38{--wk-d:38}.wk-d39{--wk-d:39}.wk-d40{--wk-d:40}.wk-d41{--wk-d:41}.wk-d42{--wk-d:42}.wk-d43{--wk-d:43}.wk-d44{--wk-d:44}.wk-d45{--wk-d:45}.wk-d46{--wk-d:46}.wk-d47{--wk-d:47}.wk-d48{--wk-d:48}.wk-d49{--wk-d:49}.wk-d50{--wk-d:50}.wk-d51{--wk-d:51}.wk-d52{--wk-d:52}.wk-d53{--wk-d:53}.wk-d54{--wk-d:54}.wk-d55{--wk-d:55}.wk-d56{--wk-d:56}.wk-d57{--wk-d:57}.wk-d58{--wk-d:58}.wk-d59{--wk-d:59}.wk-d60{--wk-d:60}.wk-d61{--wk-d:61}.wk-d62{--wk-d:62}.wk-d63{--wk-d:63}.wk-d64{--wk-d:64}.wk-d65{--wk-d:65}.wk-d66{--wk-d:66}.wk-d67{--wk-d:67}.wk-d68{--wk-d:68}.wk-d69{--wk-d:69}.wk-d70{--wk-d:70}.wk-d71{--wk-d:71}.wk-d72{--wk-d:72}.wk-d73{--wk-d:73}.wk-d74{--wk-d:74}.wk-d75{--wk-d:75}.wk-d76{--wk-d:76}.wk-d77{--wk-d:77}.wk-d78{--wk-d:78}.wk-d79{--wk-d:79}.wk-d80{--wk-d:80}.wk-d81{--wk-d:81}.wk-d82{--wk-d:82}.wk-d83{--wk-d:83}.wk-d84{--wk-d:84}.wk-d85{--wk-d:85}.wk-d86{--wk-d:86}.wk-d87{--wk-d:87}.wk-d88{--wk-d:88}.wk-d89{--wk-d:89}.wk-d90{--wk-d:90}.wk-d91{--wk-d:91}.wk-d92{--wk-d:92}.wk-d93{--wk-d:93}.wk-d94{--wk-d:94}.wk-d95{--wk-d:95}.wk-d96{--wk-d:96}
+.coreperfect-ab-0{--wk-ab:0}.coreperfect-ab-1{--wk-ab:4}.coreperfect-ab-2{--wk-ab:8}.coreperfect-ab-3{--wk-ab:12}.coreperfect-ab-4{--wk-ab:16}.coreperfect-ab-5{--wk-ab:20}.coreperfect-ab-6{--wk-ab:24}.coreperfect-ab-7{--wk-ab:28}.coreperfect-ab-8{--wk-ab:32}.coreperfect-ab-9{--wk-ab:36}.coreperfect-ab-10{--wk-ab:40}.coreperfect-ab-11{--wk-ab:44}.coreperfect-ab-12{--wk-ab:48}.coreperfect-ab-13{--wk-ab:52}.coreperfect-ab-14{--wk-ab:56}.coreperfect-ab-15{--wk-ab:60}.coreperfect-ab-16{--wk-ab:64}.coreperfect-ab-17{--wk-ab:68}.coreperfect-ab-18{--wk-ab:72}.coreperfect-ab-19{--wk-ab:76}.coreperfect-ab-20{--wk-ab:80}.coreperfect-ab-21{--wk-ab:84}.coreperfect-ab-22{--wk-ab:88}.coreperfect-ab-23{--wk-ab:92}
+.coreperfect-stunde, .coreperfect-stunden .coreperfect-spalte > span { --wk-d: 4; }
+.coreperfect-spalte > *, .coreperfect-spalte .coreperfect-eintrag { grid-row: calc(var(--wk-z, 0) - var(--wk-ab, 0) + 1) / span var(--wk-d, 4); }
+.coreperfect-spalte .wk-s2-0 { margin-inline-end: 50%; } .coreperfect-spalte .wk-s2-1 { margin-inline-start: 50%; }
+.coreperfect-spalte .wk-s3-0 { margin-inline-end: 66.6%; } .coreperfect-spalte .wk-s3-1 { margin-inline: 33.3%; } .coreperfect-spalte .wk-s3-2 { margin-inline-start: 66.6%; }
+.coreperfect-spalte .wk-s4-0 { margin-inline-end: 75%; } .coreperfect-spalte .wk-s4-1 { margin-inline: 25% 50%; } .coreperfect-spalte .wk-s4-2 { margin-inline: 50% 25%; } .coreperfect-spalte .wk-s4-3 { margin-inline-start: 75%; }
+
+/* Schmal: Liste je Tag, leere Tage entfallen */
+@media (max-width: 48rem) {
+    .coreperfect-raster { display: block; }
+    .coreperfect-stunden, .coreperfect-stunde { display: none; }
+    .coreperfect-rastertag { border: 0; border-bottom: 1px solid var(--coreperfect-rand); padding: .25rem .5rem .5rem; }
+    .coreperfect-raster :is(.coreperfect-tag-kopf, .coreperfect-ganztags) { height: auto; border: 0; padding: 0; }
+    .coreperfect-spalte { display: block; }
+    .coreperfect-spalte .coreperfect-eintrag, .coreperfect-ganztags .coreperfect-eintrag, .coreperfect-monat .coreperfect-eintrag { margin: .25rem 0; padding: .4rem .6rem; font-size: 1rem; }
+    .coreperfect-monat .coreperfect-eintrag small { display: block; }
+    .coreperfect-monat :is(table, tbody, tr, td) { display: block; }
+    .coreperfect-monat thead { display: none; }
+    .coreperfect-monat td { height: auto; border: 0; border-bottom: 1px solid var(--coreperfect-rand); padding: .25rem .5rem .5rem; }
+    .coreperfect-monat .zahl { display: none; }
+    .coreperfect-monat .lang { display: inline; }
+    .coreperfect-kalender .leer:not(.heute) { display: none; }
+    .coreperfect-kalender .coreperfect-tag-knopf, .coreperfect-kalender .coreperfect-tag-neu, .coreperfect-kalender .coreperfect-mehr { min-height: 2.75rem; min-width: 2.75rem; }
+}
+
+/* Auswertungen. Reihenfarben: diese Folge ist auf Farbfehlsichtigkeit geprüft (Nachbarn unterscheidbar), nicht umsortieren. */
+:root {
+    --coreperfect-reihe-1: #257de0;
+    --coreperfect-reihe-2: #f47230;
+    --coreperfect-reihe-3: #00b894;
+    --coreperfect-reihe-4: #f2a600;
+    --coreperfect-reihe-5: #ee7fac;
+    --coreperfect-reihe-6: #008a17;
+}
+.coreperfect-reihe-1 { color: var(--coreperfect-reihe-1); }
+.coreperfect-reihe-2 { color: var(--coreperfect-reihe-2); }
+.coreperfect-reihe-3 { color: var(--coreperfect-reihe-3); }
+.coreperfect-reihe-4 { color: var(--coreperfect-reihe-4); }
+.coreperfect-reihe-5 { color: var(--coreperfect-reihe-5); }
+.coreperfect-reihe-6 { color: var(--coreperfect-reihe-6); }
+.coreperfect-diagramm { margin: 0 0 1.25rem; padding: 1rem 1.25rem; background: var(--coreperfect-flaeche, var(--coreperfect-hintergrund)); border: 1px solid var(--coreperfect-rand); border-radius: 12px; }
+.coreperfect-diagramm figcaption, .coreperfect-diagramm-stand { margin: .5rem 0 0; font-size: .85rem; color: var(--coreperfect-leise); }
+.coreperfect-diagramm-stand { margin: 0 0 .5rem; min-height: 1.3em; }
+.coreperfect-legende { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0 0 .75rem; padding: 0; list-style: none; font-size: .9rem; }
+.coreperfect-legende rect, .coreperfect-balken rect { fill: currentColor; }
+.coreperfect-balken { display: grid; grid-template-columns: minmax(4rem, max-content) 1fr; gap: .5rem .75rem; align-items: center; }
+.coreperfect-balken-name { max-width: 14rem; font-size: .9rem; overflow-wrap: anywhere; }
+.coreperfect-balken .coreperfect-balken-null { fill: var(--coreperfect-rand); }
+.coreperfect-balken-gruppe { display: grid; gap: 2px; }
+.coreperfect-balken-zeile { display: grid; grid-template-columns: 1fr 4.5rem; gap: .5rem; align-items: center; }
+.coreperfect-balken-zeile svg { display: block; width: 100%; }
+.coreperfect-balken-zeile span { font-size: .85rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.coreperfect-linie { display: grid; grid-template-columns: max-content 1fr; gap: .4rem .6rem; }
+.coreperfect-linie svg { display: block; width: 100%; height: 14rem; overflow: visible; }
+.coreperfect-linie-werte { display: flex; flex-direction: column; justify-content: space-between; margin-block: -.6em; font-size: .8rem; text-align: end; color: var(--coreperfect-leise); font-variant-numeric: tabular-nums; }
+.coreperfect-linie-stellen { grid-column: 2; display: flex; justify-content: space-between; font-size: .8rem; color: var(--coreperfect-leise); }
+.coreperfect-linie path, .coreperfect-gitter { fill: none; vector-effect: non-scaling-stroke; }
+.coreperfect-gitter { stroke: var(--coreperfect-rand); stroke-width: 1; }
+.coreperfect-gitter-stelle { stroke: var(--coreperfect-leise); }
+.coreperfect-linie-zug { stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.coreperfect-linie-punkt { stroke: currentColor; stroke-width: 8; stroke-linecap: round; }
+.coreperfect-linie-ring { stroke: var(--coreperfect-flaeche, var(--coreperfect-hintergrund)); stroke-width: 12; stroke-linecap: round; }
+.coreperfect-linie-ziel { fill: transparent; }
+.coreperfect-auswertung-summe { margin: 0 0 1rem; }
+.coreperfect-auswertung-summe strong { font-size: 1.75rem; font-weight: 650; }
+.coreperfect-auswertung-summe small { display: block; color: var(--coreperfect-leise); }
+.coreperfect-baukasten-reihe { display: flex; flex-wrap: wrap; gap: .75rem 1rem; }
+.coreperfect-baukasten-reihe > label { flex: 1 1 10rem; }
+form.coreperfect-baukasten { flex-wrap: nowrap; }
+.coreperfect-baukasten > small { margin-top: -.5rem; color: var(--coreperfect-leise); }
+form.coreperfect-baukasten fieldset.coreperfect-baukasten-wahl { display: flex; flex-flow: row wrap; align-items: center; justify-content: flex-start; gap: .5rem; margin: 0; padding: 0; border: 0; }
+.coreperfect-baukasten-wahl > small { flex-basis: 100%; color: var(--coreperfect-leise); }
+.coreperfect-baukasten legend { padding: 0 0 .25rem; font-weight: 600; }
+.coreperfect-textknopf { min-height: 2rem; margin: 0; padding: 0; font: inherit; font-weight: 600; color: var(--coreperfect-verweis, inherit); text-align: start; text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.coreperfect-auswertungskachel { padding: 1rem 1.25rem; background: var(--coreperfect-flaeche, var(--coreperfect-hintergrund)); border: 1px solid var(--coreperfect-rand); border-radius: 12px; }
+.coreperfect-auswertungskachel h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.coreperfect-auswertungskachel .coreperfect-diagramm { margin: 0; padding: 0; border: 0; }
+.coreperfect-auswertungskachel .coreperfect-linie svg { height: 7rem; }
+@media (forced-colors: active) {
+    .coreperfect-diagramm svg { forced-color-adjust: none; }
+}
+
+/* Fehlergrenze und gesperrte Menüpunkte */
+#blazor-error-ui.coreperfect-fehler { display: none; position: sticky; top: 0; z-index: 50; }
+.coreperfect-fehler { margin: 0 0 1rem; padding: .75rem 1.25rem; border: 1px solid var(--coreperfect-rand); border-inline-start: 5px solid var(--coreperfect-gefahr, #b3261e); border-radius: 10px; background: var(--coreperfect-hintergrund); color: var(--coreperfect-text); }
+.coreperfect-fehler h1 { margin: .25rem 0 .5rem; font-size: 1.4rem; }
+.coreperfect-fehler p { margin: .4rem 0; }
+.coreperfect-gesperrte { margin: 1rem .75rem 0; font-size: .85rem; color: var(--coreperfect-leise); }
+.coreperfect-gesperrte summary { min-height: 24px; cursor: pointer; }
+.coreperfect-gesperrte ul { margin: .4rem 0; padding: 0; list-style: none; }
+.coreperfect-gesperrte li { padding: .25rem 0; }
+.coreperfect-gesperrte small { display: block; }
+
+/* Postausgang: Betreff öffnet die Nachricht */
+.coreperfect-angaben { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0 0 1rem; }
+.coreperfect-angaben dt { color: var(--coreperfect-leise); }
+.coreperfect-angaben dd { margin: 0; overflow-wrap: anywhere; }
+.coreperfect-nachricht { padding: 1rem; border: 1px solid var(--coreperfect-rand); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.coreperfect-gestaltet { white-space: normal; }
+.coreperfect-gestaltet img { max-width: 100%; height: auto; }
+
+/* Doppelte Personen: Vergleich nebeneinander und Vorschau des Zusammenführens */
+.coreperfect-personenpaar table { table-layout: fixed; min-width: 34rem; }
+.coreperfect-personenpaar :is(th, td) { padding: .45rem .6rem; text-align: start; vertical-align: top; border-block-end: 1px solid var(--coreperfect-rand); overflow-wrap: anywhere; }
+.coreperfect-personenpaar tr > :first-child { width: 11rem; }
+.coreperfect-personenpaar td > span { display: block; }
+.coreperfect-personenpaar .coreperfect-anders { background: var(--coreperfect-markiert); }
+.coreperfect-personenpaar th small { display: block; font-weight: 400; color: var(--coreperfect-leise); }
+.coreperfect-personenpaar [aria-pressed=true] { outline: 3px solid currentColor; outline-offset: 2px; }
+.coreperfect-personenpaar [aria-pressed=true]::before { content: "\2713\00a0"; }
+/* Schmal: Bezeichnung über die ganze Breite, darunter beide Einträge nebeneinander; sonst läge der zweite außerhalb */
+@media (max-width: 40rem) {
+    .coreperfect-personenpaar table { min-width: 0; }
+    .coreperfect-personenpaar :is(table, thead, tbody, tfoot) { display: block; }
+    .coreperfect-personenpaar tr { display: grid; grid-template-columns: 1fr 1fr; border-block-end: 1px solid var(--coreperfect-rand); }
+    .coreperfect-personenpaar tr > :first-child { grid-column: 1 / -1; width: auto; padding-block-end: 0; }
+    .coreperfect-personenpaar tr > td:first-child { display: none; }
+    .coreperfect-personenpaar :is(th, td) { border: 0; }
+    .coreperfect-personenpaar th small { display: inline; margin-inline-start: .5rem; }
+}
+.coreperfect-zusammenfuehrung { display: grid; grid-template-columns: minmax(9rem, 16rem) 1fr; gap: .4rem 1rem; margin: 1rem 0; }
+.coreperfect-zusammenfuehrung dt { font-weight: 600; }
+.coreperfect-zusammenfuehrung dd { margin: 0; }
+@media (max-width: 40rem) { .coreperfect-zusammenfuehrung { grid-template-columns: 1fr; } .coreperfect-zusammenfuehrung dd { margin-block-end: .5rem; } }
+
+/* Auslagen */
+.coreperfect-auslagen { display: grid; gap: .75rem; margin: 1rem 0; padding: 0; list-style: none; }
+.coreperfect-auslagen > li { padding: .75rem 1rem; border: 1px solid var(--coreperfect-rand); border-radius: .5rem; background: var(--coreperfect-flaeche, #fff); }
+.coreperfect-auslagen p { margin: 0 0 .35rem; }
+.coreperfect-belege { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.coreperfect-belege form { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.coreperfect-belege .coreperfect-textknopf { overflow-wrap: anywhere; }
+
+/* Jahresplan */
+.coreperfect-plantafel-filter { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: end; margin: 0 0 1rem; }
+.coreperfect-plantafel-filter > label { margin: 0; }
+.coreperfect-plantafel-filter select { max-width: 100%; }
+.coreperfect-plansummen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.coreperfect-plansummen > section { margin: 0; padding: 1rem 1.25rem; background: var(--coreperfect-flaeche, var(--coreperfect-hintergrund)); border: 1px solid var(--coreperfect-rand); border-radius: 12px; }
+.coreperfect-plansummen h3 { display: flex; justify-content: space-between; gap: .5rem; margin: 0 0 .25rem; font-size: 1rem; }
+.coreperfect-plansummen p { margin: 0 0 .5rem; }
+.coreperfect-plansummen strong { display: block; font-size: 1.5rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.coreperfect-plansummen dl { margin: .5rem 0 0; font-size: .9rem; }
+.coreperfect-plansummen dl > div { display: flex; justify-content: space-between; gap: .75rem; }
+.coreperfect-plansummen dt { color: var(--coreperfect-leise); }
+.coreperfect-plansummen dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.coreperfect-plan-hinweis { margin: 0 0 1rem; font-size: .85rem; color: var(--coreperfect-leise); }
+.coreperfect-planbalken { display: block; min-width: 5rem; color: var(--coreperfect-reihe-1); }
+td .coreperfect-planbalken { height: 6px; margin-top: .3rem; }
+.coreperfect-planbalken.coreperfect-plan-warnung { color: var(--coreperfect-warnung); }
+.coreperfect-plan-grund { fill: var(--coreperfect-rand); }
+.coreperfect-plan-ist { fill: currentColor; }
+.coreperfect-plan-vorgemerkt { fill: currentColor; opacity: .5; }
+.coreperfect-plan-marke { fill: var(--coreperfect-text, #000); }
+@media (forced-colors: active) { .coreperfect-planbalken { forced-color-adjust: none; } }
+
+/* Texteditor und Rundschreiben */
+.coreperfect-editor { margin: 0 0 1rem; }
+.coreperfect-editorname { display: block; margin-block-end: .35rem; font-weight: 600; }
+.coreperfect-editor textarea { width: 100%; }
+.coreperfect-editor .toastui-editor-defaultUI { background: var(--coreperfect-flaeche, #fff); }
+.coreperfect-editor .toastui-editor-contents { font: inherit; }
+.coreperfect-editor .toastui-editor-contents img { max-width: 100%; }
+.coreperfect-editor .toastui-editor-popup { max-width: calc(100vw - 3rem); }
+.coreperfect-editor button { min-height: 0; margin-block: 0; }
+.coreperfect-editor .coreperfect-quelltext { vertical-align: top; width: 2.4rem; height: 2rem; padding: 0; color: var(--coreperfect-leise); font-size: .75rem; font-weight: 700; background: none; border: 1px solid transparent; border-radius: .25rem; cursor: pointer; }
+.coreperfect-editor .coreperfect-quelltext[aria-pressed=true] { color: inherit; border-color: currentColor; }
+.coreperfect-vorschau { margin: 1rem 0; padding: .75rem 1rem; border: 1px solid var(--coreperfect-rand); border-radius: .5rem; }
+.coreperfect-gestaltet blockquote { margin: 1rem 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--coreperfect-rand); }
+@media (max-width: 40rem) { .coreperfect-editor .toastui-editor-dropdown-toolbar { flex-wrap: wrap; max-width: min(18rem, calc(100vw - 5rem)); height: auto; } }
+
+/* Reihenfolge zum Ordnen (Abwesenheit) */
+.coreperfect-pfad ol { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 1rem; padding: 0; list-style: none; }
+.coreperfect-pfad li + li::before { content: "›"; margin-right: .25rem; color: var(--coreperfect-leise); }
+.coreperfect-ablageleiste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; }
+.coreperfect-ordner { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.coreperfect-ordner a { box-sizing: border-box; display: flex; align-items: center; gap: .75rem; height: 100%; padding: .75rem 1rem; border: 1px solid var(--coreperfect-rand); border-radius: .5rem; background: var(--coreperfect-flaeche, #fff); color: inherit; text-decoration: none; }
+.coreperfect-ordner a:hover strong { text-decoration: underline; }
+.coreperfect-ordner svg { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .7; }
+.coreperfect-ordner strong, .coreperfect-ordner small { display: block; overflow-wrap: anywhere; }
+.coreperfect-versionen { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.coreperfect-versionen small { display: block; color: var(--coreperfect-leise); }
+.coreperfect-reihenfolge { margin: .5rem 0; padding: 0 0 0 1.5rem; }
+.coreperfect-reihenfolge > li { position: relative; padding: .15rem 3.25rem .15rem 0; min-height: 2.75rem; }
+.coreperfect-reihenfolge > li > button { position: absolute; top: .15rem; right: 0; }
+.coreperfect-reihenfolge > li > label { display: inline-flex; }
+
+/* „Heute automatisch erledigt“ */
+section.coreperfect-automatik ul { list-style: none; margin: 0; padding: 0; }
+section.coreperfect-automatik li { padding: .5rem 0; border-block-end: 1px solid var(--coreperfect-rand); }
+section.coreperfect-automatik li:last-child { border-block-end: 0; }
+.coreperfect-automatik small { display: block; color: var(--coreperfect-leise); }
+
+/* Umfragen und Terminfindung */
+.coreperfect-umfragetext { white-space: pre-line; }
+.coreperfect-umfrage form { display: grid; gap: .5rem; justify-items: start; }
+.coreperfect-termin { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: .5rem 0; border: 0; border-block-end: 1px solid var(--coreperfect-rand); inline-size: 100%; }
+.coreperfect-termin legend { float: inline-start; inline-size: 13rem; padding: .35rem 0 0; font-weight: 600; }
+.coreperfect-optionen > div { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.coreperfect-optionen > div label { flex: 1 1 9rem; }
+ul.coreperfect-ergebnis { list-style: none; margin: 0; padding: 0; }
+ul.coreperfect-ergebnis > li { padding: .6rem 0; border-block-end: 1px solid var(--coreperfect-rand); }
+ul.coreperfect-ergebnis p { margin: .15rem 0; }
+.coreperfect-ergebnis progress { inline-size: min(100%, 28rem); block-size: .6rem; }
+@media (max-width: 600px) { .coreperfect-termin legend { inline-size: 100%; } }

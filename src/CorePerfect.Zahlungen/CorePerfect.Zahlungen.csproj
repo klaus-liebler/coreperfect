@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Zahlungsverkehr nach offenen Standards: IBAN, Bankarbeitstage, SEPA-Dateien, Kontoauszüge. Ohne Netz, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Zahlungen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Kalender\CorePerfect.Kalender.csproj" />
+  </ItemGroup>
+
+</Project>

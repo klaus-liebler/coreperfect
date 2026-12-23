@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Abläufe, die jede Anwendung braucht: Freigabe mit Grund, nächste Schritte. Ohne Abhängigkeiten, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Ablauf</RootNamespace>
+  </PropertyGroup>
+
+</Project>

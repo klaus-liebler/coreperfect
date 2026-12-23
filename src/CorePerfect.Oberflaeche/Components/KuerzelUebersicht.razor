@@ -1,0 +1,54 @@
+@*
+    Tabelle aller Tastenkürzel für die Hilfe-Seite; Ansichten nur, soweit der angemeldete Benutzer sie öffnen darf.
+    Dieselben Zeilen zeigt coreperfect.js im Dialog mit „?“.
+*@
+@inject BefehlsSuche Suche
+
+<table class="@Klasse">
+    <thead>
+        <tr><th scope="col">@T["Kürzel"]</th><th scope="col">@T["Wirkung"]</th><th scope="col">@T["Bereich"]</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var z in zeilen)
+        {
+            <tr>
+                <td>
+                    @foreach (var (teil, i) in z.Kuerzel.Split(Kuerzeluebersicht.Trenner).Select((t, i) => (t, i)))
+                    {
+                        @if (i > 0)
+                        {
+                            @T[Kuerzeluebersicht.Trenner]
+                        }
+                        @foreach (var (taste, j) in Tasten.Teile(teil).Select((t, j) => (t, j)))
+                        {
+                            @if (j > 0)
+                            {
+                                <text>+</text>
+                            }
+                            <kbd>@Tasten.Taste(taste)</kbd>
+                        }
+                    }
+                </td>
+                <td>@z.Beschreibung</td>
+                <td>@z.Bereich</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private IReadOnlyList<Kuerzelzeile> zeilen = [];
+
+    /// <summary>CSS-Klasse der Tabelle (Stil des Systems).</summary>
+    [Parameter]
+    public string? Klasse { get; set; } = "coreperfect-kuerzeltabelle";
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Anmeldung { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var benutzer = Anmeldung is null ? new ClaimsPrincipal() : (await Anmeldung).User;
+        zeilen = Kuerzeluebersicht.Zeilen(Suche.Register, await Suche.ErlaubteAsync(benutzer));
+    }
+}

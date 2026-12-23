@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Auswertungen aus einem Katalog von Kennzahlen: prüfen, rechnen, kleine Gruppen verdecken. Ohne Abhängigkeiten, ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Auswertung</RootNamespace>
+  </PropertyGroup>
+
+</Project>

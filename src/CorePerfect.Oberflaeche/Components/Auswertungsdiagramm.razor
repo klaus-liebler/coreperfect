@@ -1,0 +1,112 @@
+@using System.Globalization
+@using CorePerfect.Oberflaeche.Auswertungen
+@* Balken oder Linie zu einer Auswertung, als SVG ohne Skript. Die Zahlen stehen auch in der Tabelle darunter, deshalb ist das Bild für Vorleseprogramme nur benannt. *@
+@if (daten is { } d && Antwort is { Kennzahl: { } k, Ergebnis: { } e })
+{
+    <figure class="coreperfect-diagramm" role="group" aria-label="@T["Diagramm: {0}", k.Name]">
+        @if (d.Reihen.Count > 1)
+        {
+            <ul class="coreperfect-legende">
+                @foreach (var r in d.Reihen) { <li><svg class="@($"coreperfect-reihe-{r.Nummer}")" width="12" height="12" aria-hidden="true"><rect width="12" height="12" rx="3" /></svg> @r.Name</li> }
+            </ul>
+        }
+        @if (linie)
+        {
+            <p class="coreperfect-diagramm-stand" aria-hidden="true">@(stelle is { } s ? $"{d.Stellen[s]}: {string.Join(", ", d.Reihen.Select(r => $"{(r.Name.Length > 0 ? r.Name + " " : "")}{Text(r.Werte[s])}"))}" : k.Einheit)</p>
+            <div class="coreperfect-linie" aria-hidden="true" @onmouseleave="() => stelle = null">
+                <div class="coreperfect-linie-werte"><span>@Auswertungstexte.Zahl(d.Oben)</span><span>@Auswertungstexte.Zahl((d.Oben + d.Unten) / 2)</span><span>@Auswertungstexte.Zahl(d.Unten)</span></div>
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                    @foreach (var y in new[] { 0, 50, 100 }) { <line class="coreperfect-gitter" x1="0" x2="100" y1="@y" y2="@y" /> }
+                    @if (stelle is { } x) { <line class="coreperfect-gitter coreperfect-gitter-stelle" x1="@d.X(x)" x2="@d.X(x)" y1="0" y2="100" /> }
+                    @foreach (var r in d.Reihen)
+                    {
+                        <g class="@($"coreperfect-reihe-{r.Nummer}")">
+                            <path class="coreperfect-linie-zug" d="@d.Linie(r)" />
+                            @for (var i = 0; i < r.Werte.Count; i++)
+                            {
+                                if (r.Werte[i].Wert is { } w && (Punkte || i == stelle || Einzeln(r, i)))
+                                {
+                                    <path class="coreperfect-linie-ring" d="@($"M{d.X(i)} {d.Y(w)}h0")" />
+                                    <path class="coreperfect-linie-punkt" d="@($"M{d.X(i)} {d.Y(w)}h0")" />
+                                }
+                            }
+                        </g>
+                    }
+                    @for (var i = 0; i < d.Stellen.Count; i++)
+                    {
+                        var n = i;
+                        <rect class="coreperfect-linie-ziel" x="@Diagrammdaten.Zahl(100m * n / d.Stellen.Count)" width="@Diagrammdaten.Zahl(100m / d.Stellen.Count)" y="0" height="100" @onmouseenter="() => stelle = n" @onclick="() => stelle = n" />
+                    }
+                </svg>
+                <div class="coreperfect-linie-stellen">
+                    @foreach (var n in new[] { 0, d.Stellen.Count / 2, d.Stellen.Count - 1 }.Distinct().Where(n => d.Stellen.Count > 4 || n != d.Stellen.Count / 2 || d.Stellen.Count == 3)) { <span>@d.Stellen[n]</span> }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="coreperfect-balken" aria-hidden="true">
+                @for (var i = 0; i < d.Stellen.Count; i++)
+                {
+                    <div class="coreperfect-balken-name">@d.Stellen[i]</div>
+                    <div class="coreperfect-balken-gruppe">
+                        @foreach (var r in d.Reihen)
+                        {
+                            var w = r.Werte[i];
+                            <div class="coreperfect-balken-zeile">
+                                <svg class="@($"coreperfect-reihe-{r.Nummer}")" height="@(d.Reihen.Count > 1 ? 12 : 18)">
+                                    <title>@($"{d.Stellen[i]}{(r.Name.Length > 0 ? ", " + r.Name : "")}: {Text(w)}")</title>
+                                    <rect class="coreperfect-balken-null" x="@(Diagrammdaten.Zahl(d.Anteil(0)))%" width="1" height="100%" />
+                                    @if (w.Wert is { } wert && wert != 0)
+                                    {
+                                        var (von, bis) = (d.Anteil(Math.Min(0, wert)), d.Anteil(Math.Max(0, wert)));
+                                        <rect x="@(Diagrammdaten.Zahl(von))%" width="@(Diagrammdaten.Zahl(bis - von))%" height="100%" rx="4" />
+                                        @if (bis - von > 3) { <rect x="@(Diagrammdaten.Zahl(wert > 0 ? von : bis - 1.5m))%" width="1.5%" height="100%" /> }
+                                    }
+                                </svg>
+                                <span>@Text(w)</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        @if (e.Verdeckte > 0 && linie) { <figcaption>@T["Lücken in der Linie: Dort stehen weniger als {0} Personen dahinter.", e.Mindestens]</figcaption> }
+    </figure>
+}
+else if (Antwort.Ergebnis is { Zellen.Count: > 0, Dimensionen.Count: 1 or 2 } r && Antwort.Beschreibung.Darstellung != Darstellung.Tabelle)
+{
+    if (r.Verdeckte == r.Zellen.Count)
+    {
+        <p class="coreperfect-abschnitt-hinweis">@T["Kein Diagramm: Alle Werte sind verdeckt, weil zu wenige Personen dahinterstehen."]</p>
+        return;
+    }
+
+    <p class="coreperfect-abschnitt-hinweis">@T["Für ein Diagramm sind es zu viele Reihen, höchstens {0} lassen sich unterscheiden. Bitte filtern oder die Reihenfolge der Aufteilungen ändern.", Diagrammdaten.HoechstensReihen]</p>
+}
+
+@code {
+    private Diagrammdaten? daten;
+    private Auswertungsantwort? gezeigt;
+    private bool linie;
+    private int? stelle;
+
+    [Parameter, EditorRequired] public Auswertungsantwort Antwort { get; set; } = default!;
+
+    private bool Punkte => daten!.Stellen.Count <= 13;
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(gezeigt, Antwort))
+        {
+            (gezeigt, stelle) = (Antwort, null);
+            daten = Antwort.Beschreibung.Darstellung == Darstellung.Tabelle ? null : Diagrammdaten.Aus(Antwort);
+            linie = Antwort.Beschreibung.Darstellung == Darstellung.Linie;
+        }
+    }
+
+    /// <summary>Ein Wert zwischen zwei Lücken hätte sonst weder Linie noch Punkt.</summary>
+    private static bool Einzeln(Diagrammreihe r, int i) => (i == 0 || r.Werte[i - 1].Wert is null) && (i == r.Werte.Count - 1 || r.Werte[i + 1].Wert is null);
+
+    private string Text(Diagrammwert w) => w.Wert is null && !w.Verdeckt ? "–" : Auswertungstexte.Zahl(T, w.Wert, Antwort.Kennzahl!, Antwort.Ergebnis!.Mindestens);
+}

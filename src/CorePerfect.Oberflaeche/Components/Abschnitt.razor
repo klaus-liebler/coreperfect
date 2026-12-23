@@ -1,0 +1,26 @@
+@* Abschnitt einer Detailseite: Überschrift links, Hinzufügen rechts, darunter Tabelle, Angaben oder Panels. *@
+<section class="coreperfect-abschnitt" aria-labelledby="@Id">
+    <div class="coreperfect-abschnitt-kopf">
+        <h2 id="@Id">@Titel</h2>
+        @if (Aktionen is not null) { <div class="knopfreihe">@Aktionen</div> }
+    </div>
+    @if (Hinweis is not null) { <p class="coreperfect-abschnitt-hinweis">@Hinweis</p> }
+    @ChildContent
+</section>
+
+@code {
+    private readonly string id = $"wa{Guid.NewGuid():N}"[..10];
+
+    [Parameter, EditorRequired] public string Titel { get; set; } = string.Empty;
+
+    /// <summary>Anker der Überschrift, wenn Verweise dorthin führen.</summary>
+    [Parameter] public string? Kennung { get; set; }
+
+    [Parameter] public string? Hinweis { get; set; }
+
+    [Parameter] public RenderFragment? Aktionen { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Id => Kennung ?? id;
+}

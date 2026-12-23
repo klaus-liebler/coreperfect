@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Dateiablage: Dateiarten, Namen, Versionen, Papierkorb. Ohne Datenbank; Rechte und Löschen bleiben in der Anwendung. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Ablage</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Ablauf\CorePerfect.Ablauf.csproj" />
+    <ProjectReference Include="..\CorePerfect.Ressourcen\CorePerfect.Ressourcen.csproj" />
+  </ItemGroup>
+
+</Project>

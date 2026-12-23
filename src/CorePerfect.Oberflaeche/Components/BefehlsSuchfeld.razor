@@ -1,0 +1,138 @@
+@*
+    Suchfeld nur für Befehle (für Systeme ohne eigene Alles-Suche): unscharf, nur erlaubte Befehle, ↑/↓ wählen, Enter oder Klick öffnet,
+    Esc schließt. Braucht interaktives Rendern; ohne Interaktivität bleibt es ein leeres Feld.
+*@
+@implements IDisposable
+@inject BefehlsSuche Suche
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div class="coreperfect-suche" role="search" @onfocusout="ZuklappenSpaeter">
+    <input id="@Id" type="search" @bind="text" @bind:event="oninput" @bind:after="SuchenVerzoegert" @onkeydown="Taste" autocomplete="off"
+           placeholder="@(Platzhalter ?? T["Befehl oder Ansicht suchen … ({0})", SuchKuerzel])" aria-label="@(Beschriftung ?? T["Befehle und Ansichten suchen"])" role="combobox" aria-keyshortcuts="@Aria" aria-autocomplete="list"
+           aria-expanded="@(offen ? "true" : "false")" aria-controls="@($"{Id}-liste")"
+           aria-activedescendant="@(offen && treffer.Count > 0 ? $"{Id}-{markiert}" : null)" />
+    @if (offen && !string.IsNullOrWhiteSpace(text))
+    {
+        <div class="coreperfect-suche-liste" id="@($"{Id}-liste")" role="listbox">
+            @if (treffer.Count == 0)
+            {
+                <div class="coreperfect-suche-leer">@(fertig ? T["Kein Befehl gefunden, den Sie ausführen dürfen."] : T["Suche …"])</div>
+            }
+            else
+            {
+                <div class="coreperfect-suche-gruppe">@T["Befehle"]</div>
+            }
+            @foreach (var (t, i) in treffer.Select((t, i) => (t, i)))
+            {
+                <a id="@($"{Id}-{i}")" href="@(t.Befehl.Ziel ?? "")" role="option" class="coreperfect-suche-treffer @(i == markiert ? "markiert" : "")"
+                   aria-selected="@(i == markiert ? "true" : "false")" @onmousedown="() => OeffnenAsync(t.Befehl)" @onmousedown:preventDefault @onclick:preventDefault>
+                    <span>@t.Befehl.Titel</span>
+                    <small>@t.Befehl.Bereich</small>
+                    @if (t.Befehl.KuerzelText is { } k)
+                    {
+                        <kbd>@Tasten.Anzeige(k).Replace("+", " ", StringComparison.Ordinal)</kbd>
+                    }
+                </a>
+            }
+            <div class="coreperfect-suche-hinweis"><kbd>↑</kbd> <kbd>↓</kbd> @T["wählen"] · <kbd>Enter</kbd> @T["öffnet"] · <kbd>Esc</kbd> @T["schließt"] · <kbd>?</kbd> @T["alle Kürzel"]</div>
+        </div>
+    }
+</div>
+
+@code {
+    private string text = "";
+    private bool offen, fertig;
+    private int markiert;
+    private IReadOnlyList<Befehlstreffer> treffer = [];
+    private CancellationTokenSource? verzoegerung;
+
+    [Parameter]
+    public string Id { get; set; } = "coreperfect-suche";
+
+    [Parameter]
+    public string? Platzhalter { get; set; }
+
+    [Parameter]
+    public string? Beschriftung { get; set; }
+
+    [Parameter]
+    public int Hoechstens { get; set; } = 8;
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? Anmeldung { get; set; }
+
+    private string SuchKuerzel => Suche.Register.Suchfeld is { Kuerzel.Count: > 0 } s ? Tasten.Anzeige(s.Kuerzel[0].ToString()) : Tasten.Anzeige("Strg+K");
+
+    private string? Aria => Suche.Register.Suchfeld is { Kuerzel.Count: > 0 } s ? string.Join(' ', s.Kuerzel.Select(k => k.Aria)) : null;
+
+    private async Task SuchenVerzoegert()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung?.Dispose();
+        verzoegerung = new CancellationTokenSource();
+        var token = verzoegerung.Token;
+        fertig = false;
+        offen = true;
+        try
+        {
+            await Task.Delay(120, token);
+            var benutzer = Anmeldung is null ? new ClaimsPrincipal() : (await Anmeldung).User;
+            treffer = await Suche.SuchenAsync(text, benutzer, Hoechstens, token);
+            markiert = 0;
+            fertig = true;
+        }
+        catch (OperationCanceledException)
+        {
+            // es wird noch getippt
+        }
+    }
+
+    private async Task Taste(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown": markiert = Math.Min(markiert + 1, Math.Max(treffer.Count - 1, 0)); offen = true; break;
+            case "ArrowUp": markiert = Math.Max(markiert - 1, 0); break;
+            case "Escape": offen = false; break;
+            case "Enter" when treffer.Count > 0: await OeffnenAsync(treffer[Math.Clamp(markiert, 0, treffer.Count - 1)].Befehl); break;
+        }
+    }
+
+    private async Task OeffnenAsync(Befehl befehl)
+    {
+        offen = false;
+        text = "";
+        if (befehl.Ziel is { } ziel)
+        {
+            Nav.NavigateTo(ziel);
+        }
+        else if (befehl.Aktion is { } aktion)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("coreperfect.ausfuehren", aktion);
+            }
+            catch (JSDisconnectedException)
+            {
+                // Verbindung zum Browser schon weg: nichts auszuführen
+            }
+            catch (JSException)
+            {
+                // coreperfect.js nicht geladen: Aktion entfällt, die Seite bleibt bedienbar
+            }
+        }
+    }
+
+    private async Task ZuklappenSpaeter()
+    {
+        await Task.Delay(200);
+        offen = false;
+    }
+
+    public void Dispose()
+    {
+        verzoegerung?.Cancel();
+        verzoegerung?.Dispose();
+    }
+}

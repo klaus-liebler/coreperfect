@@ -1,0 +1,63 @@
+@inherits Handlungsseite
+@* Auslagen prüfen (vier Augen): Beleg ansehen, freigeben oder mit Grund zurückgeben. Interaktive Seite nötig; Rechte prüft die Quelle. *@
+<FehlerHinweis Fehler="Fehler" />
+@if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
+@if (zeilen is not null)
+{
+    <Datentabelle Bezeichnung="@T["Auslagen zur Freigabe"]" Zeilen="zeilen" Schluessel="z => z.Id" Kennung="@Kennung" Ausgabename="@T["Auslagen zur Freigabe"]" Leer="@T["Keine Auslage wartet auf Freigabe."]">
+        <Spalten>
+            <Spalte Titel="@T["Person"]" Kennung="person" Wert="z => z.Person" Haupt Vertraulich />
+            <Spalte Titel="@T["Wofür?"]" Kennung="zweck" Wert="z => z.Zweck" />
+            <Spalte Titel="@T["Tag"]" Kennung="tag" Wert="z => z.Tag" />
+            <Spalte Titel="@(Zieltitel ?? T["Bereich"])" Kennung="ziel" Wert="z => z.Ziel" />
+            <Spalte Titel="@T["Betrag"]" Kennung="betrag" Wert="z => z.BetragCent / 100m" Text="z => Auslagentexte.Betrag(z.BetragCent)" Zahl />
+            <Spalte Titel="@T["Beleg"]" Kennung="beleg" Wert="z => z.Belege.Count" Filterbar="false" Context="z"><Belegverweise Belege="z.Belege" Adresse="Belegadresse" /></Spalte>
+            <Spalte Titel="@T["Aktionen"]" Kennung="aktionen" Klasse="zeilenaktionen" Context="z">
+                <Aktionsmenue Beschriftung="@T["Aktionen für {0}, {1}", z.Person, z.Zweck]">
+                    <button type="button" @onclick="() => AusfuehrenAsync(() => Quelle.AuslageFreigebenAsync(z.Id))">@T["Freigeben"]</button>
+                    <button type="button" @onclick="() => (zurueck, grund) = (z, null)">@T["Zurückgeben"]</button>
+                </Aktionsmenue>
+            </Spalte>
+        </Spalten>
+    </Datentabelle>
+}
+@if (zurueck is { } r)
+{
+    <Dialogfenster @key="r.Id" Offen Titel="@T["{0} zurückgeben", r.Zweck]" Geschlossen="() => zurueck = null">
+        <form class="formular" @onsubmit="() => AusfuehrenAsync(() => Quelle.AuslageZurueckgebenAsync(r.Id, grund))" @onsubmit:preventDefault>
+            <label>@T["Was stimmt nicht?"] <input maxlength="@Auslagenregeln.GrundZeichen" required @bind="grund" /></label>
+            <button type="submit" class="knopf">@T["Zurückgeben"]</button>
+        </form>
+    </Dialogfenster>
+}
+
+@code {
+    private bool geoeffnet;
+    private IReadOnlyList<Auslagenzeile>? zeilen;
+    private Auslagenzeile? zurueck;
+    private string? grund;
+
+    [Parameter, EditorRequired] public IAuslagenquelle Quelle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<Guid, string> Belegadresse { get; set; } = default!;
+
+    /// <summary>Überschrift der Zielspalte in den Worten der Anwendung, z. B. „Abteilung“.</summary>
+    [Parameter] public string? Zieltitel { get; set; }
+
+    /// <summary>Kurzname der Tabelle in der Adresse, eindeutig auf der Seite.</summary>
+    [Parameter] public string Kennung { get; set; } = "a";
+
+    /// <summary>Lädt nur beim Öffnen und nach eigenen Aktionen, nicht wenn die umgebende Seite neu zeichnet: Sie teilen sich eine Datenbankverbindung.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (geoeffnet)
+        {
+            return Task.CompletedTask;
+        }
+
+        geoeffnet = true;
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task LadenAsync() => zeilen = await Quelle.AuslagenZurFreigabeAsync();
+}

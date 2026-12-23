@@ -1,0 +1,115 @@
+@* Jahresplan gegen Wirklichkeit: Summen, Filter, Zusammenfassung nach einem Merkmal und Sprung zu den Beträgen dahinter. Interaktive Seite nötig. *@
+<div class="coreperfect-plantafel-filter">
+    @foreach (var m in Merkmale.Where(m => m.Werte.Count > 1))
+    {
+        <label @key="m.Id">@m.Titel
+            <select @onchange="e => SetzenAsync(Wahl.MitFilter(m.Id, e.Value as string == Alle ? null : e.Value as string))">
+                <option value="@Alle" selected="@(!Wahl.Filter.ContainsKey(m.Id))">@T["alle"]</option>
+                @foreach (var w in m.Werte) { <option value="@w.Schluessel" selected="@(Wahl.Filter.TryGetValue(m.Id, out var g) && g == w.Schluessel)">@w.Name</option> }
+            </select>
+        </label>
+    }
+    <Filtergruppe TWert="Geldseite?" Titel="@T["Seite"]" Alle="@T["beide"]" Werte="seiten" Gewaehlt="Wahl.Seite" GewaehltChanged="s => SetzenAsync(Wahl with { Seite = s })" />
+    @if (Merkmale.Count > 1)
+    {
+        <Filtergruppe TWert="string" Titel="@T["Zusammenfassen nach"]" Werte="[.. Merkmale.Select(m => new Filterwert<string>(m.Id, m.Titel))]" Gewaehlt="@nach.Id" GewaehltChanged="n => SetzenAsync(Wahl with { Nach = n })" />
+    }
+</div>
+<div class="coreperfect-plansummen">
+    @foreach (var s in new[] { bild.Einnahmen, bild.Ausgaben }.Where(s => Wahl.Seite is null || s.Seite == Wahl.Seite))
+    {
+        <section @key="s.Seite" aria-label="@Plantexte.Text(T, s.Seite)">
+            <h3>@Plantexte.Text(T, s.Seite) <span class="@Lageklasse(s.Lage)">@Plantexte.Text(T, s.Lage)</span></h3>
+            <p><strong>@Plantexte.Betrag(s.IstCent)</strong> @(s.PlanCent is { } p ? T["von {0} geplant", Plantexte.Betrag(p)] : T["nichts geplant"])</p>
+            <Planbalken Zeile="s" />
+            <dl>
+                <div><dt>@T["Vorgemerkt"]</dt><dd>@Plantexte.Betrag(s.VorgemerktCent)</dd></div>
+                <div><dt>@(s.Seite == Geldseite.Einnahme ? T["Fehlt noch"] : T["Noch frei"])</dt><dd>@Plantexte.Betrag(s.RestCent)</dd></div>
+                @if (!Abgeschlossen) { <div><dt>@T["Voraussichtlich am Jahresende"]</dt><dd>@Plantexte.Betrag(s.VoraussichtCent)</dd></div> }
+            </dl>
+        </section>
+    }
+    @if (Wahl.Seite is null)
+    {
+        <section aria-label="@T["Ergebnis"]">
+            <h3>@T["Ergebnis"]</h3>
+            <p><strong>@Plantexte.Betrag(bild.IstCent)</strong> @T["Einnahmen minus Ausgaben"]</p>
+            <dl>
+                <div><dt>@T["Geplant"]</dt><dd>@Plantexte.Betrag(bild.PlanCent)</dd></div>
+                @if (!Abgeschlossen) { <div><dt>@T["Voraussichtlich am Jahresende"]</dt><dd>@Plantexte.Betrag(bild.VoraussichtCent)</dd></div> }
+            </dl>
+        </section>
+    }
+</div>
+@if (!Abgeschlossen)
+{
+    <p class="coreperfect-plan-hinweis">@T["Voraussichtlich heißt: Alles Geplante kommt wie geplant, und was schon darüber liegt, bleibt darüber."]</p>
+}
+<Datentabelle @key="@($"{nach.Id}")" Bezeichnung="@T["Plan und Wirklichkeit nach {0}", nach.Titel]" Zeilen="bild.Zeilen" Kennung="@Kennung" Ausgabename="@Ausgabename" Leer="@Leer">
+    <Spalten>
+        <Spalte Titel="@nach.Titel" Kennung="name" Wert="z => nach.Name(z.Schluessel)" Haupt Filterbar="false" Context="z">
+            @if (weiter is { } w)
+            {
+                <button type="button" class="coreperfect-textknopf" title="@T["Aufschlüsseln nach {0}", w.Titel]" @onclick="() => SetzenAsync(Wahl.MitFilter(nach.Id, z.Schluessel) with { Nach = w.Id, Seite = z.Seite })">@nach.Name(z.Schluessel)</button>
+            }
+            else { @nach.Name(z.Schluessel) }
+        </Spalte>
+        <Spalte Titel="@T["Seite"]" Kennung="seite" Wert="z => Plantexte.Text(T, z.Seite)" Filterbar="false" Breit />
+        <Spalte Titel="@T["Geplant"]" Kennung="plan" Wert="z => z.PlanCent / 100m" Text="z => Plantexte.Betrag(z.PlanCent)" Filterbar="false" Zahl />
+        <Spalte Titel="@T["Geflossen"]" Kennung="ist" Wert="z => z.IstCent / 100m" Text="z => Plantexte.Betrag(z.IstCent)" Filterbar="false" Zahl Context="z">@Betrag(z, Geldart.Ist, z.IstCent)</Spalte>
+        <Spalte Titel="@T["Vorgemerkt"]" Kennung="vorgemerkt" Wert="z => z.VorgemerktCent / 100m" Text="z => Plantexte.Betrag(z.VorgemerktCent)" Filterbar="false" Zahl Breit Context="z">@Betrag(z, Geldart.Vorgemerkt, z.VorgemerktCent)</Spalte>
+        <Spalte Titel="@T["Rest"]" Kennung="rest" Wert="z => z.RestCent / 100m" Text="z => Plantexte.Betrag(z.RestCent)" Filterbar="false" Zahl />
+        <Spalte Titel="@T["Stand"]" Kennung="stand" Wert="z => Plantexte.Text(T, z.Lage)" Filterbar Context="z"><span class="@Lageklasse(z.Lage)">@Plantexte.Text(T, z.Lage)</span><Planbalken Zeile="z" /></Spalte>
+    </Spalten>
+</Datentabelle>
+
+@code {
+    private const string Alle = "*";
+    private Planbild bild = default!;
+    private Planmerkmal nach = default!;
+    private Planmerkmal? weiter;
+    private IReadOnlyList<Filterwert<Geldseite?>> seiten = [];
+
+    /// <summary>Wonach sich filtern und zusammenfassen lässt, das wichtigste zuerst.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Planmerkmal> Merkmale { get; set; } = [];
+
+    /// <summary>Nur, was diese Person sehen darf.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<Geldfakt> Fakten { get; set; } = [];
+
+    /// <summary>Das Jahr ist vorbei: keine Voraussicht mehr.</summary>
+    [Parameter] public bool Abgeschlossen { get; set; }
+
+    [Parameter] public Planwahl Wahl { get; set; } = Planwahl.Alles;
+
+    [Parameter] public EventCallback<Planwahl> WahlChanged { get; set; }
+
+    /// <summary>Adresse der Liste hinter einem Betrag; leer = kein Sprung.</summary>
+    [Parameter] public Func<Planstelle, string?>? Detailadresse { get; set; }
+
+    [Parameter] public string? Kennung { get; set; }
+
+    [Parameter] public string? Ausgabename { get; set; }
+
+    [Parameter] public string? Leer { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        nach = Merkmale.FirstOrDefault(m => m.Id == Wahl.Nach) ?? Merkmale[0];
+        weiter = Merkmale.FirstOrDefault(m => m.Id != nach.Id && m.Werte.Count > 1 && !Wahl.Filter.ContainsKey(m.Id));
+        bild = Planrechner.Rechnen(Planrechner.Filtern(Fakten, Wahl.Filter, Wahl.Seite), nach, Abgeschlossen);
+        seiten = [new(Geldseite.Einnahme, T["Einnahmen"]), new(Geldseite.Ausgabe, T["Ausgaben"])];
+    }
+
+    private Task SetzenAsync(Planwahl wahl) => WahlChanged.InvokeAsync(wahl);
+
+    private static string Lageklasse(Planlage lage) => lage switch
+    {
+        Planlage.ImPlan or Planlage.Erreicht => "status ok",
+        Planlage.UeberPlan or Planlage.UnterPlan => "status coreperfect-dringend",
+        Planlage.Knapp => "status offen",
+        _ => "status",
+    };
+
+    private RenderFragment Betrag(Budgetzeile z, Geldart art, long cent) =>
+        @<text>@if (cent != 0 && Detailadresse?.Invoke(new(art, z.Seite, Wahl.MitFilter(nach.Id, z.Schluessel).Filter)) is { } ziel) { <a href="@ziel">@Plantexte.Betrag(cent)</a> } else { @Plantexte.Betrag(cent) }</text>;
+}

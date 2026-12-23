@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Oberflaeche</RootNamespace>
+    <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\CorePerfect.Gestaltung\CorePerfect.Gestaltung.csproj" />
+    <ProjectReference Include="..\CorePerfect.Ablage\CorePerfect.Ablage.csproj" />
+    <ProjectReference Include="..\CorePerfect.Ablauf\CorePerfect.Ablauf.csproj" />
+    <ProjectReference Include="..\CorePerfect.Abstimmungen\CorePerfect.Abstimmungen.csproj" />
+    <ProjectReference Include="..\CorePerfect.Auslagen\CorePerfect.Auslagen.csproj" />
+    <ProjectReference Include="..\CorePerfect.Auswertung\CorePerfect.Auswertung.csproj" />
+    <ProjectReference Include="..\CorePerfect.Personen\CorePerfect.Personen.csproj" />
+    <ProjectReference Include="..\CorePerfect.Planung\CorePerfect.Planung.csproj" />
+    <ProjectReference Include="..\CorePerfect.Post\CorePerfect.Post.csproj" />
+    <ProjectReference Include="..\CorePerfect.Ressourcen\CorePerfect.Ressourcen.csproj" />
+    <ProjectReference Include="..\CorePerfect.Sprache\CorePerfect.Sprache.csproj" />
+    <ProjectReference Include="..\CorePerfect.Suche\CorePerfect.Suche.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Übersetzungen der coreperfect-eigenen Texte (Konvention: Sprachen/xx.po, logischer Name Sprachen.xx.po) -->
+    <EmbeddedResource Include="Sprachen\*.po" LogicalName="Sprachen.%(Filename).po" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CorePerfect.Oberflaeche.Tests" />
+  </ItemGroup>
+
+</Project>

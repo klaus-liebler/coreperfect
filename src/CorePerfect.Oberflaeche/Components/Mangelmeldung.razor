@@ -1,0 +1,68 @@
+@inject Rechenaufgaben Aufgaben
+@* Mangel melden, auch ohne Anmeldung: Text, Dringlichkeit, Fotos direkt aus der Kamera. Ein gewöhnliches Formular an die Meldeschnittstelle, deshalb gleich auf
+   statischen und interaktiven Seiten; coreperfect.js verkleinert die Fotos, löst die Rechenaufgabe und zeigt die Antwort. *@
+<form class="@Formularklasse" method="post" action="@Adresse" enctype="multipart/form-data" data-coreperfect-meldung data-aufgabe="@aufgabe" data-nullbits="@Rechenaufgabe.Nullbits"
+      data-fotos="@Meldeschnittstelle.HoechstensFotos" data-text-laeuft="@T["Wird gesendet …"]" data-text-fehler="@T["Das hat nicht geklappt. Bitte Verbindung prüfen und noch einmal senden."]"
+      data-text-foto="@T["Dieses Bild lässt sich nicht lesen. Bitte JPG oder PNG wählen."]" data-text-zuviele="@T["Bitte höchstens {0} Fotos.", Meldeschnittstelle.HoechstensFotos]"
+      data-text-entfernen="@T["Foto {0} entfernen"]">
+    <label>@T["Was ist kaputt oder fehlt?"] <input name="text" maxlength="200" required /></label>
+    <label>@T["Wie eilig ist es?"]
+        <select name="dringlichkeit">
+            @foreach (var d in Enum.GetValues<Dringlichkeit>())
+            {
+                <option value="@d">@Ressourcentexte.Text(T, d)</option>
+            }
+        </select>
+    </label>
+    @if (Sperrfrage is { } frage)
+    {
+        <label class="auswahl"><input type="checkbox" name="nichtBenutzen" value="true" /> @frage</label>
+    }
+    <fieldset class="coreperfect-fotos">
+        <legend>@T["Fotos (freiwillig, höchstens {0}, bitte ohne Personen)", Meldeschnittstelle.HoechstensFotos]</legend>
+        <label class="coreperfect-kamera">@T["Foto aufnehmen"] <input type="file" accept="image/*" capture="environment" data-foto /></label>
+        <label>@T["Bilder auswählen"] <input type="file" accept="image/*" multiple data-foto /></label>
+        <ul aria-live="polite"></ul>
+    </fieldset>
+    @if (Kontaktfrage)
+    {
+        <label>@T["Telefon oder E-Mail für Rückfragen (freiwillig)"] <input name="kontakt" maxlength="120" autocomplete="email" /></label>
+    }
+    <label class="coreperfect-leer" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+    @if (Hinweis is { } h)
+    {
+        <p>@h</p>
+    }
+    <noscript><p>@T["Zum Melden bitte JavaScript einschalten; es rechnet den Schutz vor Automaten aus."]</p></noscript>
+    <button type="submit">@T["Melden"]</button>
+    <p role="status" data-antwort></p>
+    <button type="button" hidden data-gemeldet @onclick="Gemeldet"></button>
+</form>
+
+@code {
+    private string aufgabe = "";
+
+    /// <summary>Adresse der Meldeschnittstelle für dieses Objekt, ohne führenden Schrägstrich, z. B. <c>o/ABCD2345/mangel</c>.</summary>
+    [Parameter, EditorRequired]
+    public string Adresse { get; set; } = "";
+
+    /// <summary>Nach dem Speichern, auf interaktiven Seiten: Liste neu laden.</summary>
+    [Parameter]
+    public EventCallback Gemeldet { get; set; }
+
+    /// <summary>Frage am Häkchen „nicht mehr benutzen“; leer = kein Häkchen. Bei Gefahr ist es vorgewählt.</summary>
+    [Parameter]
+    public string? Sperrfrage { get; set; }
+
+    /// <summary>Nach einem Kontakt fragen, wenn niemand angemeldet ist.</summary>
+    [Parameter]
+    public bool Kontaktfrage { get; set; }
+
+    [Parameter]
+    public string? Hinweis { get; set; }
+
+    [Parameter]
+    public string Formularklasse { get; set; } = "coreperfect-formular";
+
+    protected override void OnInitialized() => aufgabe = Aufgaben.Stellen();
+}

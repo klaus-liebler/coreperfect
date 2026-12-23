@@ -1,0 +1,2569 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: coreperfect texte\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: coreperfect texte (werkzeuge/CorePerfect.Texte)\n"
+
+#: Auswertungen/Auswertungstexte.cs:13
+#, maschinell
+msgid "verdeckt"
+msgstr "hidden"
+
+#. {0} = a.Bis.ToString("d", CultureInfo.CurrentCulture)
+#: Auswertungen/Auswertungstexte.cs:20
+#, csharp-format, maschinell
+msgid "Stand {0}"
+msgstr "as of {0}"
+
+#. {0} = b.Titel
+#. {1} = n
+#. {2} = string.Join(T[" und "], n.ToString(CultureInfo.InvariantCulture).ToCharArray())
+#: Befehle/Befehlsregister.cs:59
+#, csharp-format, maschinell
+msgid "{0} öffnen (Alt+{1}: Alt halten, {2} tippen)"
+msgstr "Open {0} (Alt+{1}: hold Alt, type {2})"
+
+#: Befehle/Befehlsregister.cs:60
+#, maschinell
+msgid " und "
+msgstr " and "
+
+#. {0} = b.Titel
+#. {1} = Tasten.Anzeige(k)
+#: Befehle/Befehlsregister.cs:61
+#, csharp-format, maschinell
+msgid "{0} öffnen ({1})"
+msgstr "Open {0} ({1})"
+
+#: Befehle/Kuerzeldaten.cs:20
+#, maschinell
+msgid "Tastenkürzel"
+msgstr "Keyboard shortcuts"
+
+#: Befehle/Kuerzeldaten.cs:21
+#: Components/KuerzelUebersicht.razor:9
+#, maschinell
+msgid "Kürzel"
+msgstr "Shortcut"
+
+#: Befehle/Kuerzeldaten.cs:22
+#: Components/KuerzelUebersicht.razor:9
+#, maschinell
+msgid "Wirkung"
+msgstr "Action"
+
+#: Befehle/Kuerzeldaten.cs:24
+#, maschinell
+msgid "Alt-Kürzel greifen nicht, solange ein Eingabefeld den Fokus hat. Esc schließt."
+msgstr "Alt shortcuts do not work while an input field has focus. Esc closes."
+
+#: Befehle/Kuerzeldaten.cs:25
+#: Components/Dialogfenster.razor:13
+#: Components/Dialogfenster.razor:18
+#, maschinell
+msgid "Schließen"
+msgstr "Close"
+
+#: Befehle/Kuerzeldaten.cs:26
+#: Components/Dialogfenster.razor:18
+#, maschinell
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: Befehle/Kuerzeldaten.cs:27
+#, csharp-format, maschinell
+msgid "Ansicht {0}: {1}"
+msgstr "View {0}: {1}"
+
+#: Befehle/Kuerzeldaten.cs:28
+#, csharp-format, maschinell
+msgid "Keine Ansicht {0}"
+msgstr "No view {0}"
+
+#: Befehle/Kuerzeluebersicht.cs:12
+#, maschinell
+msgid "Allgemein"
+msgstr "General"
+
+#: Befehle/Kuerzeluebersicht.cs:15
+#, maschinell
+msgid " oder "
+msgstr " or "
+
+#: Befehle/Kuerzeluebersicht.cs:31
+#, maschinell
+msgid "Alles-Suche: ins Suchfeld springen (auch Befehle und Ansichten)"
+msgstr "Search everything: jump to the search field (also commands and views)"
+
+#: Befehle/Kuerzeluebersicht.cs:34
+#, maschinell
+msgid "Diese Übersicht der Tastenkürzel (nicht beim Schreiben in einem Feld)"
+msgstr "This overview of keyboard shortcuts (not while typing in a field)"
+
+#: Befehle/Kuerzeluebersicht.cs:37
+#, maschinell
+msgid "Alt+Nummer"
+msgstr "Alt+number"
+
+#: Befehle/Kuerzeluebersicht.cs:37
+#, maschinell
+msgid "Ansicht mit dieser Nummer: Alt gedrückt halten, Nummer auf der oberen Ziffernreihe tippen, Alt loslassen; Esc bricht ab"
+msgstr "View with this number: hold Alt, type the number on the top row of digits, release Alt; Esc cancels"
+
+#. {0} = b.Titel
+#: Befehle/Kuerzeluebersicht.cs:42
+#, csharp-format, maschinell
+msgid "{0} öffnen"
+msgstr "Open {0}"
+
+#: Befehle/Tasten.cs:16
+#, maschinell
+msgctxt "Taste"
+msgid "Strg"
+msgstr "Ctrl"
+
+#: Befehle/Tasten.cs:17
+#, maschinell
+msgctxt "Taste"
+msgid "Alt"
+msgstr "Alt"
+
+#: Befehle/Tasten.cs:18
+#, maschinell
+msgctxt "Taste"
+msgid "Umschalt"
+msgstr "Shift"
+
+#: Botschutz/Rechenaufgaben.cs:70
+#, maschinell
+msgid "Das Formular ist unvollständig geladen. Bitte die Seite neu laden."
+msgstr "The form did not load completely. Please reload the page."
+
+#: Botschutz/Rechenaufgaben.cs:80
+#: Botschutz/Rechenaufgaben.cs:96
+#, maschinell
+msgid "Die Sicherheitsprüfung ist fehlgeschlagen; bitte noch einmal absenden."
+msgstr "The security check failed; please send again."
+
+#: Botschutz/Rechenaufgaben.cs:86
+#, maschinell
+msgid "Das Formular war lange offen; bitte noch einmal absenden."
+msgstr "The form was open for a long time; please send again."
+
+#: Botschutz/Rechenaufgaben.cs:91
+#, maschinell
+msgid "Das ging sehr schnell. Bitte einen Moment warten und erneut absenden."
+msgstr "That was very quick. Please wait a moment and send again."
+
+#: Botschutz/Rechenaufgaben.cs:103
+#, maschinell
+msgid "Dieses Formular wurde schon abgeschickt."
+msgstr "This form has already been sent."
+
+#: Components/Ablage/Dateiablage.razor:10
+#, maschinell
+msgid "Ordnerpfad"
+msgstr "Folder path"
+
+#: Components/Ablage/Dateiablage.razor:12
+#, maschinell
+msgid "Alle Ordner"
+msgstr "All folders"
+
+#: Components/Ablage/Dateiablage.razor:20
+#: Components/Ablage/Dateiablage.razor:68
+#, maschinell
+msgid "Dateien"
+msgstr "Files"
+
+#. {0} = hier.Name
+#: Components/Ablage/Dateiablage.razor:20
+#, csharp-format, maschinell
+msgid "Dateien ablegen in {0}"
+msgstr "Add files to {0}"
+
+#: Components/Ablage/Dateiablage.razor:21
+#, maschinell
+msgid "Heißt eine Datei hier schon so, wird sie zur neuen Version; die alte bleibt erhalten."
+msgstr "If a file with this name already exists here, yours becomes the new version; the old one is kept."
+
+#. {0} = Ablageregeln.HoechstensBytes / 1024 / 1024
+#: Components/Ablage/Dateiablage.razor:23
+#, csharp-format, maschinell
+msgid "Dateien auswählen (je höchstens {0} MB)"
+msgstr "Choose files (up to {0} MB each)"
+
+#: Components/Ablage/Dateiablage.razor:26
+#, maschinell
+msgid "Dateien werden übertragen …"
+msgstr "Transferring files …"
+
+#: Components/Ablage/Dateiablage.razor:27
+#, maschinell
+msgid "Ablegen"
+msgstr "Save here"
+
+#: Components/Ablage/Dateiablage.razor:32
+#: Components/Ablage/Dateiablage.razor:100
+#, maschinell
+msgid "Ordner"
+msgstr "Folder"
+
+#. {0} = hier.Name
+#: Components/Ablage/Dateiablage.razor:32
+#, csharp-format, maschinell
+msgid "Neuer Ordner in {0}"
+msgstr "New folder in {0}"
+
+#: Components/Ablage/Dateiablage.razor:34
+#: Components/Ablage/Dateiablage.razor:70
+#: Components/Ablage/Dateiablage.razor:97
+#: Components/Beziehungstabelle.razor:4
+#, maschinell
+msgid "Name"
+msgstr "Name"
+
+#: Components/Ablage/Dateiablage.razor:36
+#, maschinell
+msgid "Anlegen"
+msgstr "Create"
+
+#. {0} = hier.Name
+#. {0} = z.Name
+#. {0} = g.Titel
+#: Components/Ablage/Dateiablage.razor:42
+#: Components/Ablage/Dateiablage.razor:80
+#: Components/Auswertungsbaukasten.razor:22
+#, csharp-format, maschinell
+msgid "Aktionen für {0}"
+msgstr "Actions for {0}"
+
+#: Components/Ablage/Dateiablage.razor:43
+#: Components/Ablage/Dateiablage.razor:95
+#, maschinell
+msgid "Ordner umbenennen"
+msgstr "Rename folder"
+
+#. {0} = hier.Name
+#: Components/Ablage/Dateiablage.razor:44
+#, csharp-format, maschinell
+msgid "Ordner „{0}“ entfernen? Das geht nur, wenn er leer ist."
+msgstr "Remove folder “{0}”? This only works if it is empty."
+
+#: Components/Ablage/Dateiablage.razor:44
+#, maschinell
+msgid "Ordner entfernen"
+msgstr "Remove folder"
+
+#: Components/Ablage/Dateiablage.razor:49
+#, maschinell
+msgid "Diesen Ordner sehen nur Personen, die hier auch ablegen dürfen."
+msgstr "Only people who may add files here can see this folder."
+
+#. {0} = o.Dateien
+#: Components/Ablage/Dateiablage.razor:57
+#, csharp-format, maschinell
+msgid "eine Datei"
+msgid_plural "{0} Dateien"
+msgstr[0] "one file"
+msgstr[1] "{0} files"
+
+#: Components/Ablage/Dateiablage.razor:57
+#, maschinell
+msgid "vertraulich"
+msgstr "confidential"
+
+#: Components/Ablage/Dateiablage.razor:64
+#, maschinell
+msgid "Hier gibt es für Sie noch keinen Ordner."
+msgstr "There is no folder for you here yet."
+
+#: Components/Ablage/Dateiablage.razor:68
+#, maschinell
+msgid "In diesem Ordner liegt noch nichts."
+msgstr "This folder is still empty."
+
+#: Components/Ablage/Dateiablage.razor:68
+#, maschinell
+msgid "Dateiname"
+msgstr "File name"
+
+#: Components/Ablage/Dateiablage.razor:71
+#, maschinell
+msgid "Geändert"
+msgstr "Changed"
+
+#: Components/Ablage/Dateiablage.razor:72
+#: Components/Auswertungsbaukasten.razor:60
+#: Components/Rollentabelle.razor:15
+#, maschinell
+msgid "Von"
+msgstr "From"
+
+#: Components/Ablage/Dateiablage.razor:73
+#, maschinell
+msgid "Größe"
+msgstr "Size"
+
+#: Components/Ablage/Dateiablage.razor:74
+#, maschinell
+msgid "Version"
+msgstr "Version"
+
+#. {0} = z.Name
+#. {0} = v.Datei.Name
+#: Components/Ablage/Dateiablage.razor:75
+#: Components/Ablage/Dateiablage.razor:110
+#, csharp-format, maschinell
+msgid "Versionen von {0}"
+msgstr "Versions of {0}"
+
+#: Components/Ablage/Dateiablage.razor:81
+#: Components/Ablage/Dateiablage.razor:95
+#, maschinell
+msgid "Umbenennen oder verschieben"
+msgstr "Rename or move"
+
+#: Components/Ablage/Dateiablage.razor:82
+#, maschinell
+msgid "In den Papierkorb"
+msgstr "Move to trash"
+
+#. {0} = d.ImPapierkorb
+#: Components/Ablage/Dateiablage.razor:90
+#, csharp-format, maschinell
+msgid "Papierkorb: eine Datei"
+msgid_plural "Papierkorb: {0} Dateien"
+msgstr[0] "Trash: one file"
+msgstr[1] "Trash: {0} files"
+
+#: Components/Ablage/Dateiablage.razor:104
+#: Components/Auswertungsbaukasten.razor:126
+#: Components/Auswertungsbaukasten.razor:132
+#: Components/Mangelliste.razor:39
+#, maschinell
+msgid "Speichern"
+msgstr "Save"
+
+#. {0} = n.Nummer
+#: Components/Ablage/Dateiablage.razor:112
+#, csharp-format, maschinell
+msgid "Version {0}"
+msgstr "Version {0}"
+
+#: Components/Ablage/Dateiablage.razor:118
+#, maschinell
+msgid "Papierkorb"
+msgstr "Trash"
+
+#. {0} = Ablageregeln.PapierkorbTage
+#: Components/Ablage/Dateiablage.razor:118
+#, csharp-format, maschinell
+msgid "Gelöschtes lässt sich {0} Tage lang zurückholen, danach ist es endgültig weg."
+msgstr "Deleted files can be restored for {0} days, after that they are gone for good."
+
+#. {0} = Ort(Ablageregeln.EndgueltigAb(z.GeloeschtAm!.Value)).ToString("d")
+#: Components/Ablage/Dateiablage.razor:122
+#, csharp-format, maschinell
+msgid "endgültig weg ab {0}"
+msgstr "gone for good from {0}"
+
+#. {0} = z.Name
+#: Components/Ablage/Dateiablage.razor:123
+#, csharp-format, maschinell
+msgid "{0} wiederherstellen"
+msgstr "Restore {0}"
+
+#: Components/Ablage/Dateiablage.razor:123
+#, maschinell
+msgid "Wiederherstellen"
+msgstr "Restore"
+
+#. {0} = Ablageregeln.HoechstensDateien
+#. {1} = Ablageregeln.HoechstensBytes / 1024 / 1024
+#: Components/Ablage/Dateiablage.razor:194
+#, csharp-format, maschinell
+msgid "Das ließ sich nicht laden. Bitte höchstens {0} Dateien mit je höchstens {1} MB wählen."
+msgstr "This could not be loaded. Please choose at most {0} files of up to {1} MB each."
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:6
+#, maschinell
+msgid "Wer ist nicht da?"
+msgstr "Who is away?"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:13
+#, maschinell
+msgid "Erster Tag"
+msgstr "First day"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:14
+#, maschinell
+msgid "Letzter Tag"
+msgstr "Last day"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:15
+#, maschinell
+msgid "Den Grund muss niemand nennen, auch keine Krankheit."
+msgstr "Nobody has to give a reason, not even illness."
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:20
+#, maschinell
+msgid "In dieser Zeit steht kein Termin an."
+msgstr "There are no appointments during this time."
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:33
+#, maschinell
+msgid "Diese Termine gleich absagen"
+msgstr "Cancel these appointments right away"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:42
+#, maschinell
+msgid "Wen soll das System nacheinander um Vertretung bitten?"
+msgstr "Who should the system ask to stand in, one after another?"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:43
+#, maschinell
+msgid "Gefragt wird von oben nach unten: Nach einer Absage oder ohne Antwort kommt die nächste Person. Ist niemand angehakt, wird niemand gefragt."
+msgstr "People are asked from top to bottom: after a refusal or without an answer, the next person is asked. If nobody is ticked, nobody is asked."
+
+#. {0} = x.Name
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:49
+#, csharp-format, maschinell
+msgid "{0} früher fragen"
+msgstr "Ask {0} earlier"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:57
+#, maschinell
+msgid "Wer sieht so lange meine Aufgaben?"
+msgstr "Who sees my tasks in the meantime?"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:59
+#, maschinell
+msgid "niemand"
+msgstr "nobody"
+
+#. {0} = mit.Aufgaben
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:63
+#, csharp-format, maschinell
+msgid "Eine eigene Aufgabe ist offen."
+msgid_plural "{0} eigene Aufgaben sind offen."
+msgstr[0] "One of your tasks is open."
+msgstr[1] "{0} of your tasks are open."
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:65
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:7
+#, maschinell
+msgid "Abwesenheit melden"
+msgstr "Report absence"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:164
+#, maschinell
+msgid "Wird abgesagt"
+msgstr "Will be cancelled"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:165
+#, maschinell
+msgid "Braucht eine Vertretung"
+msgstr "Needs someone to stand in"
+
+#: Components/Abwesenheiten/Abwesenheitsformular.razor:166
+#, maschinell
+msgid "Bitte selbst klären"
+msgstr "Please sort out yourself"
+
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:7
+#, maschinell
+msgid "Abwesenheit"
+msgstr "Absence"
+
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:12
+#, maschinell
+msgid "Keine Abwesenheit gemeldet. Einmal eintragen genügt: Termine werden abgesagt, Vertretungen gefragt und Aufgaben umgeleitet."
+msgstr "No absence reported. Entering it once is enough: appointments are cancelled, stand-ins are asked and tasks are redirected."
+
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:21
+#: Components/Umfragen/Umfrageliste.razor:61
+#, maschinell
+msgid "läuft"
+msgstr "ongoing"
+
+#. {0} = z.Abgesagt
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:22
+#, csharp-format, maschinell
+msgid "Ein Termin abgesagt"
+msgid_plural "{0} Termine abgesagt"
+msgstr[0] "One appointment cancelled"
+msgstr[1] "{0} appointments cancelled"
+
+#. {0} = v
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:23
+#, csharp-format, maschinell
+msgid "Aufgaben sieht so lange auch {0}."
+msgstr "In the meantime {0} also sees the tasks."
+
+#. {0} = zeit
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:28
+#, csharp-format, maschinell
+msgid "Doch da: {0}"
+msgstr "Here after all: {0}"
+
+#. {0} = zeit
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:28
+#, csharp-format, maschinell
+msgid "Die Abwesenheit {0} zurückziehen? Abgesagte Termine gelten dann wieder, offene Anfragen an Vertretungen entfallen."
+msgstr "Withdraw the absence {0}? Cancelled appointments then apply again, and open requests to stand-ins are dropped."
+
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:29
+#, maschinell
+msgid "Doch da"
+msgstr "Here after all"
+
+#. {0} = x.Name ?? "?"
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:72
+#, csharp-format, maschinell
+msgid "{0} vertritt"
+msgstr "{0} is standing in"
+
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:73
+#, maschinell
+msgid "noch keine Vertretung"
+msgstr "no stand-in yet"
+
+#. {0} = n
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:74
+#, csharp-format, maschinell
+msgid "gefragt: {0}"
+msgstr "asked: {0}"
+
+#: Components/Abwesenheiten/EigeneAbwesenheiten.razor:74
+#, maschinell
+msgid "wird gleich gefragt"
+msgstr "about to be asked"
+
+#: Components/Aktionen/AutomatischErledigt.razor:4
+#, maschinell
+msgid "Heute automatisch erledigt"
+msgstr "Done automatically today"
+
+#: Components/Aktionen/AutomatischErledigt.razor:7
+#, maschinell
+msgid "Heute hat die Automatik noch nichts getan."
+msgstr "Nothing has been done automatically yet today."
+
+#. {0} = g.Laeufe
+#: Components/Aktionen/AutomatischErledigt.razor:15
+#, csharp-format, maschinell
+msgid "{0}-mal"
+msgstr "{0} times"
+
+#. {0} = g.Zuletzt.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+#: Components/Aktionen/AutomatischErledigt.razor:16
+#, csharp-format, maschinell
+msgid "zuletzt {0} Uhr"
+msgstr "last at {0}"
+
+#: Components/Aktionen/AutomatischErledigt.razor:23
+#, maschinell
+msgid "Protokoll öffnen"
+msgstr "Open the log"
+
+#: Components/Auslagen/Auslagenformular.razor:4
+#: Components/Auslagen/Auslagenpruefung.razor:14
+#, maschinell
+msgid "Beleg"
+msgstr "Receipt"
+
+#: Components/Auslagen/Auslagenformular.razor:5
+#, maschinell
+msgid "Beleg fotografieren"
+msgstr "Take a photo of the receipt"
+
+#: Components/Auslagen/Auslagenformular.razor:6
+#, maschinell
+msgid "Foto oder PDF auswählen"
+msgstr "Choose photo or PDF"
+
+#. {0} = b.Dateiname
+#: Components/Auslagen/Auslagenformular.razor:10
+#, csharp-format, maschinell
+msgid "{0} entfernen"
+msgstr "Remove {0}"
+
+#: Components/Auslagen/Auslagenformular.razor:10
+#, maschinell
+msgid "Entfernen"
+msgstr "Remove"
+
+#: Components/Auslagen/Auslagenformular.razor:13
+#, maschinell
+msgid "Der Beleg wird geladen …"
+msgstr "Loading the receipt …"
+
+#: Components/Auslagen/Auslagenformular.razor:16
+#, maschinell
+msgid "Betrag in Euro"
+msgstr "Amount in euros"
+
+#: Components/Auslagen/Auslagenformular.razor:17
+#: Components/Auslagen/Auslagenpruefung.razor:10
+#, maschinell
+msgid "Wofür?"
+msgstr "What for?"
+
+#: Components/Auslagen/Auslagenformular.razor:18
+#, maschinell
+msgid "Tag des Kaufs"
+msgstr "Date of purchase"
+
+#: Components/Auslagen/Auslagenformular.razor:21
+#, maschinell
+msgid "Für welchen Bereich?"
+msgstr "For which area?"
+
+#: Components/Auslagen/Auslagenformular.razor:23
+#, maschinell
+msgid "bitte wählen"
+msgstr "please choose"
+
+#: Components/Auslagen/Auslagenformular.razor:28
+#, maschinell
+msgid "Einreichen"
+msgstr "Submit"
+
+#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
+#: Components/Auslagen/Auslagenformular.razor:72
+#, csharp-format, maschinell
+msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
+msgstr "This file could not be loaded. Please choose a photo (JPG, PNG) or PDF of at most {0} MB."
+
+#: Components/Auslagen/Auslagenpruefung.razor:7
+#: Components/Auslagen/Auslagenpruefung.razor:7
+#, maschinell
+msgid "Auslagen zur Freigabe"
+msgstr "Expenses awaiting approval"
+
+#: Components/Auslagen/Auslagenpruefung.razor:7
+#, maschinell
+msgid "Keine Auslage wartet auf Freigabe."
+msgstr "No expense is awaiting approval."
+
+#: Components/Auslagen/Auslagenpruefung.razor:9
+#, maschinell
+msgid "Person"
+msgstr "Person"
+
+#: Components/Auslagen/Auslagenpruefung.razor:11
+#: Components/Kalender.razor:143
+#: Components/Pruefliste.razor:18
+#, maschinell
+msgid "Tag"
+msgstr "Day"
+
+#: Components/Auslagen/Auslagenpruefung.razor:12
+#: Components/KuerzelUebersicht.razor:9
+#, maschinell
+msgid "Bereich"
+msgstr "Area"
+
+#: Components/Auslagen/Auslagenpruefung.razor:13
+#, maschinell
+msgid "Betrag"
+msgstr "Amount"
+
+#: Components/Auslagen/Auslagenpruefung.razor:15
+#: Components/Auswertungsbaukasten.razor:19
+#, maschinell
+msgid "Aktionen"
+msgstr "Actions"
+
+#. {0} = z.Person
+#. {1} = z.Zweck
+#: Components/Auslagen/Auslagenpruefung.razor:16
+#, csharp-format, maschinell
+msgid "Aktionen für {0}, {1}"
+msgstr "Actions for {0}, {1}"
+
+#: Components/Auslagen/Auslagenpruefung.razor:17
+#, maschinell
+msgid "Freigeben"
+msgstr "Approve"
+
+#: Components/Auslagen/Auslagenpruefung.razor:18
+#: Components/Auslagen/Auslagenpruefung.razor:29
+#, maschinell
+msgid "Zurückgeben"
+msgstr "Send back"
+
+#. {0} = r.Zweck
+#: Components/Auslagen/Auslagenpruefung.razor:26
+#, csharp-format, maschinell
+msgid "{0} zurückgeben"
+msgstr "Send back {0}"
+
+#: Components/Auslagen/Auslagenpruefung.razor:28
+#, maschinell
+msgid "Was stimmt nicht?"
+msgstr "What is wrong?"
+
+#: Components/Auslagen/Auslagentexte.cs:15
+#, maschinell
+msgid "freigegeben"
+msgstr "approved"
+
+#: Components/Auslagen/Auslagentexte.cs:16
+#, maschinell
+msgid "wird überwiesen"
+msgstr "being transferred"
+
+#: Components/Auslagen/Auslagentexte.cs:17
+#, maschinell
+msgid "erstattet"
+msgstr "reimbursed"
+
+#: Components/Auslagen/Auslagentexte.cs:18
+#, maschinell
+msgid "zurückgegeben"
+msgstr "sent back"
+
+#: Components/Auslagen/Auslagentexte.cs:19
+#, maschinell
+msgid "zurückgezogen"
+msgstr "withdrawn"
+
+#: Components/Auslagen/Auslagentexte.cs:20
+#, maschinell
+msgid "wartet auf Freigabe"
+msgstr "awaiting approval"
+
+#: Components/Auslagen/EigeneAuslagen.razor:10
+#, maschinell
+msgid "Auslage"
+msgstr "Expense"
+
+#: Components/Auslagen/EigeneAuslagen.razor:10
+#, maschinell
+msgid "Auslage einreichen"
+msgstr "Submit an expense"
+
+#: Components/Auslagen/EigeneAuslagen.razor:20
+#, maschinell
+msgid "Noch keine Auslagen. Wer etwas für die Gemeinschaft bezahlt hat, bekommt das Geld hier zurück: Beleg fotografieren, Betrag eintragen, fertig."
+msgstr "No expenses yet. If you paid for something on behalf of the group, you get your money back here: photograph the receipt, enter the amount, done."
+
+#. {0} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:34
+#, csharp-format, maschinell
+msgid "{0} zurückziehen"
+msgstr "Withdraw {0}"
+
+#. {0} = z.Zweck
+#: Components/Auslagen/EigeneAuslagen.razor:34
+#, csharp-format, maschinell
+msgid "„{0}“ zurückziehen? Dann wird nichts erstattet."
+msgstr "Withdraw “{0}”? Then nothing will be reimbursed."
+
+#: Components/Auslagen/EigeneAuslagen.razor:34
+#, maschinell
+msgid "Zurückziehen"
+msgstr "Withdraw"
+
+#: Components/Auswahlfeld.razor:6
+#, maschinell
+msgid "Name eintippen"
+msgstr "Type a name"
+
+#: Components/Auswahlfeld.razor:15
+#, maschinell
+msgid "Kein Eintrag passt."
+msgstr "No entry matches."
+
+#: Components/Auswahlfeld.razor:15
+#, maschinell
+msgid "Weitertippen grenzt die Liste ein."
+msgstr "Keep typing to narrow the list."
+
+#: Components/Auswertungsanzeige.razor:7
+#, maschinell
+msgid "im Durchschnitt"
+msgstr "on average"
+
+#: Components/Auswertungsanzeige.razor:7
+#, maschinell
+msgid "insgesamt"
+msgstr "in total"
+
+#. {0} = string.Join("; ", Antwort.Beschreibung.Filter.Select(f => string.Join(", ", f.Value)))
+#: Components/Auswertungsanzeige.razor:11
+#, csharp-format, maschinell
+msgid "Gezählt: nur {0}"
+msgstr "Counted: only {0}"
+
+#: Components/Auswertungsanzeige.razor:16
+#, maschinell
+msgid "In diesem Zeitraum gibt es nichts zu zählen."
+msgstr "There is nothing to count in this period."
+
+#. {0} = Auswertungstexte.Zahl(T, null, k, e.Mindestens)
+#. {1} = e.Mindestens
+#: Components/Auswertungsanzeige.razor:29
+#, csharp-format, maschinell
+msgid "„{0}“: Dahinter stehen weniger als {1} Personen, oder der Wert ließe auf eine so kleine Gruppe schließen."
+msgstr "“{0}”: fewer than {1} people are behind this value, or it would reveal such a small group."
+
+#: Components/Auswertungsbaukasten.razor:7
+#, maschinell
+msgid "Für Sie sind keine Kennzahlen freigegeben."
+msgstr "No metrics are available to you."
+
+#: Components/Auswertungsbaukasten.razor:13
+#, maschinell
+msgid "Gespeichert"
+msgstr "Saved"
+
+#: Components/Auswertungsbaukasten.razor:14
+#, maschinell
+msgid "Gespeicherte Auswertungen"
+msgstr "Saved reports"
+
+#: Components/Auswertungsbaukasten.razor:16
+#: Components/Auswertungsbaukasten.razor:128
+#, maschinell
+msgid "Titel"
+msgstr "Title"
+
+#: Components/Auswertungsbaukasten.razor:17
+#: Components/Auswertungsbaukasten.razor:44
+#, maschinell
+msgid "Kennzahl"
+msgstr "Metric"
+
+#: Components/Auswertungsbaukasten.razor:18
+#, maschinell
+msgid "Sichtbar"
+msgstr "Visible"
+
+#: Components/Auswertungsbaukasten.razor:23
+#, maschinell
+msgid "Auch für alle, mit denen sie geteilt ist."
+msgstr "Also for everyone it is shared with."
+
+#: Components/Auswertungsbaukasten.razor:23
+#, maschinell
+msgid "Die Zahlen selbst bleiben unberührt."
+msgstr "The figures themselves are not affected."
+
+#: Components/Auswertungsbaukasten.razor:23
+#, maschinell
+msgid "Löschen"
+msgstr "Delete"
+
+#: Components/Auswertungsbaukasten.razor:31
+#: Components/Auswertungsbaukasten.razor:33
+#, maschinell
+msgid "Neue Auswertung"
+msgstr "New report"
+
+#: Components/Auswertungsbaukasten.razor:34
+#, maschinell
+msgid "Mit KI entwerfen"
+msgstr "Draft with AI"
+
+#: Components/Auswertungsbaukasten.razor:34
+#, maschinell
+msgid "Die KI bekommt nur die Liste der Kennzahlen, keine Daten. Geprüft und gerechnet wird hier."
+msgstr "The AI only receives the list of metrics, no data. Checking and calculating happen here."
+
+#: Components/Auswertungsbaukasten.razor:36
+#, maschinell
+msgid "1. Diesen Text in eine KI kopieren und die Frage darunterschreiben"
+msgstr "1. Copy this text into an AI and write your question below it"
+
+#: Components/Auswertungsbaukasten.razor:37
+#, maschinell
+msgid "2. Antwort der KI hier einfügen"
+msgstr "2. Paste the AI’s answer here"
+
+#: Components/Auswertungsbaukasten.razor:38
+#, maschinell
+msgid "Übernehmen"
+msgstr "Apply"
+
+#: Components/Auswertungsbaukasten.razor:51
+#, maschinell
+msgid "Stichtag"
+msgstr "Reference date"
+
+#: Components/Auswertungsbaukasten.razor:55
+#: Components/Kalender.razor:13
+#, maschinell
+msgid "Zeitraum"
+msgstr "Period"
+
+#: Components/Auswertungsbaukasten.razor:61
+#: Components/Rollentabelle.razor:16
+#: Components/Umfragen/Umfrageliste.razor:20
+#, maschinell
+msgid "Bis"
+msgstr "To"
+
+#: Components/Auswertungsbaukasten.razor:69
+#, maschinell
+msgid "Aufteilen nach"
+msgstr "Break down by"
+
+#: Components/Auswertungsbaukasten.razor:69
+#, maschinell
+msgid "und nach"
+msgstr "and by"
+
+#: Components/Auswertungsbaukasten.razor:71
+#, maschinell
+msgid "nicht aufteilen"
+msgstr "no breakdown"
+
+#: Components/Auswertungsbaukasten.razor:79
+#, maschinell
+msgid "Nur bestimmte zählen"
+msgstr "Count only certain values"
+
+#: Components/Auswertungsbaukasten.razor:81
+#: Components/Planung/Plantafel.razor:7
+#, maschinell
+msgid "alle"
+msgstr "all"
+
+#: Components/Auswertungsbaukasten.razor:95
+#: Components/Datentabelle.razor:15
+#, maschinell
+msgid "Gesetzte Filter"
+msgstr "Active filters"
+
+#. {0} = name
+#. {1} = w
+#. {0} = spalte.Titel
+#. {1} = Name(wert)
+#: Components/Auswertungsbaukasten.razor:99
+#: Components/Datentabelle.razor:18
+#, csharp-format, maschinell
+msgid "Filter entfernen: {0}, {1}"
+msgstr "Remove filter: {0}, {1}"
+
+#: Components/Auswertungsbaukasten.razor:105
+#, maschinell
+msgid "Darstellung"
+msgstr "Display"
+
+#: Components/Auswertungsbaukasten.razor:114
+#, maschinell
+msgid "Auswerten"
+msgstr "Run report"
+
+#: Components/Auswertungsbaukasten.razor:115
+#, maschinell
+msgid "Mit erfundenen Zahlen ausprobieren"
+msgstr "Try with made-up figures"
+
+#. {0} = gezaehlt.Name
+#: Components/Auswertungsbaukasten.razor:122
+#, csharp-format, maschinell
+msgid "Erfundene Zahlen: {0}"
+msgstr "Made-up figures: {0}"
+
+#: Components/Auswertungsbaukasten.razor:126
+#, maschinell
+msgid "Auswertung speichern"
+msgstr "Save report"
+
+#: Components/Auswertungsbaukasten.razor:129
+#, maschinell
+msgid "Auf meiner Startseite zeigen"
+msgstr "Show on my start page"
+
+#: Components/Auswertungsbaukasten.razor:130
+#, maschinell
+msgid "Mit allen teilen, die diese Kennzahl auswerten dürfen"
+msgstr "Share with everyone who may use this metric"
+
+#. {0} = offen.Titel
+#: Components/Auswertungsbaukasten.razor:131
+#, csharp-format, maschinell
+msgid "Als neue speichern, „{0}“ bleibt"
+msgstr "Save as new, keep “{0}”"
+
+#. {0} = g.Titel
+#: Components/Auswertungsbaukasten.razor:215
+#, csharp-format, maschinell
+msgid "„{0}“ gelöscht."
+msgstr "“{0}” deleted."
+
+#. {0} = titel
+#: Components/Auswertungsbaukasten.razor:227
+#, csharp-format, maschinell
+msgid "„{0}“ gespeichert."
+msgstr "“{0}” saved."
+
+#: Components/Auswertungsbaukasten.razor:235
+#, maschinell
+msgid "Das ist keine lesbare Beschreibung. Bitte die ganze Antwort der KI einfügen, sie enthält einen Teil in geschweiften Klammern."
+msgstr "This description cannot be read. Please paste the AI’s complete answer; it contains a part in curly brackets."
+
+#: Components/Auswertungsbaukasten.razor:246
+#, maschinell
+msgid "Entwurf übernommen."
+msgstr "Draft applied."
+
+#: Components/Auswertungsbaukasten.razor:358
+#, maschinell
+msgid "Balken brauchen eine oder zwei Aufteilungen."
+msgstr "Bars need one or two breakdowns."
+
+#: Components/Auswertungsbaukasten.razor:359
+#, maschinell
+msgid "Eine Linie braucht die Aufteilung nach Monat oder Jahr."
+msgstr "A line needs a breakdown by month or year."
+
+#: Components/Auswertungsbaukasten.razor:365
+#, maschinell
+msgid "Balken"
+msgstr "Bars"
+
+#: Components/Auswertungsbaukasten.razor:366
+#, maschinell
+msgid "Linie"
+msgstr "Line"
+
+#: Components/Auswertungsbaukasten.razor:367
+#, maschinell
+msgid "Nur Tabelle"
+msgstr "Table only"
+
+#: Components/Auswertungsbaukasten.razor:372
+#, maschinell
+msgid "laufendes Jahr"
+msgstr "this year"
+
+#: Components/Auswertungsbaukasten.razor:373
+#, maschinell
+msgid "letztes Jahr"
+msgstr "last year"
+
+#: Components/Auswertungsbaukasten.razor:374
+#, maschinell
+msgid "letzte 12 Monate"
+msgstr "last 12 months"
+
+#: Components/Auswertungsbaukasten.razor:375
+#, maschinell
+msgid "von … bis …"
+msgstr "from … to …"
+
+#: Components/Auswertungsbaukasten.razor:382
+#, maschinell
+msgid "geteilt"
+msgstr "shared"
+
+#: Components/Auswertungsbaukasten.razor:387
+#, maschinell
+msgid "nur für mich"
+msgstr "only for me"
+
+#: Components/Auswertungsbaukasten.razor:392
+#, maschinell
+msgid "Startseite"
+msgstr "Start page"
+
+#. {0} = k.Name
+#: Components/Auswertungsdiagramm.razor:6
+#, csharp-format, maschinell
+msgid "Diagramm: {0}"
+msgstr "Chart: {0}"
+
+#. {0} = e.Mindestens
+#: Components/Auswertungsdiagramm.razor:74
+#, csharp-format, maschinell
+msgid "Lücken in der Linie: Dort stehen weniger als {0} Personen dahinter."
+msgstr "Gaps in the line: fewer than {0} people are behind these values."
+
+#: Components/Auswertungsdiagramm.razor:81
+#, maschinell
+msgid "Kein Diagramm: Alle Werte sind verdeckt, weil zu wenige Personen dahinterstehen."
+msgstr "No chart: all values are hidden because too few people are behind them."
+
+#. {0} = Diagrammdaten.HoechstensReihen
+#: Components/Auswertungsdiagramm.razor:85
+#, csharp-format, maschinell
+msgid "Für ein Diagramm sind es zu viele Reihen, höchstens {0} lassen sich unterscheiden. Bitte filtern oder die Reihenfolge der Aufteilungen ändern."
+msgstr "There are too many series for a chart; at most {0} can be told apart. Please filter or change the order of the breakdowns."
+
+#. {0} = SuchKuerzel
+#: Components/BefehlsSuchfeld.razor:12
+#, csharp-format, maschinell
+msgid "Befehl oder Ansicht suchen … ({0})"
+msgstr "Search command or view … ({0})"
+
+#: Components/BefehlsSuchfeld.razor:12
+#, maschinell
+msgid "Befehle und Ansichten suchen"
+msgstr "Search commands and views"
+
+#: Components/BefehlsSuchfeld.razor:20
+#, maschinell
+msgid "Kein Befehl gefunden, den Sie ausführen dürfen."
+msgstr "No command found that you are allowed to run."
+
+#: Components/BefehlsSuchfeld.razor:20
+#, maschinell
+msgid "Suche …"
+msgstr "Searching …"
+
+#: Components/BefehlsSuchfeld.razor:24
+#, maschinell
+msgid "Befehle"
+msgstr "Commands"
+
+#: Components/BefehlsSuchfeld.razor:38
+#, maschinell
+msgid "wählen"
+msgstr "select"
+
+#: Components/BefehlsSuchfeld.razor:38
+#, maschinell
+msgid "öffnet"
+msgstr "opens"
+
+#: Components/BefehlsSuchfeld.razor:38
+#, maschinell
+msgid "schließt"
+msgstr "closes"
+
+#: Components/BefehlsSuchfeld.razor:38
+#, maschinell
+msgid "alle Kürzel"
+msgstr "all shortcuts"
+
+#: Components/Beziehungstabelle.razor:2
+#: Components/Rollentabelle.razor:2
+#, maschinell
+msgid "Keine."
+msgstr "None."
+
+#: Components/Beziehungstabelle.razor:7
+#, maschinell
+msgid "Beziehung"
+msgstr "Relationship"
+
+#: Components/Beziehungstabelle.razor:8
+#, maschinell
+msgid "Befugnisse"
+msgstr "Rights"
+
+#: Components/Beziehungstabelle.razor:11
+#: Components/Zusammenfuehrungsansicht.razor:17
+#, maschinell
+msgid "Hinweis"
+msgstr "Note"
+
+#: Components/Datentabelle.razor:25
+#, maschinell
+msgid "Ansicht"
+msgstr "View"
+
+#: Components/Datentabelle.razor:26
+#, maschinell
+msgid "Kalender"
+msgstr "Calendar"
+
+#: Components/Datentabelle.razor:27
+#, maschinell
+msgid "Tabelle"
+msgstr "Table"
+
+#. {0} = trefferzahl
+#. {1} = gesamt
+#. {0} = Math.Min(anzahl, sichtbarGesamt)
+#. {1} = sichtbarGesamt
+#. {0} = x.Ja
+#. {1} = k.Antworten
+#: Components/Datentabelle.razor:36
+#: Components/Datentabelle.razor:182
+#: Components/Umfragen/Umfrageblatt.razor:69
+#, csharp-format, maschinell
+msgid "{0} von {1}"
+msgstr "{0} of {1}"
+
+#. {0} = trefferzahl
+#: Components/Datentabelle.razor:36
+#, csharp-format, maschinell
+msgid "Einträge: {0}"
+msgstr "Entries: {0}"
+
+#: Components/Datentabelle.razor:39
+#, maschinell
+msgid "Sortieren nach"
+msgstr "Sort by"
+
+#: Components/Datentabelle.razor:46
+#, maschinell
+msgid "wie vorgegeben"
+msgstr "as given"
+
+#. {0} = trefferzahl
+#: Components/Datentabelle.razor:52
+#: Components/Datentabelle.razor:117
+#, csharp-format, maschinell
+msgid "Alle {0} Treffer anhaken"
+msgstr "Tick all {0} results"
+
+#: Components/Datentabelle.razor:56
+#, maschinell
+msgid "Alle aufklappen"
+msgstr "Expand all"
+
+#: Components/Datentabelle.razor:57
+#, maschinell
+msgid "Alle zuklappen"
+msgstr "Collapse all"
+
+#: Components/Datentabelle.razor:61
+#, maschinell
+msgid "Unterebenen mit anhaken"
+msgstr "Also tick sublevels"
+
+#: Components/Datentabelle.razor:65
+#, maschinell
+msgid "Exportieren"
+msgstr "Export"
+
+#. {0} = gewaehlt.Count
+#: Components/Datentabelle.razor:65
+#, csharp-format, maschinell
+msgid "Exportieren: {0} angehakte"
+msgstr "Export: {0} ticked"
+
+#. {0} = trefferzahl
+#: Components/Datentabelle.razor:65
+#, csharp-format, maschinell
+msgid "Exportieren: {0} Einträge"
+msgstr "Export: {0} entries"
+
+#: Components/Datentabelle.razor:68
+#, maschinell
+msgid "Als Excel-Datei"
+msgstr "As Excel file"
+
+#: Components/Datentabelle.razor:70
+#, maschinell
+msgid "Als CSV-Datei"
+msgstr "As CSV file"
+
+#: Components/Datentabelle.razor:77
+#, maschinell
+msgid "Aktionen für die Auswahl"
+msgstr "Actions for the selection"
+
+#. {0} = gewaehlt.Count
+#: Components/Datentabelle.razor:81
+#, csharp-format, maschinell
+msgid "{0} ausgewählt"
+msgstr "{0} selected"
+
+#. {0} = verdeckt
+#: Components/Datentabelle.razor:82
+#, csharp-format, maschinell
+msgid "davon {0} gerade ausgefiltert"
+msgstr "{0} of them currently filtered out"
+
+#: Components/Datentabelle.razor:88
+#, maschinell
+msgid "Auswahl aufheben"
+msgstr "Clear selection"
+
+#. {0} = Zeilenname(z.Zeile)
+#: Components/Datentabelle.razor:100
+#: Components/Datentabelle.razor:140
+#, csharp-format, maschinell
+msgid "{0} anhaken"
+msgstr "Tick {0}"
+
+#: Components/Datentabelle.razor:125
+#, maschinell
+msgid "Sortieren; mit Umschalttaste als weitere Stufe"
+msgstr "Sort; hold Shift to add a level"
+
+#. {0} = Zeilenname(z.Zeile)
+#: Components/Datentabelle.razor:156
+#, csharp-format, maschinell
+msgid "Unterebenen von {0}"
+msgstr "Sublevels of {0}"
+
+#. {0} = z.Tiefe + 1
+#: Components/Datentabelle.razor:162
+#, csharp-format, maschinell
+msgid "Ebene {0}:"
+msgstr "Level {0}:"
+
+#. {0} = Math.Min(Weitere, Schritt)
+#: Components/Datentabelle.razor:182
+#, csharp-format, maschinell
+msgid "Weitere {0} anzeigen"
+msgstr "Show {0} more"
+
+#: Components/Datentabelle.razor.cs:107
+#, maschinell
+msgid "Darauf passt kein Eintrag."
+msgstr "No entry matches."
+
+#: Components/Datentabelle.razor.cs:107
+#, maschinell
+msgid "Noch keine Einträge."
+msgstr "No entries yet."
+
+#: Components/Datentabelle.razor.cs:504
+#, maschinell
+msgid "ohne Angabe"
+msgstr "not specified"
+
+#: Components/Editor/Texteditor.razor:71
+#, maschinell
+msgid "Quelltext (Markdown) ein oder aus"
+msgstr "Toggle source text (Markdown)"
+
+#. {0} = HoechstensBildBytes / 1024 / 1024
+#: Components/Editor/Texteditor.razor:107
+#, csharp-format, maschinell
+msgid "Dieses Bild ließ sich nicht einfügen. Bitte JPG oder PNG mit höchstens {0} MB."
+msgstr "This image could not be inserted. Please use JPG or PNG, no more than {0} MB."
+
+#: Components/Fehlergrenze.razor:5
+#: Components/Fehlergrenze.razor:12
+#, maschinell
+msgid "Da ist etwas schiefgegangen."
+msgstr "Something went wrong."
+
+#: Components/Fehlergrenze.razor:5
+#, maschinell
+msgid "Die letzte Eingabe wurde möglicherweise nicht gespeichert. Bitte die Seite neu laden und nachsehen."
+msgstr "Your last entry may not have been saved. Please reload the page and check."
+
+#: Components/Fehlergrenze.razor:6
+#: Components/Fehlergrenze.razor:14
+#, maschinell
+msgid "Seite neu laden"
+msgstr "Reload page"
+
+#: Components/Fehlergrenze.razor:13
+#, maschinell
+msgid "Diese Seite lässt sich gerade nicht anzeigen. Die übrigen Seiten funktionieren weiter."
+msgstr "This page cannot be shown right now. The other pages still work."
+
+#: Components/Fehlergrenze.razor:14
+#, maschinell
+msgid "Zur Startseite"
+msgstr "To the start page"
+
+#. {0} = Ziele.Count
+#: Components/GesperrteZiele.razor:5
+#, csharp-format, maschinell
+msgid "Ein gesperrter Bereich"
+msgid_plural "{0} gesperrte Bereiche"
+msgstr[0] "One locked area"
+msgstr[1] "{0} locked areas"
+
+#: Components/Kalender.razor:7
+#, maschinell
+msgid "Zurück"
+msgstr "Back"
+
+#: Components/Kalender.razor:8
+#, maschinell
+msgid "Heute"
+msgstr "Today"
+
+#: Components/Kalender.razor:9
+#, maschinell
+msgid "Weiter"
+msgstr "Next"
+
+#: Components/Kalender.razor:10
+#, maschinell
+msgid "Zu diesem Tag springen"
+msgstr "Go to this day"
+
+#. {0} = hier.Count - JeTag
+#: Components/Kalender.razor:47
+#, csharp-format, maschinell
+msgid "{0} weitere"
+msgstr "{0} more"
+
+#: Components/Kalender.razor:93
+#, maschinell
+msgid "In diesem Zeitraum steht nichts an."
+msgstr "Nothing is scheduled in this period."
+
+#: Components/Kalender.razor:143
+#, maschinell
+msgid "Woche"
+msgstr "Week"
+
+#: Components/Kalender.razor:143
+#, maschinell
+msgid "Monat"
+msgstr "Month"
+
+#: Components/Kalender.razor:143
+#, maschinell
+msgid "Plan"
+msgstr "Plan"
+
+#. {0} = t.ToString("D")
+#: Components/Kalender.razor:158
+#, csharp-format, maschinell
+msgid "Neuer Eintrag am {0}"
+msgstr "New entry on {0}"
+
+#: Components/Kalender.razor:164
+#: Components/Wochenplan.razor:131
+#, maschinell
+msgid "fällt aus"
+msgstr "cancelled"
+
+#: Components/Kalender.razor:164
+#: Components/Wochenplan.razor:131
+#, maschinell
+msgid "angefragt"
+msgstr "requested"
+
+#: Components/Listenfilter.razor:4
+#, maschinell
+msgid "Suchen"
+msgstr "Search"
+
+#: Components/Listenfilter.razor:8
+#, maschinell
+msgid "Filter"
+msgstr "Filters"
+
+#. {0} = Aktiv
+#: Components/Listenfilter.razor:8
+#, csharp-format, maschinell
+msgid "Filter ({0} gesetzt)"
+msgstr "Filters ({0} set)"
+
+#: Components/Listenfilter.razor:14
+#, maschinell
+msgid "Filter zurücksetzen"
+msgstr "Reset filters"
+
+#. {0} = n
+#: Components/Listenfilter.razor:17
+#, csharp-format, maschinell
+msgid "Treffer: {0}"
+msgstr "Results: {0}"
+
+#. {0} = m.Seit.ToString("d")
+#: Components/Mangelliste.razor:15
+#, csharp-format, maschinell
+msgid "gemeldet am {0}"
+msgstr "reported on {0}"
+
+#: Components/Mangelliste.razor:15
+#: Components/Wochenplan.razor:131
+#, maschinell
+msgid "gesperrt"
+msgstr "blocked"
+
+#. {0} = i + 1
+#. {1} = m.Text
+#: Components/Mangelliste.razor:22
+#, csharp-format, maschinell
+msgid "Foto {0} zu: {1}"
+msgstr "Photo {0} for: {1}"
+
+#. {0} = kontakt
+#: Components/Mangelliste.razor:26
+#, csharp-format, maschinell
+msgid "Rückfragen an: {0}"
+msgstr "Questions to: {0}"
+
+#: Components/Mangelliste.razor:30
+#: Components/Mangelliste.razor:30
+#, maschinell
+msgid "Bearbeiten"
+msgstr "Edit"
+
+#: Components/Mangelliste.razor:32
+#, maschinell
+msgid "Neuer Stand"
+msgstr "New status"
+
+#: Components/Mangelliste.razor:37
+#, maschinell
+msgid "An wen?"
+msgstr "To whom?"
+
+#: Components/Mangelliste.razor:37
+#, maschinell
+msgid "Warum?"
+msgstr "Why?"
+
+#: Components/Mangelliste.razor:37
+#, maschinell
+msgid "Bemerkung (freiwillig)"
+msgstr "Comment (optional)"
+
+#: Components/Mangelmeldung.razor:5
+#, maschinell
+msgid "Wird gesendet …"
+msgstr "Sending …"
+
+#: Components/Mangelmeldung.razor:5
+#, maschinell
+msgid "Das hat nicht geklappt. Bitte Verbindung prüfen und noch einmal senden."
+msgstr "That did not work. Please check your connection and send again."
+
+#: Components/Mangelmeldung.razor:6
+#, maschinell
+msgid "Dieses Bild lässt sich nicht lesen. Bitte JPG oder PNG wählen."
+msgstr "This picture cannot be read. Please choose JPG or PNG."
+
+#. {0} = Meldeschnittstelle.HoechstensFotos
+#. {0} = HoechstensFotos
+#: Components/Mangelmeldung.razor:6
+#: Ressourcen/Meldeschnittstelle.cs:83
+#, csharp-format, maschinell
+msgid "Bitte höchstens {0} Fotos."
+msgstr "Please no more than {0} photos."
+
+#: Components/Mangelmeldung.razor:7
+#, csharp-format, maschinell
+msgid "Foto {0} entfernen"
+msgstr "Remove photo {0}"
+
+#: Components/Mangelmeldung.razor:8
+#, maschinell
+msgid "Was ist kaputt oder fehlt?"
+msgstr "What is broken or missing?"
+
+#: Components/Mangelmeldung.razor:9
+#, maschinell
+msgid "Wie eilig ist es?"
+msgstr "How urgent is it?"
+
+#. {0} = Meldeschnittstelle.HoechstensFotos
+#: Components/Mangelmeldung.razor:22
+#, csharp-format, maschinell
+msgid "Fotos (freiwillig, höchstens {0}, bitte ohne Personen)"
+msgstr "Photos (optional, {0} at most, please without people)"
+
+#: Components/Mangelmeldung.razor:23
+#, maschinell
+msgid "Foto aufnehmen"
+msgstr "Take a photo"
+
+#: Components/Mangelmeldung.razor:24
+#, maschinell
+msgid "Bilder auswählen"
+msgstr "Choose pictures"
+
+#: Components/Mangelmeldung.razor:29
+#, maschinell
+msgid "Telefon oder E-Mail für Rückfragen (freiwillig)"
+msgstr "Phone or email for questions (optional)"
+
+#: Components/Mangelmeldung.razor:36
+#, maschinell
+msgid "Zum Melden bitte JavaScript einschalten; es rechnet den Schutz vor Automaten aus."
+msgstr "Please turn on JavaScript to report; it works out the protection against bots."
+
+#: Components/Mangelmeldung.razor:37
+#, maschinell
+msgid "Melden"
+msgstr "Report"
+
+#: Components/Objektetiketten.razor:5
+#, maschinell
+msgid "Etwas kaputt? Scannen und melden."
+msgstr "Something broken? Scan and report."
+
+#. {0} = Links.Name
+#. {1} = Rechts.Name
+#: Components/Personenpaar.razor:4
+#, csharp-format, maschinell
+msgid "Vergleich von {0} und {1}"
+msgstr "Comparison of {0} and {1}"
+
+#: Components/Personenpaar.razor:19
+#, maschinell
+msgid "verschieden"
+msgstr "different"
+
+#: Components/Personenpaar.razor:32
+#, maschinell
+msgid "Dieser Eintrag bleibt"
+msgstr "Keep this entry"
+
+#: Components/Personenpaar.razor:41
+#, maschinell
+msgid "Es sind verschiedene Personen"
+msgstr "These are different people"
+
+#: Components/Planung/Plantafel.razor:12
+#: Components/Planung/Plantafel.razor:57
+#, maschinell
+msgid "Seite"
+msgstr "Side"
+
+#: Components/Planung/Plantafel.razor:12
+#, maschinell
+msgid "beide"
+msgstr "both"
+
+#: Components/Planung/Plantafel.razor:15
+#, maschinell
+msgid "Zusammenfassen nach"
+msgstr "Group by"
+
+#. {0} = Plantexte.Betrag(p)
+#: Components/Planung/Plantafel.razor:23
+#, csharp-format, maschinell
+msgid "von {0} geplant"
+msgstr "of {0} planned"
+
+#: Components/Planung/Plantafel.razor:23
+#, maschinell
+msgid "nichts geplant"
+msgstr "nothing planned"
+
+#: Components/Planung/Plantafel.razor:26
+#: Components/Planung/Plantafel.razor:60
+#, maschinell
+msgid "Vorgemerkt"
+msgstr "Committed"
+
+#: Components/Planung/Plantafel.razor:27
+#, maschinell
+msgid "Fehlt noch"
+msgstr "Still missing"
+
+#: Components/Planung/Plantafel.razor:27
+#, maschinell
+msgid "Noch frei"
+msgstr "Still available"
+
+#: Components/Planung/Plantafel.razor:28
+#: Components/Planung/Plantafel.razor:39
+#, maschinell
+msgid "Voraussichtlich am Jahresende"
+msgstr "Expected at year end"
+
+#: Components/Planung/Plantafel.razor:34
+#: Components/Planung/Plantafel.razor:35
+#: Components/Umfragen/Umfrageblatt.razor:57
+#, maschinell
+msgid "Ergebnis"
+msgstr "Result"
+
+#: Components/Planung/Plantafel.razor:36
+#, maschinell
+msgid "Einnahmen minus Ausgaben"
+msgstr "Income minus expenses"
+
+#: Components/Planung/Plantafel.razor:38
+#: Components/Planung/Plantafel.razor:58
+#, maschinell
+msgid "Geplant"
+msgstr "Planned"
+
+#: Components/Planung/Plantafel.razor:46
+#, maschinell
+msgid "Voraussichtlich heißt: Alles Geplante kommt wie geplant, und was schon darüber liegt, bleibt darüber."
+msgstr "Expected means: everything planned happens as planned, and whatever is already above plan stays above it."
+
+#. {0} = nach.Titel
+#: Components/Planung/Plantafel.razor:48
+#, csharp-format, maschinell
+msgid "Plan und Wirklichkeit nach {0}"
+msgstr "Plan and actuals by {0}"
+
+#. {0} = w.Titel
+#: Components/Planung/Plantafel.razor:53
+#, csharp-format, maschinell
+msgid "Aufschlüsseln nach {0}"
+msgstr "Break down by {0}"
+
+#: Components/Planung/Plantafel.razor:59
+#, maschinell
+msgid "Geflossen"
+msgstr "Received or spent"
+
+#: Components/Planung/Plantafel.razor:61
+#, maschinell
+msgid "Rest"
+msgstr "Remaining"
+
+#: Components/Planung/Plantafel.razor:62
+#: Components/Postausgangstabelle.razor:28
+#: Components/Postausgangstabelle.razor:42
+#: Components/Umfragen/Umfrageliste.razor:19
+#, maschinell
+msgid "Stand"
+msgstr "Status"
+
+#: Components/Planung/Plantafel.razor:100
+#: Components/Planung/Plantexte.cs:28
+#, maschinell
+msgid "Einnahmen"
+msgstr "Income"
+
+#: Components/Planung/Plantafel.razor:100
+#: Components/Planung/Plantexte.cs:28
+#, maschinell
+msgid "Ausgaben"
+msgstr "Expenses"
+
+#: Components/Planung/Plantexte.cs:15
+#, maschinell
+msgid "im Plan"
+msgstr "on plan"
+
+#: Components/Planung/Plantexte.cs:16
+#, maschinell
+msgid "knapp"
+msgstr "tight"
+
+#: Components/Planung/Plantexte.cs:17
+#, maschinell
+msgid "über Plan"
+msgstr "over plan"
+
+#: Components/Planung/Plantexte.cs:18
+#, maschinell
+msgid "erreicht"
+msgstr "reached"
+
+#: Components/Planung/Plantexte.cs:19
+#, maschinell
+msgid "fehlt noch"
+msgstr "still missing"
+
+#: Components/Planung/Plantexte.cs:20
+#, maschinell
+msgid "unter Plan"
+msgstr "below plan"
+
+#: Components/Planung/Plantexte.cs:21
+#, maschinell
+msgid "ohne Plan"
+msgstr "without plan"
+
+#: Components/Postausgangstabelle.razor:6
+#, maschinell
+msgid "Testmodus: Alle Mails gehen an die Umleitungsadresse."
+msgstr "Test mode: all emails go to the redirect address."
+
+#: Components/Postausgangstabelle.razor:6
+#, maschinell
+msgid "Die Empfänger in der Liste bekommen nichts."
+msgstr "The recipients in the list receive nothing."
+
+#: Components/Postausgangstabelle.razor:10
+#, maschinell
+msgid "Mails werden nicht verschickt, der Postausgang zeigt sie nur."
+msgstr "Emails are not sent, the outbox only shows them."
+
+#: Components/Postausgangstabelle.razor:18
+#, maschinell
+msgid "Postausgang"
+msgstr "Outbox"
+
+#: Components/Postausgangstabelle.razor:18
+#, maschinell
+msgid "Noch keine Nachrichten."
+msgstr "No messages yet."
+
+#: Components/Postausgangstabelle.razor:18
+#, maschinell
+msgid "Name, Adresse, Betreff"
+msgstr "Name, address, subject"
+
+#: Components/Postausgangstabelle.razor:20
+#: Components/Postausgangstabelle.razor:41
+#, maschinell
+msgid "Eingestellt"
+msgstr "Queued"
+
+#: Components/Postausgangstabelle.razor:21
+#: Components/Postausgangstabelle.razor:40
+#, maschinell
+msgid "An"
+msgstr "To"
+
+#: Components/Postausgangstabelle.razor:22
+#, maschinell
+msgid "Adresse oder Gerät"
+msgstr "Address or device"
+
+#: Components/Postausgangstabelle.razor:23
+#: Components/Rundschreiben/Rundschreibenformular.razor:21
+#, maschinell
+msgid "Betreff"
+msgstr "Subject"
+
+#: Components/Postausgangstabelle.razor:26
+#, maschinell
+msgid "Anlass"
+msgstr "Occasion"
+
+#: Components/Postausgangstabelle.razor:27
+#, maschinell
+msgid "Weg"
+msgstr "Channel"
+
+#. {0} = z.Versuche
+#: Components/Postausgangstabelle.razor:30
+#, csharp-format, maschinell
+msgid "ein Versuch"
+msgid_plural "{0} Versuche"
+msgstr[0] "one attempt"
+msgstr[1] "{0} attempts"
+
+#: Components/Postausgangstabelle.razor:32
+#, maschinell
+msgid "Bemerkung"
+msgstr "Note"
+
+#: Components/Postausgangstabelle.razor:93
+#, maschinell
+msgid "Mitteilung aufs Handy"
+msgstr "Phone notification"
+
+#: Components/Postausgangstabelle.razor:93
+#, maschinell
+msgid "Mail"
+msgstr "Email"
+
+#: Components/Postausgangstabelle.razor:97
+#, maschinell
+msgid "zugestellt"
+msgstr "delivered"
+
+#: Components/Postausgangstabelle.razor:98
+#, maschinell
+msgid "fehlgeschlagen"
+msgstr "failed"
+
+#: Components/Postausgangstabelle.razor:99
+#, maschinell
+msgid "unterdrückt"
+msgstr "suppressed"
+
+#: Components/Postausgangstabelle.razor:100
+#, maschinell
+msgid "wartet"
+msgstr "waiting"
+
+#. {0} = p.Frist.Monate
+#: Components/Pruefliste.razor:7
+#, csharp-format, maschinell
+msgid "jeden Monat"
+msgid_plural "alle {0} Monate"
+msgstr[0] "every month"
+msgstr[1] "every {0} months"
+
+#: Components/Pruefliste.razor:7
+#, maschinell
+msgid "fester Stichtag"
+msgstr "fixed date"
+
+#. {0} = l.Am.ToString("d")
+#: Components/Pruefliste.razor:11
+#, csharp-format, maschinell
+msgid "zuletzt {0}"
+msgstr "last on {0}"
+
+#: Components/Pruefliste.razor:11
+#, maschinell
+msgid "bestanden"
+msgstr "passed"
+
+#: Components/Pruefliste.razor:11
+#, maschinell
+msgid "nicht bestanden"
+msgstr "not passed"
+
+#: Components/Pruefliste.razor:16
+#: Components/Pruefliste.razor:16
+#, maschinell
+msgid "Prüfung eintragen"
+msgstr "Record inspection"
+
+#: Components/Pruefliste.razor:19
+#, maschinell
+msgid "Wer hat geprüft, was fiel auf?"
+msgstr "Who inspected it, and what did they notice?"
+
+#: Components/Pruefliste.razor:20
+#, maschinell
+msgid "Bestanden"
+msgstr "Passed"
+
+#: Components/Pruefliste.razor:21
+#, maschinell
+msgid "Eintragen"
+msgstr "Record"
+
+#: Components/Pruefliste.razor:22
+#, maschinell
+msgid "Nicht mehr prüfen"
+msgstr "Stop inspecting"
+
+#: Components/Pruefliste.razor:31
+#, maschinell
+msgid "Prüffrist hinzufügen"
+msgstr "Add inspection interval"
+
+#: Components/Pruefliste.razor:33
+#, maschinell
+msgid "Was wird geprüft?"
+msgstr "What is inspected?"
+
+#: Components/Pruefliste.razor:34
+#, maschinell
+msgid "Alle wie viele Monate?"
+msgstr "Every how many months?"
+
+#: Components/Pruefliste.razor:35
+#, maschinell
+msgid "Zum ersten Mal fällig am"
+msgstr "First due on"
+
+#: Components/Pruefliste.razor:36
+#, maschinell
+msgid "Fester Stichtag: bleibt, auch wenn früher oder später geprüft wird"
+msgstr "Fixed date: stays the same even if the inspection is early or late"
+
+#: Components/Pruefliste.razor:37
+#, maschinell
+msgid "Hinzufügen"
+msgstr "Add"
+
+#: Components/Pruefliste.razor:73
+#, maschinell
+msgid "nicht bestanden, Nachprüfung nötig"
+msgstr "not passed, repeat inspection needed"
+
+#. {0} = p.Faellig.ToString("d")
+#: Components/Pruefliste.razor:74
+#, csharp-format, maschinell
+msgid "überfällig seit {0}"
+msgstr "overdue since {0}"
+
+#. {0} = p.Faellig.ToString("d")
+#: Components/Pruefliste.razor:75
+#, csharp-format, maschinell
+msgid "fällig am {0}"
+msgstr "due on {0}"
+
+#: Components/Rollentabelle.razor:6
+#, maschinell
+msgid "Wo"
+msgstr "Where"
+
+#: Components/Rollentabelle.razor:8
+#, maschinell
+msgid "Rolle"
+msgstr "Role"
+
+#: Components/Rollentabelle.razor:13
+#, maschinell
+msgid "Zusatz"
+msgstr "Details"
+
+#. {0} = An
+#: Components/Rundschreiben/Rundschreibenformular.razor:7
+#, csharp-format, maschinell
+msgid "Geht an {0}."
+msgstr "Goes to {0}."
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:11
+#, maschinell
+msgid "Vorlage"
+msgstr "Template"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:13
+#, maschinell
+msgid "ohne Vorlage"
+msgstr "no template"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:22
+#, maschinell
+msgid "Anrede"
+msgstr "Salutation"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:24
+#, maschinell
+msgid "Guten Tag Kim Beispiel"
+msgstr "Good day Kim Example (neutral)"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:25
+#, maschinell
+msgid "Hallo Kim"
+msgstr "Hello Kim (friendly)"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:26
+#, maschinell
+msgid "Sehr geehrte Frau Beispiel"
+msgstr "Dear Ms Example (formal)"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:27
+#, maschinell
+msgid "für alle gleich"
+msgstr "the same for everyone"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:32
+#, maschinell
+msgid "Gemeinsame Anrede"
+msgstr "Shared salutation"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:32
+#, maschinell
+msgid "z. B. Liebe Helferinnen und Helfer"
+msgstr "e.g. Dear helpers"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:34
+#, maschinell
+msgid "Text"
+msgstr "Text"
+
+#. {0} = string.Join(", ", Platzhalter.Select(p => $"{{{p}}}"))
+#: Components/Rundschreiben/Rundschreibenformular.razor:35
+#, csharp-format, maschinell
+msgid "Platzhalter: {0}"
+msgstr "Placeholders: {0}"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:39
+#: Components/Rundschreiben/Rundschreibenformular.razor:47
+#, maschinell
+msgid "Vorschau"
+msgstr "Preview"
+
+#. {0} = v.An
+#: Components/Rundschreiben/Rundschreibenformular.razor:40
+#, csharp-format, maschinell
+msgid "Vorschau für {0}"
+msgstr "Preview for {0}"
+
+#. {0} = v.Empfaenger
+#: Components/Rundschreiben/Rundschreibenformular.razor:40
+#, csharp-format, maschinell
+msgid "geht an eine Person"
+msgid_plural "geht an {0} Personen"
+msgstr[0] "goes to one person"
+msgstr[1] "goes to {0} people"
+
+#. {0} = string.Join(", ", v.Unerreichbar)
+#: Components/Rundschreiben/Rundschreibenformular.razor:41
+#, csharp-format, maschinell
+msgid "Ohne Mailadresse und ohne Gerät: {0}"
+msgstr "Without email address and without device: {0}"
+
+#: Components/Rundschreiben/Rundschreibenformular.razor:48
+#, maschinell
+msgid "Senden"
+msgstr "Send"
+
+#: Components/Sprachwahl.razor:16
+#, maschinell
+msgid "Sprache"
+msgstr "Language"
+
+#: Components/Sprachwahl.razor:17
+#, maschinell
+msgid "Sprache der Oberfläche"
+msgstr "Interface language"
+
+#: Components/Sprachwahl.razor:23
+#, maschinell
+msgid "Wechseln"
+msgstr "Change"
+
+#: Components/Umfragen/Umfrageblatt.razor:8
+#: Components/Umfragen/Umfrageliste.razor:61
+#, maschinell
+msgid "beendet"
+msgstr "closed"
+
+#. {0} = k.Frist.ToString("d")
+#: Components/Umfragen/Umfrageblatt.razor:8
+#, csharp-format, maschinell
+msgid "läuft bis {0}"
+msgstr "open until {0}"
+
+#. {0} = k.Von
+#: Components/Umfragen/Umfrageblatt.razor:9
+#, csharp-format, maschinell
+msgid "von {0}"
+msgstr "by {0}"
+
+#. {0} = k.Antworten
+#. {1} = g
+#: Components/Umfragen/Umfrageblatt.razor:9
+#, csharp-format, maschinell
+msgid "{0} von {1} haben geantwortet"
+msgstr "{0} of {1} have answered"
+
+#. {0} = k.Antworten
+#: Components/Umfragen/Umfrageblatt.razor:9
+#, csharp-format, maschinell
+msgid "eine Antwort"
+msgid_plural "{0} Antworten"
+msgstr[0] "one answer"
+msgstr[1] "{0} answers"
+
+#: Components/Umfragen/Umfrageblatt.razor:10
+#, maschinell
+msgid "anonym"
+msgstr "anonymous"
+
+#. {0} = Text(fest)
+#: Components/Umfragen/Umfrageblatt.razor:13
+#, csharp-format, maschinell
+msgid "Der Termin steht: {0}"
+msgstr "The date is set: {0}"
+
+#: Components/Umfragen/Umfrageblatt.razor:19
+#, maschinell
+msgid "Meine Antwort"
+msgstr "My answer"
+
+#. {0} = p.Name
+#: Components/Umfragen/Umfrageblatt.razor:19
+#, csharp-format, maschinell
+msgid "Antwort für {0}"
+msgstr "Answer for {0}"
+
+#: Components/Umfragen/Umfrageblatt.razor:22
+#, maschinell
+msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
+msgstr "Thank you, the answer has been counted. It can no longer be linked to anyone and therefore cannot be changed."
+
+#: Components/Umfragen/Umfrageblatt.razor:49
+#, maschinell
+msgid "Antwort ändern"
+msgstr "Change answer"
+
+#: Components/Umfragen/Umfrageblatt.razor:49
+#, maschinell
+msgid "Antwort senden"
+msgstr "Send answer"
+
+#: Components/Umfragen/Umfrageblatt.razor:50
+#, maschinell
+msgid "beantwortet"
+msgstr "answered"
+
+#: Components/Umfragen/Umfrageblatt.razor:57
+#, maschinell
+msgid "Zwischenstand"
+msgstr "Results so far"
+
+#: Components/Umfragen/Umfrageblatt.razor:67
+#, maschinell
+msgid "passt am besten"
+msgstr "suits best"
+
+#: Components/Umfragen/Umfrageblatt.razor:67
+#, maschinell
+msgid "liegt vorn"
+msgstr "in the lead"
+
+#. {0} = x.Ja
+#. {1} = x.Vielleicht
+#. {2} = x.Nein
+#: Components/Umfragen/Umfrageblatt.razor:69
+#, csharp-format, maschinell
+msgid "{0} ja, {1} wenn es sein muss, {2} nein"
+msgstr "{0} yes, {1} if need be, {2} no"
+
+#. {0} = Text(x.Option)
+#: Components/Umfragen/Umfrageblatt.razor:76
+#, csharp-format, maschinell
+msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
+msgstr "Set “{0}”? Everyone who was asked will be notified."
+
+#: Components/Umfragen/Umfrageblatt.razor:76
+#, maschinell
+msgid "Diesen Termin festlegen"
+msgstr "Set this date"
+
+#. {0} = string.Join(", ", d.Offen)
+#: Components/Umfragen/Umfrageblatt.razor:82
+#, csharp-format, maschinell
+msgid "Es fehlen noch: {0}"
+msgstr "Still missing: {0}"
+
+#: Components/Umfragen/Umfrageblatt.razor:86
+#, maschinell
+msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
+msgstr "Close the survey now? After that nobody can answer any more."
+
+#: Components/Umfragen/Umfrageblatt.razor:86
+#, maschinell
+msgid "Jetzt beenden"
+msgstr "Close now"
+
+#: Components/Umfragen/Umfrageblatt.razor:87
+#, maschinell
+msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
+msgstr "Remove the survey? Questions and answers will then no longer be visible to anyone."
+
+#: Components/Umfragen/Umfrageblatt.razor:87
+#, maschinell
+msgid "Umfrage entfernen"
+msgstr "Remove survey"
+
+#: Components/Umfragen/Umfrageblatt.razor:139
+#, maschinell
+msgid "ja"
+msgstr "yes"
+
+#: Components/Umfragen/Umfrageblatt.razor:139
+#, maschinell
+msgid "wenn es sein muss"
+msgstr "if need be"
+
+#: Components/Umfragen/Umfrageblatt.razor:139
+#, maschinell
+msgid "nein"
+msgstr "no"
+
+#: Components/Umfragen/Umfrageformular.razor:4
+#, maschinell
+msgid "Worum geht es?"
+msgstr "What is it about?"
+
+#: Components/Umfragen/Umfrageformular.razor:6
+#, maschinell
+msgid "Termin finden"
+msgstr "Find a date"
+
+#: Components/Umfragen/Umfrageformular.razor:7
+#, maschinell
+msgid "Eine Antwort wählen"
+msgstr "Choose one answer"
+
+#: Components/Umfragen/Umfrageformular.razor:8
+#, maschinell
+msgid "Mehrere Antworten wählen"
+msgstr "Choose several answers"
+
+#: Components/Umfragen/Umfrageformular.razor:11
+#: Components/Umfragen/Umfrageliste.razor:16
+#: Components/Umfragen/Umfrageliste.razor:18
+#, maschinell
+msgid "Frage"
+msgstr "Question"
+
+#: Components/Umfragen/Umfrageformular.razor:12
+#, maschinell
+msgid "Mehr dazu (freiwillig)"
+msgstr "More details (optional)"
+
+#: Components/Umfragen/Umfrageformular.razor:13
+#, maschinell
+msgid "Wer wird gefragt?"
+msgstr "Who is asked?"
+
+#. {0} = k.Personen
+#: Components/Umfragen/Umfrageformular.razor:15
+#, csharp-format, maschinell
+msgid "eine Person"
+msgid_plural "{0} Personen"
+msgstr[0] "one person"
+msgstr[1] "{0} people"
+
+#: Components/Umfragen/Umfrageformular.razor:18
+#, maschinell
+msgid "Antworten bis"
+msgstr "Answer by"
+
+#: Components/Umfragen/Umfrageformular.razor:20
+#, maschinell
+msgid "Welche Termine kommen infrage?"
+msgstr "Which dates are possible?"
+
+#: Components/Umfragen/Umfrageformular.razor:20
+#, maschinell
+msgid "Welche Antworten gibt es?"
+msgstr "Which answers are there?"
+
+#. {0} = i + 1
+#: Components/Umfragen/Umfrageformular.razor:26
+#, csharp-format, maschinell
+msgid "{0}. Tag"
+msgstr "Day {0}"
+
+#: Components/Umfragen/Umfrageformular.razor:27
+#, maschinell
+msgid "Uhrzeit"
+msgstr "Time"
+
+#: Components/Umfragen/Umfrageformular.razor:30
+#, maschinell
+msgid "+ Termin"
+msgstr "+ Date"
+
+#. {0} = i + 1
+#: Components/Umfragen/Umfrageformular.razor:36
+#, csharp-format, maschinell
+msgid "{0}. Antwort"
+msgstr "Answer {0}"
+
+#: Components/Umfragen/Umfrageformular.razor:38
+#, maschinell
+msgid "+ Antwort"
+msgstr "+ Answer"
+
+#: Components/Umfragen/Umfrageformular.razor:43
+#, maschinell
+msgid "Anonym: Niemand sieht, wer was geantwortet hat"
+msgstr "Anonymous: nobody sees who answered what"
+
+#: Components/Umfragen/Umfrageformular.razor:44
+#, maschinell
+msgid "Das Ergebnis erscheint dann erst nach dem Ende und erst ab 5 Antworten. Antworten lassen sich nicht mehr ändern."
+msgstr "The result then appears only after the survey has closed and only with at least 5 answers. Answers can no longer be changed."
+
+#: Components/Umfragen/Umfrageformular.razor:44
+#, maschinell
+msgid "Anonym geht erst ab 5 Gefragten, sonst verrät das Ergebnis, wer was geantwortet hat."
+msgstr "Anonymous surveys need at least 5 people, otherwise the result reveals who answered what."
+
+#: Components/Umfragen/Umfrageformular.razor:46
+#, maschinell
+msgid "Umfrage starten"
+msgstr "Start survey"
+
+#: Components/Umfragen/Umfrageliste.razor:10
+#, maschinell
+msgid "Umfrage"
+msgstr "Survey"
+
+#: Components/Umfragen/Umfrageliste.razor:10
+#, maschinell
+msgid "Umfrage anlegen"
+msgstr "Create survey"
+
+#: Components/Umfragen/Umfrageliste.razor:11
+#, maschinell
+msgid "Für ein Meinungsbild oder um einen Termin zu finden. Verbindliche Beschlüsse fasst eine Versammlung."
+msgstr "To gather opinions or find a date. Binding decisions are made by a meeting."
+
+#: Components/Umfragen/Umfrageliste.razor:16
+#, maschinell
+msgid "Umfragen"
+msgstr "Surveys"
+
+#: Components/Umfragen/Umfrageliste.razor:16
+#, maschinell
+msgid "Zurzeit gibt es keine Umfrage für Sie."
+msgstr "There is currently no survey for you."
+
+#: Components/Umfragen/Umfrageliste.razor:21
+#, maschinell
+msgid "Gefragt"
+msgstr "Asked"
+
+#: Components/Umfragen/Umfrageliste.razor:22
+#, maschinell
+msgid "Antworten"
+msgstr "Answers"
+
+#: Components/Umfragen/Umfrageliste.razor:61
+#, maschinell
+msgid "Antwort fehlt"
+msgstr "Answer missing"
+
+#. {0} = Ab.ToString("d")
+#. {1} = Ab.AddDays(Tage - 1).ToString("d")
+#: Components/Wochenplan.razor:7
+#, csharp-format, maschinell
+msgid "Belegung vom {0} bis {1}"
+msgstr "Occupancy from {0} to {1}"
+
+#: Components/Wochenplan.razor:10
+#, maschinell
+msgid "Raum"
+msgstr "Room"
+
+#: Components/Wochenplan.razor:122
+#, maschinell
+msgid "belegt den ganzen Raum"
+msgstr "occupies the whole room"
+
+#: Components/Wochenplan.razor:126
+#, maschinell
+msgid "überschneidet sich"
+msgstr "overlaps"
+
+#. {0} = Vorschau.Bleibt
+#: Components/Zusammenfuehrungsansicht.razor:3
+#, csharp-format, maschinell
+msgid "Geht über auf „{0}“"
+msgstr "Moves to “{0}”"
+
+#: Components/Zusammenfuehrungsansicht.razor:4
+#, maschinell
+msgid "nichts"
+msgstr "nothing"
+
+#: Components/Zusammenfuehrungsansicht.razor:7
+#, maschinell
+msgid "Entfällt, weil dort schon etwas eingetragen ist"
+msgstr "Dropped, because something is already entered there"
+
+#: Components/Zusammenfuehrungsansicht.razor:12
+#, maschinell
+msgid "Bleibt beim alten Eintrag"
+msgstr "Stays with the old entry"
+
+#: Personen/Personentexte.cs:15
+#, maschinell
+msgid "gleicher Name und Geburtstag"
+msgstr "same name and birthday"
+
+#: Personen/Personentexte.cs:16
+#, maschinell
+msgid "gleicher Name, Geburtstag fehlt"
+msgstr "same name, birthday missing"
+
+#: Personen/Personentexte.cs:17
+#, maschinell
+msgid "gleicher Name, Geburtstag fast gleich"
+msgstr "same name, birthday almost the same"
+
+#: Personen/Personentexte.cs:18
+#, maschinell
+msgid "Vor- und Nachname vertauscht"
+msgstr "first and last name swapped"
+
+#: Personen/Personentexte.cs:19
+#, maschinell
+msgid "gleicher Vorname und Geburtstag, anderer Nachname"
+msgstr "same first name and birthday, different last name"
+
+#: Personen/Personentexte.cs:20
+#, maschinell
+msgid "ähnlicher Name, gleicher Geburtstag"
+msgstr "similar name, same birthday"
+
+#: Ressourcen/Meldeschnittstelle.cs:50
+#, maschinell
+msgid "Diese Meldung kam von einer fremden Website."
+msgstr "This report came from another website."
+
+#: Ressourcen/Meldeschnittstelle.cs:60
+#, maschinell
+msgid "Die Meldung ist zu groß oder unvollständig angekommen."
+msgstr "The report is too large or arrived incomplete."
+
+#: Ressourcen/Meldeschnittstelle.cs:65
+#, maschinell
+msgid "Danke!"
+msgstr "Thank you!"
+
+#. {0} = HoechstensBytes / 1024 / 1024
+#: Ressourcen/Meldeschnittstelle.cs:96
+#, csharp-format, maschinell
+msgid "Bitte nur Fotos als JPG oder PNG mit höchstens {0} MB."
+msgstr "Please only photos as JPG or PNG, {0} MB at most."
+
+#: Ressourcen/Meldeschnittstelle.cs:104
+#, maschinell
+msgid "Von hier kamen gerade schon viele Meldungen. Bitte später noch einmal versuchen oder anmelden."
+msgstr "Many reports have just come from here. Please try again later or sign in."
+
+#: Ressourcen/Posten.cs:41
+#, maschinell
+msgid "dringend"
+msgstr "urgent"
+
+#: Ressourcen/Posten.cs:42
+#, maschinell
+msgid "Gefahr: jemand könnte sich verletzen"
+msgstr "Danger: someone could get hurt"
+
+#: Ressourcen/Posten.cs:43
+#, maschinell
+msgid "nicht eilig"
+msgstr "not urgent"
+
+#: Ressourcen/Posten.cs:48
+#, maschinell
+msgid "in Arbeit"
+msgstr "in progress"
+
+#: Ressourcen/Posten.cs:49
+#, maschinell
+msgid "weitergegeben"
+msgstr "passed on"
+
+#: Ressourcen/Posten.cs:50
+#, maschinell
+msgid "behoben"
+msgstr "fixed"
+
+#: Ressourcen/Posten.cs:51
+#, maschinell
+msgid "abgelehnt"
+msgstr "rejected"
+
+#: Ressourcen/Posten.cs:52
+#, maschinell
+msgid "gemeldet"
+msgstr "reported"
+
+#: Ressourcen/Posten.cs:61
+#, maschinell
+msgid "ganztags"
+msgstr "all day"
+
+#. {0} = e.Bis.ToString("HH:mm")
+#: Ressourcen/Posten.cs:62
+#, csharp-format, maschinell
+msgid "bis {0}"
+msgstr "until {0}"
+
+#. {0} = e.Von.ToString("HH:mm")
+#: Ressourcen/Posten.cs:63
+#, csharp-format, maschinell
+msgid "ab {0}"
+msgstr "from {0}"
+
+#, maschinell
+#~ msgid "Kein Diagramm: Alle Gruppen sind kleiner als {0} Personen."
+#~ msgstr "No chart: all groups have fewer than {0} people."
+
+#, maschinell
+#~ msgid "„<{0}“: Dahinter stehen weniger als {0} Personen, oder der Wert ließe auf eine so kleine Gruppe schließen."
+#~ msgstr "“<{0}”: fewer than {0} people are behind this value, or it would reveal such a small group."
+
+#, maschinell
+#~ msgid "Foto ansehen"
+#~ msgstr "View photo"
+
+#, maschinell
+#~ msgid "Foto (freiwillig, höchstens {0} MB, bitte ohne Personen)"
+#~ msgstr "Photo (optional, {0} MB at most, please without people)"
+
+#, maschinell
+#~ msgid "Das Foto ist zu groß."
+#~ msgstr "The photo is too large."
+
+#, maschinell
+#~ msgid "gesperrt bis zur bestandenen Nachprüfung"
+#~ msgstr "blocked until a repeat inspection is passed"

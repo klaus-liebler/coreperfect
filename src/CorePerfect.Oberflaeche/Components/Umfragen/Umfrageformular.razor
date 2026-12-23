@@ -1,0 +1,79 @@
+@* Teil von Umfrageliste: Frage, Gefragte, Antworten oder Termine. *@
+@inject Texte T
+<form class="formular" @onsubmit="AbsendenAsync" @onsubmit:preventDefault>
+    <label>@T["Worum geht es?"]
+        <select @bind="art">
+            <option value="@Umfrageart.Termin">@T["Termin finden"]</option>
+            <option value="@Umfrageart.Auswahl">@T["Eine Antwort wählen"]</option>
+            <option value="@Umfrageart.Mehrfach">@T["Mehrere Antworten wählen"]</option>
+        </select>
+    </label>
+    <label>@T["Frage"] <input required maxlength="@Umfrageregeln.HoechstlaengeTitel" @bind="titel" /></label>
+    <label>@T["Mehr dazu (freiwillig)"] <textarea rows="3" maxlength="@Umfrageregeln.HoechstlaengeBeschreibung" @bind="beschreibung"></textarea></label>
+    <label>@T["Wer wird gefragt?"]
+        <select @bind="kreis">
+            @foreach (var k in Kreise) { <option value="@k.Id">@k.Name (@T.Plural(k.Personen, "eine Person", "{0} Personen"))</option> }
+        </select>
+    </label>
+    <label>@T["Antworten bis"] <input type="date" required min="@Heute.ToString("yyyy-MM-dd")" @bind="frist" /></label>
+    <fieldset class="coreperfect-optionen">
+        <legend>@(art == Umfrageart.Termin ? T["Welche Termine kommen infrage?"] : T["Welche Antworten gibt es?"])</legend>
+        @if (art == Umfrageart.Termin)
+        {
+            @foreach (var (t, i) in termine.Select((t, i) => (t, i)))
+            {
+                <div @key="t">
+                    <label>@T["{0}. Tag", i + 1] <input type="date" min="@frist.ToString("yyyy-MM-dd")" @bind="t.Tag" /></label>
+                    <label>@T["Uhrzeit"] <input type="time" @bind="t.Zeit" /></label>
+                </div>
+            }
+            @if (termine.Count < Umfrageregeln.HoechstensOptionen) { <button type="button" class="leise" @onclick="() => termine.Add(new() { Zeit = termine[^1].Zeit })">@T["+ Termin"]</button> }
+        }
+        else
+        {
+            @foreach (var (a, i) in antworten.Select((a, i) => (a, i)))
+            {
+                <label @key="a">@T["{0}. Antwort", i + 1] <input maxlength="@Umfrageregeln.HoechstlaengeAntwort" @bind="a.Text" /></label>
+            }
+            @if (antworten.Count < Umfrageregeln.HoechstensOptionen) { <button type="button" class="leise" @onclick="() => antworten.Add(new())">@T["+ Antwort"]</button> }
+        }
+    </fieldset>
+    @if (art != Umfrageart.Termin)
+    {
+        <label class="auswahl"><input type="checkbox" disabled="@(!AnonymMoeglich)" @bind="anonym" /> <span>@T["Anonym: Niemand sieht, wer was geantwortet hat"]</span></label>
+        <p class="fussnote">@(AnonymMoeglich ? T["Das Ergebnis erscheint dann erst nach dem Ende und erst ab 5 Antworten. Antworten lassen sich nicht mehr ändern."] : T["Anonym geht erst ab 5 Gefragten, sonst verrät das Ergebnis, wer was geantwortet hat."])</p>
+    }
+    <button type="submit" class="knopf">@T["Umfrage starten"]</button>
+</form>
+
+@code {
+    private sealed class Zeile
+    {
+        public string? Text { get; set; }
+
+        public DateOnly? Tag { get; set; }
+
+        public TimeOnly? Zeit { get; set; }
+    }
+
+    private readonly List<Zeile> antworten = [new(), new()], termine = [new() { Zeit = new(19, 0) }, new() { Zeit = new(19, 0) }];
+    private Umfrageart art;
+    private string titel = string.Empty;
+    private string? beschreibung;
+    private Guid kreis;
+    private DateOnly frist;
+    private bool anonym;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Umfragekreis> Kreise { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly Heute { get; set; }
+
+    [Parameter, EditorRequired] public Func<Umfrageentwurf, Task> Anlegen { get; set; } = default!;
+
+    private bool AnonymMoeglich => Kreise.FirstOrDefault(k => k.Id == kreis)?.Personen >= Umfrageregeln.MindestensAnonym;
+
+    protected override void OnInitialized() => (kreis, frist) = (Kreise[0].Id, Heute.AddDays(7));
+
+    private Task AbsendenAsync() => Anlegen(new(kreis, titel, beschreibung, art, anonym && AnonymMoeglich && art != Umfrageart.Termin, frist,
+        [.. antworten.Select(a => a.Text ?? string.Empty)], [.. termine.Where(t => t.Tag is not null).Select(t => t.Tag!.Value.ToDateTime(t.Zeit ?? TimeOnly.MinValue))]));
+}

@@ -1,0 +1,37 @@
+@* „Heute automatisch erledigt“ (WK-911, WK-1101). Reine Anzeige: Die Seite lädt und prüft das Recht. Statisch gerendert nutzbar. *@
+@inject Texte T
+<section class="coreperfect-automatik flaeche" aria-labelledby="@kennung">
+    <h2 id="@kennung">@T["Heute automatisch erledigt"]</h2>
+    @if (gruppen.Count == 0)
+    {
+        <p>@T["Heute hat die Automatik noch nichts getan."]</p>
+    }
+    else
+    {
+        <ul class="coreperfect-automatik-liste">
+            @foreach (var g in gruppen)
+            {
+                <li>
+                    <strong>@g.Was</strong>@if (g.Laeufe > 1) { <span> · @T["{0}-mal", g.Laeufe]</span> }
+                    <small>@T["zuletzt {0} Uhr", g.Zuletzt.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture)]@(g.Umfaenge.Count > 0 ? $" · {string.Join(", ", g.Umfaenge.Take(3))}" : null)@(g.Regeln.Count > 0 ? $" · {string.Join(", ", g.Regeln.Take(3))}" : null)</small>
+                </li>
+            }
+        </ul>
+    }
+    @if (Protokoll is not null)
+    {
+        <p><a href="@Protokoll.TrimStart('/')">@T["Protokoll öffnen"]</a></p>
+    }
+</section>
+
+@code {
+    private readonly string kennung = $"automatik-{Guid.NewGuid():N}";
+    private IReadOnlyList<Automatikgruppe> gruppen = [];
+
+    [Parameter, EditorRequired] public IReadOnlyList<Automatiklauf> Laeufe { get; set; } = [];
+
+    /// <summary>Adresse des vollständigen Protokolls; leer = kein Verweis.</summary>
+    [Parameter] public string? Protokoll { get; set; }
+
+    protected override void OnParametersSet() => gruppen = Automatikuebersicht.Zusammenfassen(Laeufe);
+}

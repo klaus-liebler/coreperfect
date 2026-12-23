@@ -1,0 +1,75 @@
+@* Offene Mängel mit den nächsten Schritten des Ablaufs. Ohne Schritt nur zum Lesen, dann auch statisch gerendert. *@
+<ul class="@Listenklasse">
+    @foreach (var m in Maengel)
+    {
+        <li @key="m.Id">
+            <p>
+                @if (m.Wo is { } wo)
+                {
+                    @if (m.WoZiel is { } ziel) { <a href="@ziel"><strong>@wo</strong></a> } else { <strong>@wo</strong> }
+                    <text>: </text>
+                }
+                @m.Text
+                @if (m.Dringlichkeit != Dringlichkeit.Normal) { @(" ")<strong class="coreperfect-dringend">@Ressourcentexte.Text(T, m.Dringlichkeit)</strong> }
+                <br />
+                <small>@T["gemeldet am {0}", m.Seit.ToString("d")]@(m.Status == Mangelstatus.Gemeldet ? "" : $" · {Ressourcentexte.Text(T, m.Status)}")@(m.Bemerkung is { Length: > 0 } b ? $": {b}" : "")@(m.Gesperrt ? $" · {T["gesperrt"]}" : "")</small>
+            </p>
+            @if (m.Bilder is { Count: > 0 } bilder)
+            {
+                <p class="coreperfect-bilder">
+                    @for (var i = 0; i < bilder.Count; i++)
+                    {
+                        <a href="@bilder[i]" target="_blank" rel="noopener"><img src="@bilder[i]" alt="@T["Foto {0} zu: {1}", i + 1, m.Text]" loading="lazy" /></a>
+                    }
+                </p>
+            }
+            @if (m.Kontakt is { } kontakt) { <p><small>@T["Rückfragen an: {0}", kontakt]</small></p> }
+            @if (Zusatz is not null) { @Zusatz(m) }
+            @if (Schritt is not null && m.Status.Weiter() is { Count: > 0 } weiter)
+            {
+                <Dialogfenster Knopf="@T["Bearbeiten"]" Beschriftung="@($"{T["Bearbeiten"]}: {m.Text}")">
+                    <form class="@Formularklasse" @onsubmit="() => AbsendenAsync(m)" @onsubmit:preventDefault>
+                        <label>@T["Neuer Stand"]
+                            <select @bind="nach">
+                                @foreach (var s in weiter) { <option value="@s">@Ressourcentexte.Text(T, s)</option> }
+                            </select>
+                        </label>
+                        <label>@(nach == Mangelstatus.Weitergegeben ? T["An wen?"] : nach == Mangelstatus.Abgelehnt ? T["Warum?"] : T["Bemerkung (freiwillig)"])
+                            <input maxlength="400" required="@nach.BemerkungNoetig()" @bind="bemerkung" /></label>
+                        <button type="submit">@T["Speichern"]</button>
+                    </form>
+                </Dialogfenster>
+            }
+        </li>
+    }
+</ul>
+
+@code {
+    private Mangelstatus nach = Mangelstatus.Behoben;
+    private string? bemerkung;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Mangelposten> Maengel { get; set; } = [];
+
+    /// <summary>Speichert den Schritt; leer = die Person darf nur lesen. <c>false</c> = nicht gespeichert.</summary>
+    [Parameter]
+    public Func<Mangelschrittwunsch, Task<bool>>? Schritt { get; set; }
+
+    /// <summary>Weiteres je Mangel, z. B. „Raum sperren“.</summary>
+    [Parameter]
+    public RenderFragment<Mangelposten>? Zusatz { get; set; }
+
+    [Parameter]
+    public string Listenklasse { get; set; } = "coreperfect-liste";
+
+    [Parameter]
+    public string Formularklasse { get; set; } = "coreperfect-formular";
+
+    private async Task AbsendenAsync(Mangelposten m)
+    {
+        if (Schritt is not null && await Schritt(new(m.Id, nach, bemerkung)))
+        {
+            (nach, bemerkung) = (Mangelstatus.Behoben, null);
+        }
+    }
+}

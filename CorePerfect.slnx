@@ -1,0 +1,52 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CorePerfect.Personen/CorePerfect.Personen.csproj" />
+    <Project Path="src/CorePerfect.Planung/CorePerfect.Planung.csproj" />
+    <Project Path="src/CorePerfect.Post/CorePerfect.Post.csproj" />
+    <Project Path="src/CorePerfect.Ablage/CorePerfect.Ablage.csproj" />
+    <Project Path="src/CorePerfect.Ablauf/CorePerfect.Ablauf.csproj" />
+    <Project Path="src/CorePerfect.Abstimmungen/CorePerfect.Abstimmungen.csproj" />
+    <Project Path="src/CorePerfect.Zahlungen/CorePerfect.Zahlungen.csproj" />
+    <Project Path="src/CorePerfect.Auslagen/CorePerfect.Auslagen.csproj" />
+    <Project Path="src/CorePerfect.Auswertung/CorePerfect.Auswertung.csproj" />
+    <Project Path="src/CorePerfect.Gestaltung/CorePerfect.Gestaltung.csproj" />
+    <Project Path="src/CorePerfect.Kalender/CorePerfect.Kalender.csproj" />
+    <Project Path="src/CorePerfect.Oberflaeche/CorePerfect.Oberflaeche.csproj" />
+    <Project Path="src/CorePerfect.Ressourcen/CorePerfect.Ressourcen.csproj" />
+    <Project Path="src/CorePerfect.Sicherheit.Daten/CorePerfect.Sicherheit.Daten.csproj" />
+    <Project Path="src/CorePerfect.Sicherheit/CorePerfect.Sicherheit.csproj" />
+    <Project Path="src/CorePerfect.Sprache/CorePerfect.Sprache.csproj" />
+    <Project Path="src/CorePerfect.Suche/CorePerfect.Suche.csproj" />
+    <Project Path="src/CorePerfect.Tabellen/CorePerfect.Tabellen.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CorePerfect.Personen.Tests/CorePerfect.Personen.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Planung.Tests/CorePerfect.Planung.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Post.Tests/CorePerfect.Post.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Ablage.Tests/CorePerfect.Ablage.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Ablauf.Tests/CorePerfect.Ablauf.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Abstimmungen.Tests/CorePerfect.Abstimmungen.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Zahlungen.Tests/CorePerfect.Zahlungen.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Auslagen.Tests/CorePerfect.Auslagen.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Auswertung.Tests/CorePerfect.Auswertung.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Gestaltung.Tests/CorePerfect.Gestaltung.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Kalender.Tests/CorePerfect.Kalender.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Oberflaeche.Tests/CorePerfect.Oberflaeche.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Ressourcen.Tests/CorePerfect.Ressourcen.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Sicherheit.Tests/CorePerfect.Sicherheit.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Sprache.Tests/CorePerfect.Sprache.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Suche.Tests/CorePerfect.Suche.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Tabellen.Tests/CorePerfect.Tabellen.Tests.csproj" />
+  </Folder>
+  <Folder Name="/werkzeuge/">
+    <Project Path="werkzeuge/CorePerfect.Texte/CorePerfect.Texte.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="build/CorePerfect.Basis.props" />
+    <File Path="global.json" />
+    <File Path="README.md" />
+  </Folder>
+</Solution>

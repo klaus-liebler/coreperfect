@@ -1,0 +1,136 @@
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+@* Der eine Editor für alle längeren Texte (WK-922): gestaltet wird sichtbar, Markdown nur über den Knopf „MD“. Ausgabe mit Gestaltungstext (CorePerfect.Gestaltung).
+   Interaktive Seite nötig. *@
+<div class="coreperfect-editor">
+    <span class="coreperfect-editorname">@Bezeichnung</span>
+    @if (ersatz)
+    {
+        <textarea rows="10" aria-label="@Bezeichnung" value="@Text" @onchange="e => TextGeaendert((string?)e.Value)"></textarea>
+    }
+    <div @ref="element" hidden="@ersatz"></div>
+    @if (fehler is not null) { <p class="hinweis" role="alert">@fehler</p> }
+</div>
+
+@code {
+    private ElementReference element;
+    private DotNetObjectReference<Texteditor>? selbst;
+    private IJSObjectReference? modul;
+    private string? bekannt, fehler;
+    private bool ersatz;
+
+    [Parameter] public string? Text { get; set; }
+
+    [Parameter] public EventCallback<string?> TextChanged { get; set; }
+
+    [Parameter, EditorRequired] public string Bezeichnung { get; set; } = string.Empty;
+
+    /// <summary>Mindesthöhe; der Editor wächst mit dem Text.</summary>
+    [Parameter] public string Hoehe { get; set; } = "14rem";
+
+    [Parameter] public string? Platzhalter { get; set; }
+
+    /// <summary>Nimmt eingefügte Bilder unter ihrer vorläufigen Adresse auf, bis die Anwendung speichert; ohne gibt es im Text keine Bilder.</summary>
+    [Parameter] public IDictionary<string, byte[]>? Bilder { get; set; }
+
+    [Parameter] public int HoechstensBildBytes { get; set; } = 3 * 1024 * 1024;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (modul is not null && Text != bekannt)   // von außen geändert, z. B. Vorlage gewählt
+        {
+            bekannt = Text;
+            try
+            {
+                await modul.InvokeVoidAsync("setzen", element, Text ?? "");
+            }
+            catch (JSException)
+            {
+                NichtGeladen();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Seite schon geschlossen
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            selbst = DotNetObjectReference.Create(this);
+            var m = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/CorePerfect.Oberflaeche/editor.js");
+            bekannt = Text;
+            await m.InvokeVoidAsync("starten", element, selbst, Text ?? "",
+                new { hoehe = Hoehe, bilder = Bilder is not null, bezeichnung = Bezeichnung, platzhalter = Platzhalter ?? "", quelltext = T["Quelltext (Markdown) ein oder aus"].ToString() });
+            modul = m;
+        }
+        catch (JSException)
+        {
+            NichtGeladen();
+        }
+    }
+
+    [JSInvokable]
+    public Task TextGeaendert(string? text)
+    {
+        if (text == bekannt)
+        {
+            return Task.CompletedTask;
+        }
+
+        bekannt = Text = text;
+        return TextChanged.InvokeAsync(text);
+    }
+
+    [JSInvokable]
+    public async Task BildDazu(string adresse, IJSStreamReference inhalt)
+    {
+        ArgumentNullException.ThrowIfNull(inhalt);
+        await using var strom = await inhalt.OpenReadStreamAsync(HoechstensBildBytes);
+        using var speicher = new MemoryStream();
+        await strom.CopyToAsync(speicher);
+        Bilder![adresse] = speicher.ToArray();
+        fehler = null;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void BildFehlt()
+    {
+        fehler = T["Dieses Bild ließ sich nicht einfügen. Bitte JPG oder PNG mit höchstens {0} MB.", HoechstensBildBytes / 1024 / 1024];
+        StateHasChanged();
+    }
+
+    /// <summary>Ohne den Editor bleibt ein einfaches Textfeld.</summary>
+    [JSInvokable]
+    public void NichtGeladen()
+    {
+        ersatz = true;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (modul is not null)
+            {
+                await modul.InvokeVoidAsync("beenden", element);
+                await modul.DisposeAsync();
+            }
+        }
+        catch (Exception e) when (e is JSDisconnectedException or JSException or TaskCanceledException or ObjectDisposedException)
+        {
+            // Seite schon geschlossen
+        }
+
+        selbst?.Dispose();
+    }
+}

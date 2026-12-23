@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Gestaltete Texte: Markdown aus dem Texteditor als sicheres HTML und als lesbarer Klartext. Ohne Pakete. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Gestaltung</RootNamespace>
+  </PropertyGroup>
+
+</Project>

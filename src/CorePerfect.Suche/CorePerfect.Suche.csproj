@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Fehlertolerante Suche für Datentreffer, Listen und Befehle. Ohne Abhängigkeiten, damit auch Dienste ohne Oberfläche sie nutzen. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Suche</RootNamespace>
+  </PropertyGroup>
+
+</Project>

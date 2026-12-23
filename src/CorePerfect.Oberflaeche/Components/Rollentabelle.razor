@@ -1,0 +1,29 @@
+@* Rollen einer Person nebeneinander, jede mit ihrem Zeitraum: Mitgliedschaften, Funktionen, Mandate, Kursleitungen. Nur zum Lesen. *@
+<Datentabelle TZeile="Personenrolle" Bezeichnung="@Bezeichnung" Zeilen="Rollen" Kennung="@Kennung" Leer="@(Leer ?? T["Keine."])">
+    <Spalten>
+        @if (Rollen.Any(r => r.Bereich is not null))
+        {
+            <Spalte TZeile="Personenrolle" Titel="@T["Wo"]" Kennung="wo" Wert="r => r.Bereich" Haupt />
+        }
+        <Spalte TZeile="Personenrolle" Titel="@T["Rolle"]" Kennung="rolle" Wert="r => r.Bezeichnung" Context="r">
+            @if (r.Ziel is { } z) { <a href="@z">@r.Bezeichnung</a> } else { @r.Bezeichnung }
+        </Spalte>
+        @if (Rollen.Any(r => r.Zusatz is not null))
+        {
+            <Spalte TZeile="Personenrolle" Titel="@T["Zusatz"]" Kennung="zusatz" Wert="r => r.Zusatz" />
+        }
+        <Spalte TZeile="Personenrolle" Titel="@T["Von"]" Kennung="von" Wert="r => r.Von" />
+        <Spalte TZeile="Personenrolle" Titel="@T["Bis"]" Kennung="bis" Wert="r => r.Bis?.AddDays(-1)" />
+    </Spalten>
+</Datentabelle>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Personenrolle> Rollen { get; set; } = [];
+
+    [Parameter, EditorRequired] public string Bezeichnung { get; set; } = string.Empty;
+
+    /// <summary>Kurzname in der Adresse, wenn mehrere Tabellen auf der Seite stehen.</summary>
+    [Parameter] public string? Kennung { get; set; }
+
+    [Parameter] public string? Leer { get; set; }
+}

@@ -1,0 +1,38 @@
+@using CorePerfect.Oberflaeche.Auswertungen
+@* Ergebnis einer Auswertung: Summe, Diagramm und Tabelle. Die Tabelle gibt es aus und hält das fest (IAusgabeprotokoll). *@
+@if (Antwort is { Ergebnis: { } e, Kennzahl: { } k })
+{
+    <p class="coreperfect-auswertung-summe">
+        <strong>@Auswertungstexte.Zahl(T, e.Gesamt, k, e.Mindestens)</strong> @k.Einheit
+        <small>@(k.Art == Zusammenfassung.Mittel ? T["im Durchschnitt"] : T["insgesamt"]), @Auswertungstexte.Zeitraum(T, Antwort)</small>
+    </p>
+    @if (Antwort.Beschreibung.Filter.Count > 0)
+    {
+        <p>@T["Gezählt: nur {0}", string.Join("; ", Antwort.Beschreibung.Filter.Select(f => string.Join(", ", f.Value)))]</p>
+    }
+    @if (e.Dimensionen.Count > 0)
+    {
+        <Auswertungsdiagramm Antwort="Antwort" />
+        <Datentabelle @key="Antwort" TZeile="Zelle" Bezeichnung="@(Titel ?? k.Name)" Zeilen="e.Zellen" Suchbar="false" Ausgabename="@(Antwort.Probe ? null : Titel ?? k.Name)" Leer="@T["In diesem Zeitraum gibt es nichts zu zählen."]">
+            <Spalten>
+                @for (var i = 0; i < e.Dimensionen.Count; i++)
+                {
+                    var (n, d) = (i, e.Dimensionen[i]);
+                    <Spalte TZeile="Zelle" Titel="@d.Name" Wert="z => z.Schluessel[n]" Text="z => Auswertungstexte.Wert(d.Schluessel, z.Schluessel[n])" />
+                }
+                <Spalte TZeile="Zelle" Titel="@k.Einheit" Kennung="wert" Wert="@(z => z.Wert is { } w ? w : Auswertungstexte.Zahl(T, null, k, e.Mindestens))" Text="z => Auswertungstexte.Zahl(T, z.Wert, k, e.Mindestens)" Zahl />
+            </Spalten>
+        </Datentabelle>
+    }
+    @if (e.Verdeckte > 0 || e.GesamtVerdeckt)
+    {
+        <p class="coreperfect-abschnitt-hinweis">@T["„{0}“: Dahinter stehen weniger als {1} Personen, oder der Wert ließe auf eine so kleine Gruppe schließen.", Auswertungstexte.Zahl(T, null, k, e.Mindestens), e.Mindestens]</p>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public Auswertungsantwort Antwort { get; set; } = default!;
+
+    /// <summary>Titel der gespeicherten Auswertung, sonst heißt sie wie die Kennzahl.</summary>
+    [Parameter] public string? Titel { get; set; }
+}

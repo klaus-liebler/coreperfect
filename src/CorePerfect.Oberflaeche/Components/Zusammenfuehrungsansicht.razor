@@ -1,0 +1,24 @@
+@* Was das Zusammenführen täte, bevor es jemand bestätigt: übernommen, entfällt, bleibt beim alten Eintrag. *@
+<dl class="coreperfect-zusammenfuehrung" aria-live="polite">
+    <dt>@T["Geht über auf „{0}“", Vorschau.Bleibt]</dt>
+    <dd>@(Vorschau.Uebernommen.Count == 0 ? T["nichts"] : string.Join(", ", Vorschau.Uebernommen))</dd>
+    @if (Vorschau.Entfaellt.Count > 0)
+    {
+        <dt>@T["Entfällt, weil dort schon etwas eingetragen ist"]</dt>
+        <dd>@string.Join(", ", Vorschau.Entfaellt)</dd>
+    }
+    @if (Vorschau.Verbleibt.Count > 0)
+    {
+        <dt>@T["Bleibt beim alten Eintrag"]</dt>
+        <dd>@string.Join(", ", Vorschau.Verbleibt)</dd>
+    }
+    @foreach (var h in Vorschau.Hinweise)
+    {
+        <dt>@T["Hinweis"]</dt>
+        <dd>@h</dd>
+    }
+</dl>
+
+@code {
+    [Parameter, EditorRequired] public Zusammenfuehrungsvorschau Vorschau { get; set; } = default!;
+}

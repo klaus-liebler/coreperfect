@@ -1,0 +1,14 @@
+@* Belege öffnen, in einem neuen Fenster. Per POST mit Fälschungsschutz: Die Anwendung hält jede Ausgabe im Protokoll fest (WK-1204). *@
+<div class="coreperfect-belege">
+    @foreach (var b in Belege)
+    {
+        <form @key="b.Id" method="post" action="@Adresse(b.Id)" target="_blank" data-enhance="false"><AntiforgeryToken /><button type="submit" class="coreperfect-textknopf">@b.Dateiname</button></form>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Belegverweis> Belege { get; set; } = [];
+
+    /// <summary>Adresse der Anwendung, die einen Beleg ausgibt, ohne führenden Schrägstrich.</summary>
+    [Parameter, EditorRequired] public Func<Guid, string> Adresse { get; set; } = default!;
+}

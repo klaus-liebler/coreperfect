@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Mehrheiten und Wahlen auszählen, Umfragen und Terminfindung. Ohne Datenbank. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Abstimmungen</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Ablauf\CorePerfect.Ablauf.csproj" />
+  </ItemGroup>
+
+</Project>

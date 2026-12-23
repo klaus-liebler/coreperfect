@@ -1,0 +1,22 @@
+@using CorePerfect.Oberflaeche.Auswertungen
+@* Gespeicherte Auswertung klein, für die Startseite. Abgelehnte (Recht entzogen, Kennzahl entfallen) sagen, warum. *@
+<section class="coreperfect-auswertungskachel" aria-label="@Titel">
+    <h3>@if (Ziel is null) { @Titel } else { <a href="@Ziel">@Titel</a> }</h3>
+    @if (Antwort is { Ergebnis: { } e, Kennzahl: { } k })
+    {
+        <p class="coreperfect-auswertung-summe"><strong>@Auswertungstexte.Zahl(T, e.Gesamt, k, e.Mindestens)</strong> @k.Einheit <small>@Auswertungstexte.Zeitraum(T, Antwort)</small></p>
+        <Auswertungsdiagramm Antwort="Antwort" />
+    }
+    else
+    {
+        <p>@string.Join(" ", Antwort.Fehler)</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Titel { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public Auswertungsantwort Antwort { get; set; } = default!;
+
+    [Parameter] public string? Ziel { get; set; }
+}

@@ -1,0 +1,177 @@
+@* Teil von EigeneAbwesenheiten: Angaben, darunter sofort die Folgen. Ein Grund wird bewusst nicht gefragt. *@
+<form class="formular" @onsubmit="MeldenAsync" @onsubmit:preventDefault>
+    @if (Daten.Personen.Count > 1)
+    {
+        <fieldset>
+            <legend>@T["Wer ist nicht da?"]</legend>
+            @foreach (var p in Daten.Personen)
+            {
+                <label @key="p.Id" class="auswahl"><input type="checkbox" checked="@wer.Contains(p.Id)" @onchange="_ => UmschaltenAsync(p.Id)" /> @p.Name</label>
+            }
+        </fieldset>
+    }
+    <label>@T["Erster Tag"] <input type="date" required min="@Heute.ToString("yyyy-MM-dd")" @bind="von" @bind:after="VonGeaendertAsync" /></label>
+    <label>@T["Letzter Tag"] <input type="date" required min="@von?.ToString("yyyy-MM-dd")" @bind="bis" @bind:after="VorschauAsync" /></label>
+    <p class="fussnote">@T["Den Grund muss niemand nennen, auch keine Krankheit."]</p>
+    @if (meldung is { } m) { <p class="hinweis" role="alert">@m</p> }
+    <div role="status">
+        @if (vorschau is { } v)
+        {
+            @if (v.Termine.Count == 0) { <p>@T["In dieser Zeit steht kein Termin an."]</p> }
+            @foreach (var g in v.Termine.GroupBy(t => t.Folge).OrderBy(g => g.Key))
+            {
+                <section class="coreperfect-vorschau">
+                    <p><strong>@Titel(g.Key)</strong></p>
+                    <ul>
+                        @foreach (var t in g)
+                        {
+                            <li>@t.Datum.ToString("ddd") @t.Datum.ToString("d") @(t.Beginn?.ToString("t")) · @if (t.Adresse is { } a && g.Key == Abwesenheitsfolge.VonHand) { <a href="@a" target="_blank">@t.Titel</a> } else { @t.Titel }@(t.Wen is { } w ? $" ({w})" : "")</li>
+                        }
+                    </ul>
+                    @if (g.Key == Abwesenheitsfolge.Absagen)
+                    {
+                        <label class="auswahl"><input type="checkbox" @bind="absagen" /> @T["Diese Termine gleich absagen"]</label>
+                    }
+                </section>
+            }
+        }
+    </div>
+    @if (vorschau is { Fragbar.Count: > 0 })
+    {
+        <fieldset>
+            <legend>@T["Wen soll das System nacheinander um Vertretung bitten?"]</legend>
+            <p class="fussnote">@T["Gefragt wird von oben nach unten: Nach einer Absage oder ohne Antwort kommt die nächste Person. Ist niemand angehakt, wird niemand gefragt."]</p>
+            <ol class="coreperfect-reihenfolge">
+                @foreach (var x in reihe)
+                {
+                    <li @key="x.Id">
+                        <label class="auswahl"><input type="checkbox" checked="@gefragt.Contains(x.Id)" @onchange="_ => { if (!gefragt.Remove(x.Id)) { gefragt.Add(x.Id); } }" /> <span>@x.Name@(x.Zusatz is { } z ? $" ({z})" : "")</span></label>
+                        @if (x != reihe[0]) { <button type="button" class="leise" aria-label="@T["{0} früher fragen", x.Name]" @onclick="() => Hoch(x)">↑</button> }
+                    </li>
+                }
+            </ol>
+        </fieldset>
+    }
+    @if (Daten.Vertretungen.Count > 0 && Daten.Personen.Count > 0 && wer.Contains(Daten.Personen[0].Id))
+    {
+        <label>@T["Wer sieht so lange meine Aufgaben?"]
+            <select @bind="vertretung">
+                <option value="">@T["niemand"]</option>
+                @foreach (var x in Daten.Vertretungen) { <option value="@x.Id">@x.Name</option> }
+            </select>
+        </label>
+        @if (vorschau is { Aufgaben: > 0 } mit) { <p class="fussnote">@T.Plural(mit.Aufgaben, "Eine eigene Aufgabe ist offen.", "{0} eigene Aufgaben sind offen.")</p> }
+    }
+    <button type="submit" class="knopf" disabled="@(vorschau is null)">@T["Abwesenheit melden"]</button>
+</form>
+
+@code {
+    private readonly HashSet<Guid> wer = [], gefragt = [];
+    private List<Vertretungsvorschlag> reihe = [];
+    private Abwesenheitsvorschau? vorschau;
+    private DateOnly? von, bis;
+    private Guid? vertretung;
+    private bool absagen = true, laedt, nochmal;
+    private string? meldung;
+
+    [Parameter, EditorRequired] public DateOnly Heute { get; set; }
+
+    [Parameter, EditorRequired] public MeineAbwesenheiten Daten { get; set; } = default!;
+
+    [Parameter, EditorRequired] public IAbwesenheitsquelle Quelle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Func<Abwesenheitsangabe, Task> Melden { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        if (Daten.Personen.Count > 0)
+        {
+            wer.Add(Daten.Personen[0].Id);
+        }
+    }
+
+    private Task UmschaltenAsync(Guid id)
+    {
+        if (!wer.Remove(id))
+        {
+            wer.Add(id);
+        }
+
+        return VorschauAsync();
+    }
+
+    private Task VonGeaendertAsync()
+    {
+        if (von is { } v && (bis is not { } b || b < v))
+        {
+            bis = v;
+        }
+
+        return VorschauAsync();
+    }
+
+    /// <summary>Immer nur eine Abfrage zugleich; Änderungen währenddessen lösen danach noch eine aus.</summary>
+    private async Task VorschauAsync()
+    {
+        if (laedt)
+        {
+            nochmal = true;
+            return;
+        }
+
+        laedt = true;
+        try
+        {
+            do
+            {
+                nochmal = false;
+                (vorschau, meldung) = (null, null);
+                if (von is not { } v || bis is not { } b || wer.Count == 0)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    vorschau = await Quelle.AbwesenheitVorschauAsync([.. wer], v, b);
+                    // Eigene Reihenfolge behalten, Neue hinten anfügen; am Anfang sind alle angehakt, die können
+                    var bekannt = reihe.Select(x => x.Id).ToHashSet();
+                    gefragt.UnionWith(vorschau.Fragbar.Where(x => !bekannt.Contains(x.Id)).Select(x => x.Id));
+                    reihe = [.. reihe.Select(x => vorschau.Fragbar.FirstOrDefault(f => f.Id == x.Id)).OfType<Vertretungsvorschlag>(), .. vorschau.Fragbar.Where(x => !bekannt.Contains(x.Id))];
+                    gefragt.IntersectWith(reihe.Select(x => x.Id));
+                }
+                catch (FachlicherFehler f)
+                {
+                    meldung = f.Message;
+                }
+            }
+            while (nochmal);
+        }
+        finally
+        {
+            laedt = false;
+        }
+    }
+
+    private void Hoch(Vertretungsvorschlag x)
+    {
+        var i = reihe.IndexOf(x);
+        (reihe[i - 1], reihe[i]) = (reihe[i], reihe[i - 1]);
+    }
+
+    private string Titel(Abwesenheitsfolge f) => f switch
+    {
+        Abwesenheitsfolge.Absagen => T["Wird abgesagt"],
+        Abwesenheitsfolge.Vertreten => T["Braucht eine Vertretung"],
+        _ => T["Bitte selbst klären"],
+    };
+
+    private async Task MeldenAsync()
+    {
+        if (von is { } v && bis is { } b && vorschau is not null)
+        {
+            var ich = Daten.Personen.Count > 0 && wer.Contains(Daten.Personen[0].Id);
+            await Melden(new([.. wer], v, b, ich ? vertretung : null, absagen, vorschau.Fragbar.Count > 0 ? [.. reihe.Where(x => gefragt.Contains(x.Id)).Select(x => x.Id)] : []));
+        }
+    }
+}

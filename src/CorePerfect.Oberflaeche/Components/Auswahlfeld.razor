@@ -1,0 +1,113 @@
+@* Auswahl aus einer langen Liste durch Tippen, verzeiht Tippfehler (Combobox nach WAI-ARIA). Für kurze Listen reicht ein <select>. *@
+<div class="coreperfect-auswahl" @onfocusout="VerlassenAsync">
+    <label for="@id">@Bezeichnung</label>
+    <input id="@id" type="text" role="combobox" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"
+           aria-autocomplete="list" aria-expanded="@(offen ? "true" : "false")" aria-controls="@(id)-liste" aria-activedescendant="@(offen && aktiv >= 0 ? $"{id}-{aktiv}" : null)"
+           required="@Pflicht" disabled="@Gesperrt" placeholder="@(Leertext ?? T["Name eintippen"])" value="@text"
+           @oninput="Getippt" @onfocus="Oeffnen" @onclick="Oeffnen" @onkeydown="TasteAsync" />
+    <ul id="@(id)-liste" role="listbox" aria-label="@Bezeichnung" hidden="@(!offen)">
+        @for (var i = 0; offen && i < treffer.Count; i++)
+        {
+            var (n, e) = (i, treffer[i]);
+            <li id="@(id)-@n" @key="e.Id" role="option" aria-selected="@(n == aktiv ? "true" : "false")" @onmousedown:preventDefault @onclick="() => WaehlenAsync(e)">@e.Text@if (e.Zusatz is { Length: > 0 } z) { <small> @z</small> }</li>
+        }
+    </ul>
+    @if (offen && getippt) { <p class="coreperfect-auswahl-stand" role="status">@(treffer.Count == 0 ? T["Kein Eintrag passt."] : treffer.Count == Hoechstens ? T["Weitertippen grenzt die Liste ein."] : null)</p> }
+</div>
+
+@code {
+    private readonly string id = "wa" + Guid.NewGuid().ToString("N")[..8];
+    private IReadOnlyList<Auswahleintrag> treffer = [];
+    private string? text;
+    private Guid? gezeigt;
+    private bool offen, getippt;
+    private int aktiv = -1;
+
+    [Parameter, EditorRequired] public string Bezeichnung { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Auswahleintrag> Eintraege { get; set; } = [];
+
+    [Parameter] public Guid? Wert { get; set; }
+
+    [Parameter] public EventCallback<Guid?> WertChanged { get; set; }
+
+    /// <summary>Steht im leeren Feld, z. B. was „nichts gewählt“ bedeutet.</summary>
+    [Parameter] public string? Leertext { get; set; }
+
+    [Parameter] public bool Pflicht { get; set; }
+
+    [Parameter] public bool Gesperrt { get; set; }
+
+    [Parameter] public int Hoechstens { get; set; } = 30;
+
+    protected override void OnParametersSet()
+    {
+        // Während des Tippens nichts überschreiben; sonst zeigt das Feld den Wert der Seite (auch nach dem Absenden wieder leer)
+        if (!getippt && (gezeigt != Wert || text is null))
+        {
+            Zeigen();
+        }
+    }
+
+    private void Zeigen() => (gezeigt, text) = (Wert, Eintraege.FirstOrDefault(e => e.Id == Wert)?.Text ?? string.Empty);
+
+    private void Oeffnen()
+    {
+        if (!offen && !Gesperrt)
+        {
+            (treffer, offen, aktiv) = (Auswahlvorschlaege.Finden(Eintraege, getippt ? text : null, Hoechstens), true, -1);
+        }
+    }
+
+    private void Getippt(ChangeEventArgs e)
+    {
+        (text, getippt, offen) = (e.Value as string, true, true);
+        treffer = Auswahlvorschlaege.Finden(Eintraege, text, Hoechstens);
+        aktiv = treffer.Count > 0 && !string.IsNullOrWhiteSpace(text) ? 0 : -1;
+    }
+
+    // Dass Pfeile und Eingabe bei offener Liste nicht das Formular bedienen, regelt coreperfect.js
+    private async Task TasteAsync(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown" or "ArrowUp" when !offen:
+                Oeffnen();
+                break;
+            case "ArrowDown" when treffer.Count > 0:
+                aktiv = (aktiv + 1) % treffer.Count;
+                break;
+            case "ArrowUp" when treffer.Count > 0:
+                aktiv = aktiv <= 0 ? treffer.Count - 1 : aktiv - 1;
+                break;
+            case "Enter" when offen && aktiv >= 0 && aktiv < treffer.Count:
+                await WaehlenAsync(treffer[aktiv]);
+                break;
+            case "Escape":
+                (offen, getippt) = (false, false);
+                Zeigen();
+                break;
+        }
+    }
+
+    private async Task WaehlenAsync(Auswahleintrag? e)
+    {
+        (offen, getippt, text, gezeigt) = (false, false, e?.Text ?? string.Empty, e?.Id);
+        if (e?.Id != Wert)
+        {
+            await WertChanged.InvokeAsync(e?.Id);
+        }
+    }
+
+    /// <summary>Beim Verlassen gilt nur ein eindeutiger Name oder ein leeres Feld; sonst steht wieder da, was gewählt war.</summary>
+    private async Task VerlassenAsync()
+    {
+        if (getippt)
+        {
+            var gemeint = Auswahlvorschlaege.Genau(Eintraege, text);
+            await WaehlenAsync(gemeint ?? (string.IsNullOrWhiteSpace(text) ? null : Eintraege.FirstOrDefault(e => e.Id == Wert)));
+        }
+
+        offen = false;
+    }
+}

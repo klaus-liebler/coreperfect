@@ -1,0 +1,24 @@
+@* Ist und Vorgemerktes im Verhältnis zum Plan. Die Zahlen stehen daneben als Text, deshalb ist das Bild für Vorleseprogramme ausgeblendet. *@
+<svg class="coreperfect-planbalken @(Zeile.Lage is Planlage.UeberPlan or Planlage.UnterPlan ? "coreperfect-plan-warnung" : null)" width="100%" height="12" aria-hidden="true" focusable="false">
+    <rect class="coreperfect-plan-grund" width="100%" height="100%" rx="3" />
+    @if (ganz > 0)
+    {
+        <rect class="coreperfect-plan-ist" width="@Anteil(ist)" height="100%" rx="3" />
+        <rect class="coreperfect-plan-vorgemerkt" x="@Anteil(ist)" width="@Anteil(vorgemerkt)" height="100%" />
+        @if (Zeile.PlanCent is { } p && p < ganz) { <rect class="coreperfect-plan-marke" x="@Anteil(p)" width="2" height="100%" /> }
+    }
+</svg>
+
+@code {
+    private long ist, vorgemerkt, ganz;
+
+    [Parameter, EditorRequired] public Budgetzeile Zeile { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        (ist, vorgemerkt) = (Math.Max(Zeile.IstCent, 0), Math.Max(Zeile.VorgemerktCent, 0));
+        ganz = Math.Max(Zeile.PlanCent ?? 0, ist + vorgemerkt);
+    }
+
+    private string Anteil(long cent) => FormattableString.Invariant($"{100m * cent / ganz:0.##}%");
+}

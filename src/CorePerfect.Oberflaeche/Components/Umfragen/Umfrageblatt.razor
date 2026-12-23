@@ -1,0 +1,141 @@
+@inherits Handlungsseite
+@* Eine Umfrage beantworten, auswerten, beenden (WK-1120). Interaktive Seite nötig; Rechte prüft die Quelle. *@
+<FehlerHinweis Fehler="Fehler" />
+@if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
+@if (daten is { Kopf: var k } d)
+{
+    <p>
+        <span class="status @(k.Beendet ? null : "ok")">@(k.Beendet ? T["beendet"] : T["läuft bis {0}", k.Frist.ToString("d")])</span>
+        @k.Kreis · @T["von {0}", k.Von] · @(k.Gefragt is { } g ? T["{0} von {1} haben geantwortet", k.Antworten, g] : T.Plural(k.Antworten, "eine Antwort", "{0} Antworten"))
+        @if (k.Anonym) { <span> · @T["anonym"]</span> }
+    </p>
+    @if (d.Beschreibung is { } b) { <p class="coreperfect-umfragetext">@b</p> }
+    @if (d.Festgelegt is { } f && d.Optionen.FirstOrDefault(o => o.Id == f) is { } fest) { <p class="hinweis"><strong>@T["Der Termin steht: {0}", Text(fest)]</strong></p> }
+    @if (!k.Beendet)
+    {
+        @foreach (var p in d.Personen)
+        {
+            <section class="flaeche coreperfect-umfrage" @key="p.Id">
+                <h2>@(p.Ich ? T["Meine Antwort"] : T["Antwort für {0}", p.Name])</h2>
+                @if (k.Anonym && p.Beantwortet)
+                {
+                    <p>@T["Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."]</p>
+                }
+                else
+                {
+                    var wahl = eingaben[p.Id];
+                    <form @onsubmit="() => AntwortenAsync(p)" @onsubmit:preventDefault>
+                        @foreach (var o in d.Optionen)
+                        {
+                            @if (k.Art == Umfrageart.Termin)
+                            {
+                                <fieldset class="coreperfect-termin" @key="o.Id">
+                                    <legend>@Text(o)</legend>
+                                    @foreach (var w in Enum.GetValues<Umfragewahl>())
+                                    {
+                                        <label class="auswahl"><input type="radio" required name="@($"u-{p.Id:N}-{o.Id:N}")" checked="@(wahl.TryGetValue(o.Id, out var jetzt) && jetzt == w)" @onchange="() => wahl[o.Id] = w" /> @Text(w)</label>
+                                    }
+                                </fieldset>
+                            }
+                            else if (k.Art == Umfrageart.Auswahl)
+                            {
+                                <label class="auswahl" @key="o.Id"><input type="radio" required name="@($"u-{p.Id:N}")" checked="@wahl.ContainsKey(o.Id)" @onchange="() => { wahl.Clear(); wahl[o.Id] = Umfragewahl.Ja; }" /> <span>@o.Text</span></label>
+                            }
+                            else
+                            {
+                                <label class="auswahl" @key="o.Id"><input type="checkbox" checked="@(wahl.GetValueOrDefault(o.Id, Umfragewahl.Nein) == Umfragewahl.Ja)" @onchange="e => wahl[o.Id] = e.Value is true ? Umfragewahl.Ja : Umfragewahl.Nein" /> <span>@o.Text</span></label>
+                            }
+                        }
+                        <button type="submit" class="knopf">@(p.Beantwortet ? T["Antwort ändern"] : T["Antwort senden"])</button>
+                        @if (p.Beantwortet) { <span class="status ok">@T["beantwortet"]</span> }
+                    </form>
+                }
+            </section>
+        }
+    }
+    <section class="flaeche coreperfect-umfrage" aria-labelledby="coreperfect-ergebnis">
+        <h2 id="coreperfect-ergebnis">@(k.Beendet ? T["Ergebnis"] : T["Zwischenstand"])</h2>
+        @if (d.Hinweis is { } h) { <p>@h</p> }
+        @if (d.Ergebnis.Count > 0)
+        {
+            var vorne = Umfrageregeln.Vorne(d.Ergebnis);
+            vorne = vorne.Count < d.Ergebnis.Count ? vorne : new HashSet<Guid>();   // Gleichstand überall sagt nichts
+            var hoechstens = Math.Max(1, k.Antworten);
+            <ul class="coreperfect-ergebnis">
+                @foreach (var x in d.Ergebnis)
+                {
+                    <li @key="x.Option.Id">
+                        <p><strong>@Text(x.Option)</strong>@(" ")@if (vorne.Contains(x.Option.Id)) { <span class="status ok">@(k.Art == Umfrageart.Termin ? T["passt am besten"] : T["liegt vorn"])</span> }</p>
+                        <progress max="@hoechstens" value="@x.Ja" aria-hidden="true"></progress>
+                        <p>@(k.Art == Umfrageart.Termin ? T["{0} ja, {1} wenn es sein muss, {2} nein", x.Ja, x.Vielleicht, x.Nein] : T["{0} von {1}", x.Ja, k.Antworten])</p>
+                        @foreach (var n in x.Namen.Where(n => k.Art == Umfrageart.Termin || n.Wahl == Umfragewahl.Ja).GroupBy(n => n.Wahl).OrderBy(n => n.Key))
+                        {
+                            <p class="fussnote">@(k.Art == Umfrageart.Termin ? $"{Text(n.Key)}: " : "")@string.Join(", ", n.Select(y => y.Name))</p>
+                        }
+                        @if (d.Leiten && k.Art == Umfrageart.Termin && d.Festgelegt is null)
+                        {
+                            <button type="button" class="leise" data-coreperfect-rueckfrage="@T["„{0}“ festlegen? Alle Gefragten bekommen Bescheid.", Text(x.Option)]" @onclick="() => AusfuehrenAsync(() => Quelle.UmfrageBeendenAsync(k.Id, x.Option.Id))">@T["Diesen Termin festlegen"]</button>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        @if (d.Offen.Count > 0) { <p>@T["Es fehlen noch: {0}", string.Join(", ", d.Offen)]</p> }
+        @if (d.Leiten)
+        {
+            <div class="coreperfect-ablageleiste">
+                @if (!k.Beendet) { <button type="button" class="leise" data-coreperfect-rueckfrage="@T["Umfrage jetzt beenden? Danach kann niemand mehr antworten."]" @onclick="() => AusfuehrenAsync(() => Quelle.UmfrageBeendenAsync(k.Id, null))">@T["Jetzt beenden"]</button> }
+                <button type="button" class="leise" data-coreperfect-rueckfrage="@T["Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."]" @onclick="EntfernenAsync">@T["Umfrage entfernen"]</button>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private Guid? geoeffnet;
+    private bool entfernt;
+    private Umfrageansicht? daten;
+    private readonly Dictionary<Guid, Dictionary<Guid, Umfragewahl>> eingaben = [];
+
+    [Parameter, EditorRequired] public IUmfragequelle Quelle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+
+    /// <summary>Lädt nur beim Öffnen und nach eigenen Aktionen: Die umgebende Seite teilt sich die Datenbankverbindung.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (geoeffnet == Id)
+        {
+            return Task.CompletedTask;
+        }
+
+        geoeffnet = Id;
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task LadenAsync()
+    {
+        daten = entfernt ? null : await Quelle.UmfrageAsync(Id);
+        foreach (var p in daten?.Personen ?? [])
+        {
+            // Angefangenes für ein zweites Kind bleibt stehen, wenn für das erste gespeichert wird
+            if (p.Beantwortet || !eingaben.ContainsKey(p.Id))
+            {
+                eingaben[p.Id] = new(p.Antworten);
+            }
+        }
+    }
+
+    private Task AntwortenAsync(Umfrageperson p) => AusfuehrenAsync(() => Quelle.UmfrageBeantwortenAsync(Id, p.Id, eingaben[p.Id]));
+
+    private Task EntfernenAsync() => AusfuehrenAsync(async () =>
+    {
+        var s = await Quelle.UmfrageEntfernenAsync(Id);
+        entfernt = true;
+        return s;
+    });
+
+    private static string Text(Umfrageoption o) => o.Termin is { } t ? $"{t:ddd} {t:d}{(t.TimeOfDay == TimeSpan.Zero ? "" : $", {t:t}")}" : o.Text ?? string.Empty;
+
+    private string Text(Umfragewahl w) => w switch { Umfragewahl.Ja => T["ja"], Umfragewahl.Vielleicht => T["wenn es sein muss"], _ => T["nein"] };
+}

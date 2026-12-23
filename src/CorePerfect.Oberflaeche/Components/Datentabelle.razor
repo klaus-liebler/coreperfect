@@ -1,0 +1,220 @@
+@typeparam TZeile
+@attribute [CascadingTypeParameter(nameof(TZeile))]
+@implements IDisposable
+@* Tabelle mit Suche, Mehrfachfiltern, Sortierung nach jeder Spalte, Nachladen, Auswahl über alle Treffer und Aktionen für die Angehakten.
+   Mit Ueber wird sie zur Baumtabelle; alles Übrige bleibt gleich. Lange Tabellen filtert die Datenbank (Laden statt Zeilen). *@
+<CascadingValue Value="this" IsFixed>@Spalten</CascadingValue>
+<Aufschub>
+    @{ Rechnen(); }
+    <div class="coreperfect-tabelle">
+        @if (werkzeuge)
+        {
+            <Listenfilter Suche="@stand.Suche" SucheChanged="SuchenAsync" Platzhalter="@Platzhalter" Aktiv="stand.Filter.Count" Zuruecksetzen="ZuruecksetzenAsync" Bereit="bereit" ChildContent="@(filter.Count == 0 && Filterzusatz is null ? null : Filterleiste)" />
+            @if (badges.Count > 0)
+            {
+                <ul class="coreperfect-badges" aria-label="@T["Gesetzte Filter"]">
+                    @foreach (var (spalte, wert) in badges)
+                    {
+                        <li @key="(spalte.Kurz, wert)"><button type="button" aria-label="@T["Filter entfernen: {0}, {1}", spalte.Titel, Name(wert)]" @onclick="() => FilternAsync(spalte, wert)">@spalte.Titel: @Name(wert) <span aria-hidden="true">×</span></button></li>
+                    }
+                </ul>
+            }
+        }
+        @if (Kalenderansicht is not null)
+        {
+            <div class="coreperfect-kalender-wahl coreperfect-ansichtswahl" role="group" aria-label="@T["Ansicht"]">
+                <button type="button" class="leise" aria-pressed="@(alsKalender ? "true" : "false")" @onclick="() => AnsichtAsync(true)">@T["Kalender"]</button>
+                <button type="button" class="leise" aria-pressed="@(alsKalender ? "false" : "true")" @onclick="() => AnsichtAsync(false)">@T["Tabelle"]</button>
+            </div>
+        }
+        @if (alsKalender && Kalenderansicht is not null) { @Kalenderansicht(treffer) }
+        else
+        {
+        @if (werkzeuge || (Ausgabename is not null && trefferzahl > 0) || Aktionen is not null || zuklappbar.Count > 0)
+        {
+            <div class="coreperfect-tabelle-leiste">
+                <p class="coreperfect-treffer" role="status">@(stand.Eingeschraenkt && Laden is null ? T["{0} von {1}", trefferzahl, gesamt] : T["Einträge: {0}", trefferzahl])</p>
+                @if (Panel is not null && trefferzahl > 1)
+                {
+                    <label class="coreperfect-tabelle-schalter">@T["Sortieren nach"]
+                        <select @onchange="PanelsortierungAsync">
+                            @foreach (var s in spalten.Where(s => s.Wert is not null))
+                            {
+                                <option value="@s.Kurz" selected="@(Richtung(s) == "ascending")">@s.Titel ▲</option>
+                                <option value="@($"-{s.Kurz}")" selected="@(Richtung(s) == "descending")">@s.Titel ▼</option>
+                            }
+                            @if (stand.Sortierung.Count == 0) { <option value="" selected>@T["wie vorgegeben"]</option> }
+                        </select>
+                    </label>
+                }
+                @if (Panel is not null && Aktionen is not null && trefferzahl > 0)
+                {
+                    <label class="coreperfect-tabelle-schalter"><input type="checkbox" checked="@alleGewaehlt" @onchange="AlleAsync" /> @T["Alle {0} Treffer anhaken", trefferzahl]</label>
+                }
+                @if (zuklappbar.Count > 0 && !stand.Eingeschraenkt)
+                {
+                    <button type="button" class="leise" @onclick="AufklappenAsync">@T["Alle aufklappen"]</button>
+                    <button type="button" class="leise" @onclick="Zuklappen">@T["Alle zuklappen"]</button>
+                }
+                @if (Aktionen is not null && Ueber is not null)
+                {
+                    <label class="coreperfect-tabelle-schalter"><input type="checkbox" @bind="mitUnterebenen" /> @T["Unterebenen mit anhaken"]</label>
+                }
+                @if (Ausgabename is not null && trefferzahl > 0)
+                {
+                    <Aktionsmenue Knopf="@T["Exportieren"]" Beschriftung="@(gewaehlt.Count > 0 ? T["Exportieren: {0} angehakte", gewaehlt.Count] : T["Exportieren: {0} Einträge", trefferzahl])">
+                        @if (Dienste.GetService(typeof(Excelausgabe)) is Excelausgabe excel)
+                        {
+                            <button type="button" @onclick="() => AusgebenAsync(excel)">@T["Als Excel-Datei"]</button>
+                        }
+                        <button type="button" @onclick="() => AusgebenAsync(null)">@T["Als CSV-Datei"]</button>
+                    </Aktionsmenue>
+                }
+            </div>
+        }
+        @if (Aktionen is not null)
+        {
+            <div class="coreperfect-auswahlleiste" role="group" aria-label="@T["Aktionen für die Auswahl"]" hidden="@(gewaehlt.Count == 0)">
+                <p role="status">
+                    @if (gewaehlt.Count > 0)
+                    {
+                        <strong>@T["{0} ausgewählt", gewaehlt.Count]</strong>
+                        @if (verdeckt > 0) { <span> @T["davon {0} gerade ausgefiltert", verdeckt]</span> }
+                    }
+                </p>
+                @if (gewaehlt.Count > 0)
+                {
+                    @Aktionen(Auswahl())
+                    <button type="button" class="leise" @onclick="AuswahlAufheben">@T["Auswahl aufheben"]</button>
+                }
+            </div>
+        }
+        @if (Panel is not null)
+        {
+            <ul class="coreperfect-panels" aria-label="@Bezeichnung" aria-busy="@(laedt ? "true" : null)">
+                @foreach (var z in sichtbar.Take(anzahl))
+                {
+                    <li @key="Id(z.Zeile)" class="@Zeile(z)">
+                        @if (Aktionen is not null)
+                        {
+                            <label class="coreperfect-panel-haken"><input type="checkbox" checked="@gewaehlt.Contains(Schluessel!(z.Zeile))" @onchange="e => AnhakenAsync(z.Zeile, e.Value is true)" /><span class="coreperfect-unsichtbar">@T["{0} anhaken", Zeilenname(z.Zeile)]</span></label>
+                        }
+                        <div>@Panel(z.Zeile)</div>
+                    </li>
+                }
+            </ul>
+            @if (trefferzahl == 0 && !laedt) { <p class="coreperfect-tabelle-leer">@Leertext</p> }
+        }
+        else
+        {
+        <div class="coreperfect-tabelle-rollbar" tabindex="0" role="region" aria-label="@Bezeichnung">
+            <table class="@(Ueber is null ? null : "coreperfect-baum")" aria-busy="@(laedt ? "true" : null)">
+                <caption class="coreperfect-unsichtbar">@Bezeichnung</caption>
+                <thead>
+                    <tr>
+                        @if (Aktionen is not null)
+                        {
+                            <th scope="col" class="coreperfect-haken"><label><input type="checkbox" checked="@alleGewaehlt" disabled="@(trefferzahl == 0)" @onchange="AlleAsync" /><span class="coreperfect-unsichtbar">@T["Alle {0} Treffer anhaken", trefferzahl]</span></label></th>
+                        }
+                        @foreach (var s in spalten)
+                        {
+                            <th scope="col" @key="s" class="@Zellklasse(s)" aria-sort="@Richtung(s)">
+                                @if (s.Wert is null) { <span class="coreperfect-unsichtbar">@s.Titel</span> }
+                                else
+                                {
+                                    <button type="button" class="coreperfect-sortieren" title="@T["Sortieren; mit Umschalttaste als weitere Stufe"]" @onclick="e => SortierenAsync(s, e.ShiftKey)">@s.Titel<span aria-hidden="true">@Pfeil(s)</span></button>
+                                }
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var z in sichtbar.Take(anzahl))
+                    {
+                        <tr @key="Id(z.Zeile)" class="@Zeile(z)">
+                            @if (Aktionen is not null)
+                            {
+                                <td class="coreperfect-haken">
+                                    @if (z.Treffer)
+                                    {
+                                        <label><input type="checkbox" checked="@gewaehlt.Contains(Schluessel!(z.Zeile))" @onchange="e => AnhakenAsync(z.Zeile, e.Value is true)" /><span class="coreperfect-unsichtbar">@T["{0} anhaken", Zeilenname(z.Zeile)]</span></label>
+                                    }
+                                </td>
+                            }
+                            @foreach (var s in spalten)
+                            {
+                                if (s == Hauptspalte)
+                                {
+                                    <th scope="row" @key="s" class="@Zellklasse(s)">
+                                        @if (Ueber is null) { @Zelle(s, z.Zeile) }
+                                        else
+                                        {
+                                            <span class="coreperfect-baum-name">
+                                                @for (var i = 0; i < z.Tiefe; i++) { <span class="coreperfect-baum-stufe" aria-hidden="true"></span> }
+                                                @if (z.HatUnterebenen)
+                                                {
+                                                    <button type="button" class="coreperfect-baum-knopf" disabled="@stand.Eingeschraenkt" aria-expanded="@(z.Offen ? "true" : "false")" aria-label="@T["Unterebenen von {0}", Zeilenname(z.Zeile)]" @onclick="() => UmschaltenAsync(z)"></button>
+                                                }
+                                                else
+                                                {
+                                                    <span class="coreperfect-baum-knopf" aria-hidden="true"></span>
+                                                }
+                                                <span><span class="coreperfect-unsichtbar">@T["Ebene {0}:", z.Tiefe + 1] </span>@Zelle(s, z.Zeile)</span>
+                                            </span>
+                                        }
+                                    </th>
+                                }
+                                else
+                                {
+                                    <td @key="s" class="@Zellklasse(s)">@Zelle(s, z.Zeile)</td>
+                                }
+                            }
+                        </tr>
+                    }
+                </tbody>
+                @if (Fuss is not null) { <tfoot>@Fuss</tfoot> }
+            </table>
+            @if (trefferzahl == 0 && !laedt) { <p class="coreperfect-tabelle-leer">@Leertext</p> }
+        </div>
+        }
+        @if (Weitere > 0)
+        {
+            <p class="coreperfect-tabelle-weiter"><button type="button" @key="anzahl" class="leise" data-coreperfect-nachladen disabled="@laedt" @onclick="MehrAsync">@T["Weitere {0} anzeigen", Math.Min(Weitere, Schritt)]</button> <span>@T["{0} von {1}", Math.Min(anzahl, sichtbarGesamt), sichtbarGesamt]</span></p>
+        }
+        }
+    </div>
+</Aufschub>
+
+@code {
+    private static RenderFragment Zelle(Spalte<TZeile> s, TZeile z) => s.ChildContent is { } inhalt ? inhalt(z) : @<text>@s.Anzeigetext(z)</text>;
+
+    private RenderFragment Filterleiste =>
+        @<text>
+            @Filterzusatz
+            @if (filter.Any(f => !Sofort(f.Spalte)))
+            {
+                <div class="coreperfect-filtergruppe">
+                    @foreach (var (s, werte) in filter.Where(f => !Sofort(f.Spalte)))
+                    {
+                        var id = $"{kurz}-{s.Kurz}";
+                        var zahl = stand.Filter.GetValueOrDefault(s.Kurz)?.Count ?? 0;
+                        <button type="button" @key="@($"k{id}")" popovertarget="@id" aria-haspopup="true" class="coreperfect-filterwahl">@s.Titel@if (zahl > 0) { <small> @zahl</small> }<span aria-hidden="true"> ▾</span></button>
+                        <div id="@id" @key="id" class="coreperfect-filterfeld coreperfect-filtergruppe" popover role="group" aria-label="@s.Titel">@Knoepfe(s, werte)</div>
+                    }
+                </div>
+            }
+            @foreach (var (s, werte) in filter.Where(f => Sofort(f.Spalte)))
+            {
+                <div class="coreperfect-filtergruppe" role="group" aria-label="@s.Titel" @key="s"><span aria-hidden="true">@s.Titel</span>@Knoepfe(s, werte)</div>
+            }
+        </text>;
+
+    private RenderFragment Knoepfe(Spalte<TZeile> s, IReadOnlyList<Filterangebot> werte) =>
+        @<text>
+            @foreach (var w in werte)
+            {
+                var an = stand.Gewaehlt(s.Kurz, w.Wert);
+                <button type="button" @key="w.Wert" aria-pressed="@(an ? "true" : "false")" disabled="@(w.Anzahl == 0 && !an)" @onclick="() => FilternAsync(s, w.Wert)">@Name(w.Wert)@if (w.Anzahl is { } n) { <small> @n</small> }</button>
+            }
+        </text>;
+}

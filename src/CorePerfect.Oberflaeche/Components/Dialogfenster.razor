@@ -1,0 +1,63 @@
+@* Anlegen und Bearbeiten in einem Dialog statt in einem ausklappbaren Formular (Muster VhsPerfekt „+ … hinzufügen“). Der Inhalt bringt sein eigenes <form> mit.
+   Öffnen, Schließen und das Zeigen von Fehlern übernimmt coreperfect.js: Meldet die Seite einen Fehler (role="alert"), erscheint er im Dialog und dieser bleibt mit allen
+   Eingaben offen; meldet sie Erfolg (data-coreperfect-erfolg), schließt er. *@
+@if (Kopf is not null || Knopf.Length > 0)
+{
+    <button type="button" class="@Knopfklasse" aria-haspopup="dialog" aria-label="@Beschriftung" data-coreperfect-oeffnet="@id" @onclick="BeimOeffnen">
+        @if (Kopf is not null) { @Kopf } else { @(Neu ? $"+ {Knopf}" : Knopf) }
+    </button>
+}
+<dialog id="@id" class="coreperfect-dialog coreperfect-fenster" data-coreperfect-fenster data-coreperfect-offen="@(Offen ? "" : null)" aria-labelledby="@(id)-titel" @onclose="Geschlossen">
+    <div class="coreperfect-fenster-kopf">
+        <h2 id="@(id)-titel" tabindex="-1">@if (Titel is null && Beschriftung is null && Kopf is not null) { @Kopf } else { @(Titel ?? Beschriftung ?? Knopf) }</h2>
+        <button type="button" class="coreperfect-fenster-zu" data-coreperfect-schliesst aria-label="@T["Schließen"]">×</button>
+    </div>
+    @if (Erklaerung is not null) { <p>@Erklaerung</p> }
+    <div class="coreperfect-fenster-fehler" role="alert" data-coreperfect-fensterfehler></div>
+    @ChildContent
+    <p class="coreperfect-fenster-fuss"><button type="button" class="coreperfect-dialog-schliessen" data-coreperfect-schliesst>@(NurLesen ? T["Schließen"] : T["Abbrechen"])</button></p>
+</dialog>
+
+@code {
+    private readonly string eigene = "wf" + Guid.NewGuid().ToString("N")[..8];
+
+    private string id => Kennung ?? eigene;
+
+    private string? Knopfklasse => Klasse ?? (Kopf is not null ? "coreperfect-fensterzeile" : Neu ? "leise coreperfect-neu" : "leise");
+
+    /// <summary>Text der Schaltfläche und Überschrift des Dialogs. Leer = keine Schaltfläche; dann öffnen ihn <see cref="Offen"/> oder ein Verweis.</summary>
+    [Parameter] public string Knopf { get; set; } = string.Empty;
+
+    /// <summary>An Stelle von <see cref="Knopf"/>: eigener Inhalt der Schaltfläche, z. B. eine ganze Listenzeile.</summary>
+    [Parameter] public RenderFragment? Kopf { get; set; }
+
+    /// <summary>Hier entsteht etwas Neues: „+“ vor dem Text.</summary>
+    [Parameter] public bool Neu { get; set; }
+
+    /// <summary>Überschrift, falls sie anders lauten soll als die Schaltfläche.</summary>
+    [Parameter] public string? Titel { get; set; }
+
+    /// <summary>Genauer Name für Vorleseprogramme, wenn mehrere Schaltflächen gleich heißen („Ändern: Kuchenstand“); auch Überschrift.</summary>
+    [Parameter] public string? Beschriftung { get; set; }
+
+    [Parameter] public string? Erklaerung { get; set; }
+
+    /// <summary>Beim ersten Anzeigen der Seite gleich öffnen, z. B. aus einem Folgeschritt.</summary>
+    [Parameter] public bool Offen { get; set; }
+
+    /// <summary>Nach dem Schließen. Ein Dialog für viele Zeilen: <c>@if (gewaehlt is { } z) { &lt;Dialogfenster @key="z.Id" Offen Geschlossen="() => gewaehlt = null" … }</c></summary>
+    [Parameter] public EventCallback Geschlossen { get; set; }
+
+    /// <summary>Id des Dialogs. Ein Verweis mit <c>#Kennung</c> öffnet ihn.</summary>
+    [Parameter] public string? Kennung { get; set; }
+
+    [Parameter] public string? Klasse { get; set; }
+
+    /// <summary>Nichts zu speichern: unten steht „Schließen“ statt „Abbrechen“.</summary>
+    [Parameter] public bool NurLesen { get; set; }
+
+    /// <summary>Vor dem Bearbeiten nachladen oder vorbelegen.</summary>
+    [Parameter] public EventCallback BeimOeffnen { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

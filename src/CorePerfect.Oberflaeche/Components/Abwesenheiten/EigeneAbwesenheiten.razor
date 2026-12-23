@@ -1,0 +1,76 @@
+@inherits Handlungsseite
+@* Abwesenheit einmal melden (WK-1118): Zeitraum wählen, betroffene Termine sehen, melden; Stand der Vertretungssuche; „doch da“. Interaktive Seite nötig, Rechte prüft die Quelle. *@
+<FehlerHinweis Fehler="Fehler" />
+@if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
+@if (daten is { } d)
+{
+    <Dialogfenster @key="neu" Knopf="@T["Abwesenheit"]" Titel="@T["Abwesenheit melden"]" Neu Klasse="knopf" Offen="Offen && neu == 0">
+        <Abwesenheitsformular Heute="Heute" Daten="d" Quelle="Quelle" Melden="MeldenAsync" />
+    </Dialogfenster>
+    @if (d.Zeilen.Count == 0)
+    {
+        <p>@T["Keine Abwesenheit gemeldet. Einmal eintragen genügt: Termine werden abgesagt, Vertretungen gefragt und Aufgaben umgeleitet."]</p>
+    }
+    else
+    {
+        <ul class="coreperfect-auslagen">
+            @foreach (var z in d.Zeilen)
+            {
+                var zeit = z.Von == z.Bis ? z.Von.ToString("d") : $"{z.Von:d} – {z.Bis:d}";
+                <li @key="z.Id">
+                    <p><strong>@zeit</strong>@(z.Wer is { } w ? $" · {w}" : "")@if (z.Von <= Heute) { <span class="status offen">@T["läuft"]</span> }</p>
+                    @if (z.Abgesagt > 0) { <p>@T.Plural(z.Abgesagt, "Ein Termin abgesagt", "{0} Termine abgesagt")</p> }
+                    @if (z.Vertretung is { } v) { <p>@T["Aufgaben sieht so lange auch {0}.", v]</p> }
+                    @foreach (var x in z.Vertretungen)
+                    {
+                        <p><a href="@x.Adresse">@x.Titel</a>: <span class="status @(x.Stand == Kettenstand.Gefunden ? "ok" : "offen")">@Text(x)</span></p>
+                    }
+                    <button type="button" class="leise" aria-label="@T["Doch da: {0}", zeit]" data-coreperfect-rueckfrage="@T["Die Abwesenheit {0} zurückziehen? Abgesagte Termine gelten dann wieder, offene Anfragen an Vertretungen entfallen.", zeit]"
+                            @onclick="() => AusfuehrenAsync(() => Quelle.AbwesenheitZurueckziehenAsync(z.Id))">@T["Doch da"]</button>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private bool geoeffnet;
+    private MeineAbwesenheiten? daten;
+    private int neu;
+
+    [Parameter, EditorRequired] public IAbwesenheitsquelle Quelle { get; set; } = default!;
+
+    [Parameter, EditorRequired] public DateOnly Heute { get; set; }
+
+    /// <summary>Das Formular gleich zeigen, z. B. über einen Verweis von der Startseite.</summary>
+    [Parameter] public bool Offen { get; set; }
+
+    /// <summary>Lädt nur beim Öffnen und nach eigenen Aktionen: Die umgebende Seite teilt sich die Datenbankverbindung.</summary>
+    protected override Task OnParametersSetAsync()
+    {
+        if (geoeffnet)
+        {
+            return Task.CompletedTask;
+        }
+
+        geoeffnet = true;
+        return base.OnParametersSetAsync();
+    }
+
+    protected override async Task LadenAsync() => daten = await Quelle.MeineAbwesenheitenAsync();
+
+    private async Task MeldenAsync(Abwesenheitsangabe angabe)
+    {
+        if (await AusfuehrenAsync(() => Quelle.AbwesenheitMeldenAsync(angabe)))
+        {
+            neu++;
+        }
+    }
+
+    private string Text(Vertretungsstand x) => x.Stand switch
+    {
+        Kettenstand.Gefunden => T["{0} vertritt", x.Name ?? "?"],
+        Kettenstand.Erschoepft => T["noch keine Vertretung"],
+        _ => x.Name is { } n ? T["gefragt: {0}", n] : T["wird gleich gefragt"],
+    };
+}
