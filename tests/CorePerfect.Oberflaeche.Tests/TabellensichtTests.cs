@@ -115,6 +115,16 @@ public class TabellensichtTests
     }
 
     [Fact]
+    public void Baumlinien_laufen_nur_weiter_solange_unter_derselben_Oberebene_etwas_folgt()
+    {
+        var sicht = Sicht(new());   // Verein, Tennis, Fußball, Jugend, E-Jugend, Gast
+        sicht.Select(z => string.Concat(z.Linien.Select(l => l ? '|' : '.'))).ShouldBe(["", "|", ".", "..", "...", ""]);
+        var stand = new Tabellenstand();
+        stand.SortierenNach("name", false);
+        Sicht(stand).Select(z => string.Concat(z.Linien.Select(l => l ? '|' : '.'))).ShouldBe(["", "", "|", "|.", "|..", "."]);
+    }
+
+    [Fact]
     public void Treffer_im_Baum_zeigen_ihre_Vorfahren_auch_wenn_die_zugeklappt_sind()
     {
         var stand = new Tabellenstand();

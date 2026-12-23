@@ -173,6 +173,7 @@ Nachladen beim Scrollen, Häkchen über alle Treffer, die einen Filterwechsel ü
   muss sich je Erfolg ändern). `Offen` öffnet gleich, `Kennung="neu"` über `#neu`. `Geschlossen` meldet das Schließen; so reicht ein Dialog für alle
   Zeilen einer Tabelle (`@if (dialog is { } d) { <Dialogfenster @key="d" Offen Geschlossen="() => dialog = null">…`). `<Kopf>` macht eine ganze Listenzeile zur Schaltfläche.
 - `<Aktionsmenue Beschriftung="Aktionen für Fußball">` mit gewöhnlichen Schaltflächen darin: selten Gebrauchtes je Tabellenzeile; schließt sich nach der Wahl.
+- `<Kurzliste Eintraege="z.Leitungen" Beschriftung="Leitungen von Fußball" Context="l">`: mehrere Angaben in einer Tabellenzelle, die erste sichtbar, die übrigen hinter „+3“.
 - `<Auswahlfeld Bezeichnung="Mitglied" Eintraege="…" @bind-Wert="person" Pflicht />`: eine Person aus vielen durch Tippen wählen, verzeiht Tippfehler, mit Tastatur und
   Vorleseprogramm bedienbar. Beim Verlassen gilt nur ein eindeutiger Name, geraten wird nicht. Für kurze Listen weiter `<select>`.
 - `<button data-coreperfect-rueckfrage="Alle Eingeladenen bekommen eine Mail.">Absagen</button>`: fragt vorher nach, auch in Formularen und auf statischen Seiten. Die

@@ -18,6 +18,7 @@ Ordner (WK-8nn bis WK-16nn), dazu `../sicherheit-und-betrieb/anforderungen.md` (
 - Anlegen und Ändern im selben Dialog, nie in ausklappbaren Formularen; Ansehen auf eigener Seite (WK-902, WK-903).
 - Gesperrtes nennt den Grund, nach jeder Aktion kommen Folgeschritte, Folgenreiches fragt vorher nach (WK-904 bis WK-906).
 - Listen immer als `Datentabelle`: Mehrfachfilter mit Badges, Sortieren, Nachladen, alle Treffer anhaken, Sammelaktionen, Export (WK-1001 bis WK-1005).
+- Eine Zeile der Baumtabelle hat höchstens zwei Textzeilen; mehrere Angaben je Zelle als `Kurzliste` (WK-1012).
 - Alles-Suche im Kopf jeder Seite, fehlertolerant, streng nach Leserecht; jede Suche mit `CorePerfect.Suche` (WK-1006 bis WK-1008).
 - Zurück zur Liste an dieselbe Stelle; Namen und Suchtexte nie in der Adresse (WK-908, WK-909).
 - WCAG 2.2 AA, 360 px, Tastatur, `<kbd>`; Texte über `Texte` übersetzbar (WK-1401 bis WK-1405, WK-701).

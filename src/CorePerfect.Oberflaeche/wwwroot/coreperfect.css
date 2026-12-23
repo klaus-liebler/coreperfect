@@ -412,7 +412,24 @@ html:has(dialog[data-coreperfect-fenster][open]) { overflow: hidden; }
 /* Im Baum bleibt beim Rollen zur Seite der Name stehen */
 .coreperfect-baum :is(tbody th, thead th:first-child:not(.coreperfect-haken)) { position: sticky; left: 0; z-index: 1; background: inherit; }
 .coreperfect-baum-name { display: flex; align-items: center; }
-.coreperfect-baum-stufe { flex: 0 0 1.4rem; align-self: stretch; }
+.coreperfect-baum-stufe { flex: 0 0 1.75rem; }
+/* Baumlinien: senkrecht unter dem Pfeil der Oberebene, waagerecht zum Namen. Ohne Angabe von left bleiben sie an ihrer Stelle, die Höhe gibt die Zelle vor. */
+.coreperfect-baum-stamm { flex: 0 0 0; }
+:is(.coreperfect-baum-weiter, .coreperfect-baum-ast, .coreperfect-baum-stamm)::before { content: ''; position: absolute; top: 0; bottom: -1px; margin-inline-start: calc(1rem - 1px); border-inline-start: 2px solid var(--coreperfect-baumlinie, #9aa5b1); }
+.coreperfect-baum-ast:not(.coreperfect-baum-weiter)::before { bottom: 50%; }
+.coreperfect-baum-stamm::before { top: calc(50% + .7rem); }
+.coreperfect-baum-ast::after { content: ''; position: absolute; top: calc(50% - 1px); width: 1rem; margin-inline-start: 1rem; border-block-start: 2px solid var(--coreperfect-baumlinie, #9aa5b1); }
+.coreperfect-baum-ast + span.coreperfect-baum-knopf::before { content: ''; position: absolute; top: calc(50% - 1px); width: 1.6rem; border-block-start: 2px solid var(--coreperfect-baumlinie, #9aa5b1); }
+/* Eine Baumzeile hat höchstens zwei Textzeilen (WK-1012), sonst zerreißt der Baum */
+.coreperfect-zweizeilig { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.coreperfect-baum td small { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coreperfect-einzeilig { display: block; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.coreperfect-kurzliste { display: flex; align-items: center; gap: .5rem; }
+.coreperfect-kurzliste-erster { min-width: 0; white-space: nowrap; }
+.coreperfect-tabelle .coreperfect-kurzliste-knopf { flex: none; min-width: 2.25rem; min-height: 1.75rem; margin: 0; padding: 0 .5rem; font: inherit; font-size: .875rem; font-weight: 600; color: inherit; background: var(--coreperfect-termin, #eef3f0); border: 1px solid var(--coreperfect-rand); border-radius: 999px; cursor: pointer; }
+.coreperfect-kurzliste-alle > div { padding: .35rem .9rem; }
+.coreperfect-kurzliste-alle small { max-width: none; white-space: normal; }
+.coreperfect-menue.coreperfect-kurzliste-alle a { display: inline; padding: 0; font-weight: 600; text-decoration: underline; background: none; }
 .coreperfect-baum .coreperfect-baum-knopf { flex: 0 0 2rem; min-width: 0; min-height: 2.75rem; margin: 0; padding: 0; color: inherit; background: none; border: 0; }
 .coreperfect-baum button.coreperfect-baum-knopf { cursor: pointer; }
 .coreperfect-baum button.coreperfect-baum-knopf::before { content: ''; display: inline-block; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }

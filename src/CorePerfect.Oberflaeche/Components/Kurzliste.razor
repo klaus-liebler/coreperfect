@@ -1,0 +1,25 @@
+@typeparam TEintrag
+@* Mehrere Angaben in einer Tabellenzelle: Die erste steht da, die übrigen hinter „+3“. So bleibt jede Zeile höchstens zwei Textzeilen hoch (WK-1012). *@
+@if (Eintraege.Count > 0)
+{
+    <div class="coreperfect-kurzliste">
+        <div class="coreperfect-kurzliste-erster">@ChildContent(Eintraege[0])</div>
+        @if (Eintraege.Count > 1)
+        {
+            <button type="button" class="coreperfect-kurzliste-knopf" popovertarget="@id" aria-label="@($"+{Eintraege.Count - 1} {Beschriftung}")" title="@Beschriftung">+@(Eintraege.Count - 1)</button>
+            <div id="@id" class="coreperfect-menue coreperfect-kurzliste-alle" popover role="group" aria-label="@Beschriftung">@foreach (var e in Eintraege) { <div>@ChildContent(e)</div> }</div>
+        }
+    </div>
+}
+
+@code {
+    private readonly string id = "wk" + Guid.NewGuid().ToString("N")[..8];
+
+    [Parameter, EditorRequired] public IReadOnlyList<TEintrag> Eintraege { get; set; } = [];
+
+    /// <summary>Was in der Liste steht, für Vorleseprogramme und als Kurzhinweis, z. B. „Leitungen von Fußball“.</summary>
+    [Parameter, EditorRequired] public string Beschriftung { get; set; } = string.Empty;
+
+    /// <summary>Ein Eintrag: eine Textzeile, dazu höchstens eine zweite in <c>small</c>.</summary>
+    [Parameter, EditorRequired] public RenderFragment<TEintrag> ChildContent { get; set; } = default!;
+}

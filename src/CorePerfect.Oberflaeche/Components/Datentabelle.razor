@@ -150,7 +150,8 @@
                                         else
                                         {
                                             <span class="coreperfect-baum-name">
-                                                @for (var i = 0; i < z.Tiefe; i++) { <span class="coreperfect-baum-stufe" aria-hidden="true"></span> }
+                                                @for (var i = 0; i < z.Tiefe; i++) { <span class="@Klassen("coreperfect-baum-stufe", i == z.Tiefe - 1 ? "coreperfect-baum-ast" : null, z.Linien[i] ? "coreperfect-baum-weiter" : null)" aria-hidden="true"></span> }
+                                                @if (z.HatUnterebenen && z.Offen) { <span class="coreperfect-baum-stamm" aria-hidden="true"></span> }
                                                 @if (z.HatUnterebenen)
                                                 {
                                                     <button type="button" class="coreperfect-baum-knopf" disabled="@stand.Eingeschraenkt" aria-expanded="@(z.Offen ? "true" : "false")" aria-label="@T["Unterebenen von {0}", Zeilenname(z.Zeile)]" @onclick="() => UmschaltenAsync(z)"></button>
@@ -159,14 +160,17 @@
                                                 {
                                                     <span class="coreperfect-baum-knopf" aria-hidden="true"></span>
                                                 }
-                                                <span><span class="coreperfect-unsichtbar">@T["Ebene {0}:", z.Tiefe + 1] </span>@Zelle(s, z.Zeile)</span>
+                                                <span class="coreperfect-zweizeilig"><span class="coreperfect-unsichtbar">@T["Ebene {0}:", z.Tiefe + 1] </span>@Zelle(s, z.Zeile)</span>
                                             </span>
                                         }
                                     </th>
                                 }
                                 else
                                 {
-                                    <td @key="s" class="@Zellklasse(s)">@Zelle(s, z.Zeile)</td>
+                                    <td @key="s" class="@Zellklasse(s)">
+                                        @if (Ueber is null || s.ChildContent is not null) { @Zelle(s, z.Zeile) }
+                                        else { <span class="coreperfect-zweizeilig" title="@s.Anzeigetext(z.Zeile)">@Zelle(s, z.Zeile)</span> }
+                                    </td>
                                 }
                             }
                         </tr>

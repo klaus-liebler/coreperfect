@@ -136,7 +136,11 @@ public sealed class Tabellenstand
 }
 
 /// <summary>Zeile, wie die Tabelle sie zeigt. Kein Treffer heißt: Sie steht nur da, weil darunter einer ist.</summary>
-public sealed record Sichtzeile<TZeile>(TZeile Zeile, int Tiefe, bool Treffer, bool HatUnterebenen, bool Offen);
+public sealed record Sichtzeile<TZeile>(TZeile Zeile, int Tiefe, bool Treffer, bool HatUnterebenen, bool Offen)
+{
+    /// <summary>Baumlinien, eine Angabe je Stufe über der Zeile: Folgt weiter unten noch eine Zeile an derselben Linie?</summary>
+    public IReadOnlyList<bool> Linien { get; init; } = [];
+}
 
 /// <summary>Filterwert mit der Zahl der Zeilen, die er unter den übrigen Filtern brächte; leer, wenn die Datenbank filtert.</summary>
 public sealed record Filterangebot(string Wert, int? Anzahl);
@@ -210,7 +214,7 @@ public static class Tabellensicht
         var treffer = Treffer(zeilen, spalten, stand).Select(schluessel).ToHashSet();
         var sichtbar = new List<Sichtzeile<TZeile>>();
         Ebene(Guid.Empty, 0);
-        return sichtbar;
+        return MitLinien(sichtbar);
 
         void Ebene(Guid oben, int tiefe)
         {
@@ -234,6 +238,21 @@ public static class Tabellensicht
         }
 
         IEnumerable<Guid> Darunter(Guid id) => kinder[id].Select(schluessel).SelectMany(k => Darunter(k).Prepend(k));
+    }
+
+    /// <summary>Von unten nach oben: Eine Linie läuft weiter, solange unter derselben Oberebene noch eine sichtbare Zeile folgt.</summary>
+    private static List<Sichtzeile<TZeile>> MitLinien<TZeile>(List<Sichtzeile<TZeile>> zeilen)
+    {
+        var weiter = new bool[zeilen.Select(z => z.Tiefe).DefaultIfEmpty().Max() + 1];
+        for (var i = zeilen.Count - 1; i >= 0; i--)
+        {
+            var tiefe = zeilen[i].Tiefe;
+            zeilen[i] = zeilen[i] with { Linien = weiter[1..(tiefe + 1)] };
+            weiter[tiefe] = true;
+            Array.Clear(weiter, tiefe + 1, weiter.Length - tiefe - 1);
+        }
+
+        return zeilen;
     }
 
     /// <summary>Die gewählten Zeilen samt allem, was darunter hängt.</summary>

@@ -78,6 +78,7 @@ Anwendung ihn braucht (WK-1604).
 | WK-1009 | A | Export als CSV und Excel über genau die gefilterten oder angehakten Zeilen; jede Ausgabe mit Personendaten steht im Protokoll (WK-1204). | `Datentabelle`, `IAusgabeprotokoll`, `CorePerfect.Tabellen` |
 | WK-1010 | F | Import aus CSV und Excel mit Vorschau: Spaltenzuordnung mit Vorschlag, Fehler und Warnungen je Zeile, Dublettenprüfung. Er wirkt als ein Vorgang und lässt sich zurücknehmen, solange nichts daran hängt. | `CorePerfect.Tabellen` |
 | WK-1011 | F | Einträge mit Beginn und Ende bieten Kalender und Tabelle mit denselben Filtern; Kalender lassen sich abonnieren, der Link ist widerrufbar. | `Kalenderansicht` |
+| WK-1012 | A | Eine Zeile der Baumtabelle hat höchstens zwei Textzeilen (Klaus, 23.12.2026). Mehrere Angaben in einer Zelle zeigen die erste, die übrigen stehen hinter „+3“. Senkrechte und waagerechte Linien verbinden jede Zeile mit ihrer Oberebene. | `Datentabelle`, `Kurzliste` |
 
 ## 11. Abläufe, Automatik und Nachrichten
 
