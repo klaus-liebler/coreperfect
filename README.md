@@ -29,6 +29,7 @@ src/CorePerfect.Oberflaeche          Befehlsregister, Befehlssuche, Sprachwahl, 
 src/CorePerfect.Sicherheit           Baustein „Anmeldung“ (Identity, SAML, OIDC, TOTP, Passkeys, Seiten) und Webschutz (CSP, Rate-Limits)
 src/CorePerfect.Sicherheit.Daten     Anmeldekonto und Tabellen der Anmeldung (für die Datenbankschicht der Systeme)
 src/CorePerfect.Sprache              Mehrsprachigkeit ohne ASP.NET: Texte, PO-Dateien, Pluralregeln, Kultur, Prüfwerkzeug
+src/CorePerfect.Stimmgeheimnis       Geheime Abstimmung: verdeckte Unterschrift nach RFC 9474, Prüfcode (BouncyCastle.Cryptography)
 src/CorePerfect.Suche                fehlertolerante Suche in Listen, Datentreffern und Befehlen (ohne Abhängigkeiten)
 src/CorePerfect.Tabellen             CSV und Excel lesen, Spalten zuordnen, für Importe mit Vorschau (Paket ClosedXML)
 src/CorePerfect.Kalender             Schulferien aus Kalenderdateien, gesetzliche Feiertage je Bundesland, Ortszeit, Kalenderdateien schreiben (ohne Abhängigkeiten)
@@ -350,6 +351,23 @@ Meinungsbild oder „Wann passt es euch?“ (WK-1120), kein verbindlicher Beschl
 - **`Umfrageregeln`** prüft Entwurf und Antwort und sagt mit `Vorne`, was am besten passt; festlegen muss ein Mensch. Anonym geht erst ab fünf Gefragten; die Anwendung speichert
   dann getrennt, wer geantwortet hat und was, und gibt vor dem Ende nichts heraus.
 - **`<Umfrageliste>`** und **`<Umfrageblatt>`** (`CorePerfect.Oberflaeche.Components.Umfragen`) für zwei interaktive Seiten. Beide laden selbst, deshalb je Seite nur einer davon.
+
+### Geheim abstimmen (`CorePerfect.Stimmgeheimnis`)
+
+Getrennte Tabellen genügen nicht: Wer Vermerk und Stimme in einer Transaktion schreibt, verbindet sie über die Transaktionsnummer der Datenbank (WK-1121). Deshalb:
+
+1. Beim Eröffnen **`VerdeckteUnterschrift.Erzeugen()`**: ein Schlüsselpaar je Abstimmung. Den geheimen Teil nur verschlüsselt speichern und mit dem Ende löschen.
+2. **`<Geheimzettel>`** (`CorePerfect.Oberflaeche.Components.Abstimmungen`) würfelt auf dem Gerät eine Nummer und lässt sie verdeckt unterschreiben. `Unterschreiben` ist der Dienst der
+   Anwendung: Stimmrecht prüfen, höchstens einmal je Person, den verdeckten Wert und die Unterschrift merken und für denselben Wert wieder herausgeben (verlorene Antwort).
+   Danach alle Vermerke dieser Abstimmung in zufälliger Reihenfolge neu schreiben, damit keiner als der jüngste auffällt.
+3. Die Stimme schickt das Gerät ohne Cookie an `Adresse`. Der Endpunkt prüft **`VerdeckteUnterschrift.Gueltig`**, Auswahl und ob die Nummer neu ist, und schreibt weder Person noch
+   Internetadresse in Datenbank oder Log. Dieselbe Nummer noch einmal ist kein Fehler, zählt aber nicht. Im Webserver das Zugriffsprotokoll für diese Adresse abschalten.
+4. Am Ende zählen, Nummern und Stimmzettel getrennt und in zufälliger Reihenfolge neu schreiben, geheimen Schlüssel löschen. Es dürfen nie mehr Nummern als Berechtigungen sein.
+5. **`<Pruefcodeliste>`** zeigt Teilnehmenden `Pruefcode.Aus(nummer)` aller gezählten Stimmen; den eigenen sucht der Browser heraus.
+
+Was bleibt, sagt der Stimmzettel selbst: Wer den Server betreibt und währenddessen mitliest oder das Programm ändert, kann Personen erkennen. Eine Zertifizierung gibt es nicht.
+Der Browserteil (`wwwroot/lib/blindrsa`, eingecheckt) ist `@cloudflare/blindrsa-ts` 0.4.6 mit sjcl 1.0.9, gebündelt mit `esbuild --bundle --minify --format=esm` aus
+`export const verfahren = () => RSABSSA.SHA384.PSS.Deterministic()`.
 
 ## Zahlungsverkehr (`CorePerfect.Zahlungen`)
 

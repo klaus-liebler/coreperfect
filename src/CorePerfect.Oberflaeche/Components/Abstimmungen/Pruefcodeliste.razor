@@ -1,0 +1,40 @@
+@inject IJSRuntime Js
+@* Prüfcodes aller gezählten Stimmen nach dem Ende (WK-1121), nur für Teilnehmende und ohne die Stimme dahinter: Sonst ließe sich beweisen, wie jemand gestimmt hat. Welcher Code
+   der eigene ist, sucht der Browser; die Anwendung erfährt es nicht. *@
+<div class="coreperfect-pruefcodes" @ref="element">
+    <p data-teil="gefunden" hidden><span class="status ok">@T["Ihre Stimme ist mitgezählt."]</span> @T["Ihr Prüfcode steht in der Liste:"] <strong data-codes></strong></p>
+    <p data-teil="fehlt" class="hinweis" hidden>@T["Dieser Prüfcode fehlt in der Liste, bitte sofort bei der Leitung melden:"] <strong data-codes></strong></p>
+    <ul>
+        @foreach (var c in Codes.Order(StringComparer.Ordinal))
+        {
+            <li data-code="@c">@c</li>
+        }
+    </ul>
+</div>
+
+@code {
+    private ElementReference element;
+
+    [Parameter, EditorRequired] public IReadOnlyCollection<string> Codes { get; set; } = [];
+
+    /// <summary>Anfang der <see cref="Geheimzettel.Kennung"/>, der für alle Personen dieser Abstimmung gleich ist.</summary>
+    [Parameter, EditorRequired] public string Kennung { get; set; } = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            await using var modul = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/CorePerfect.Oberflaeche/stimmzettel.js");
+            await modul.InvokeVoidAsync("markieren", element, Kennung);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Seite schon geschlossen
+        }
+    }
+}

@@ -17,6 +17,8 @@
     <PackageVersion Include="QRCoder" Version="1.6.0" />
     <!-- CorePerfect.Tabellen (Excel lesen), wie in VhsPerfekt und SchulPerfekt -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- CorePerfect.Stimmgeheimnis (verdeckte Unterschrift, RFC 9474); im Browser das eingecheckte lib/blindrsa. Freigegeben am 23.12.2026 -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
   </ItemGroup>

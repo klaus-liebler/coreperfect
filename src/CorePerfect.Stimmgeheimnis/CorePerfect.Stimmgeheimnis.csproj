@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Geheim abstimmen mit verdeckter Unterschrift (RFC 9474). Eigenes Projekt, damit nur Anwendungen BouncyCastle mitnehmen, die es brauchen. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Stimmgeheimnis</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" />
+  </ItemGroup>
+
+</Project>

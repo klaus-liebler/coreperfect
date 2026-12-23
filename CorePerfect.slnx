@@ -16,6 +16,7 @@
     <Project Path="src/CorePerfect.Sicherheit.Daten/CorePerfect.Sicherheit.Daten.csproj" />
     <Project Path="src/CorePerfect.Sicherheit/CorePerfect.Sicherheit.csproj" />
     <Project Path="src/CorePerfect.Sprache/CorePerfect.Sprache.csproj" />
+    <Project Path="src/CorePerfect.Stimmgeheimnis/CorePerfect.Stimmgeheimnis.csproj" />
     <Project Path="src/CorePerfect.Suche/CorePerfect.Suche.csproj" />
     <Project Path="src/CorePerfect.Tabellen/CorePerfect.Tabellen.csproj" />
   </Folder>
@@ -35,6 +36,7 @@
     <Project Path="tests/CorePerfect.Ressourcen.Tests/CorePerfect.Ressourcen.Tests.csproj" />
     <Project Path="tests/CorePerfect.Sicherheit.Tests/CorePerfect.Sicherheit.Tests.csproj" />
     <Project Path="tests/CorePerfect.Sprache.Tests/CorePerfect.Sprache.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Stimmgeheimnis.Tests/CorePerfect.Stimmgeheimnis.Tests.csproj" />
     <Project Path="tests/CorePerfect.Suche.Tests/CorePerfect.Suche.Tests.csproj" />
     <Project Path="tests/CorePerfect.Tabellen.Tests/CorePerfect.Tabellen.Tests.csproj" />
   </Folder>

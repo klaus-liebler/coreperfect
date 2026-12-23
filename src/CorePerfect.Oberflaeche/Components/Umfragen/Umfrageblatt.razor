@@ -17,7 +17,13 @@
         {
             <section class="flaeche coreperfect-umfrage" @key="p.Id">
                 <h2>@(p.Ich ? T["Meine Antwort"] : T["Antwort für {0}", p.Name])</h2>
-                @if (k.Anonym && p.Beantwortet)
+                @if (d.Geheim is { } geheim)
+                {
+                    <Geheimzettel Kennung="@($"{k.Id:N}-{p.Id:N}")" Bezeichnung="@k.Titel" Optionen="d.Optionen.Select(o => new Zetteloption(o.Id, o.Text ?? string.Empty)).ToList()" Mindestens="@(k.Art == Umfrageart.Mehrfach ? 0 : 1)"
+                                  Hoechstens="@(k.Art == Umfrageart.Mehrfach ? d.Optionen.Count : 1)" Schluessel="geheim.Schluessel" Adresse="@geheim.Adresse" Unterschreiben="v => Quelle.StimmzettelAusgebenAsync(k.Id, p.Id, v)"
+                                  Ausgegeben="p.Beantwortet" MitPruefcode="false" Knopf="@T["Antwort senden"]" />
+                }
+                else if (k.Anonym && p.Beantwortet)
                 {
                     <p>@T["Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."]</p>
                 }

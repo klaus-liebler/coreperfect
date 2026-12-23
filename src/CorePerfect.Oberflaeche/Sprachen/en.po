@@ -390,6 +390,93 @@ msgstr "Restore"
 msgid "Das ließ sich nicht laden. Bitte höchstens {0} Dateien mit je höchstens {1} MB wählen."
 msgstr "This could not be loaded. Please choose at most {0} files of up to {1} MB each."
 
+#: Components/Abstimmungen/Geheimzettel.razor:6
+#, maschinell
+msgid "Der Stimmzettel wird vorbereitet …"
+msgstr "The ballot is being prepared …"
+
+#: Components/Abstimmungen/Geheimzettel.razor:16
+#, maschinell
+msgid "Jetzt geheim abgeben? Danach lässt sich nichts mehr ändern."
+msgstr "Cast your secret vote now? It cannot be changed afterwards."
+
+#: Components/Abstimmungen/Geheimzettel.razor:16
+#, maschinell
+msgid "Geheim abstimmen"
+msgstr "Vote secretly"
+
+#: Components/Abstimmungen/Geheimzettel.razor:17
+#, maschinell
+msgid "Der Server gibt Ihrem Gerät einen Stimmzettel, ohne dessen Nummer zu sehen. Ihre Stimme kommt danach ohne Anmeldung an. Bei Ihrem Namen steht in der Datenbank nur, dass Sie einen Stimmzettel bekommen haben."
+msgstr "The server gives your device a ballot without seeing its number. Your vote then arrives without being signed in. Next to your name, the database only records that you received a ballot."
+
+#: Components/Abstimmungen/Geheimzettel.razor:18
+#, maschinell
+msgid "Ganz ausschließen lässt es sich nicht:"
+msgstr "This cannot be ruled out completely:"
+
+#: Components/Abstimmungen/Geheimzettel.razor:18
+#, maschinell
+msgid "Wer den Server betreibt und währenddessen mitliest, die Daten laufend vergleicht oder das Programm verändert, könnte Sie erkennen, etwa an Uhrzeit und Internetadresse."
+msgstr "Whoever runs the server and reads along during the vote, keeps comparing the data or alters the program could identify you, for example by time and internet address."
+
+#: Components/Abstimmungen/Geheimzettel.razor:21
+#, maschinell
+msgid "Ihre Stimme ist gezählt."
+msgstr "Your vote has been counted."
+
+#: Components/Abstimmungen/Geheimzettel.razor:24
+#, maschinell
+msgid "Ihr Prüfcode:"
+msgstr "Your check code:"
+
+#: Components/Abstimmungen/Geheimzettel.razor:25
+#, maschinell
+msgid "Nach dem Ende finden Sie ihn in der Liste der Prüfcodes und wissen damit, dass Ihre Stimme mitgezählt wurde. Behalten Sie ihn für sich; dieses Gerät merkt ihn sich."
+msgstr "After the end you will find it in the list of check codes and know that your vote was counted. Keep it to yourself; this device remembers it."
+
+#: Components/Abstimmungen/Geheimzettel.razor:28
+#, maschinell
+msgid "Dieser Stimmzettel ist schon ausgegeben, an ein anderes Gerät oder einen anderen Browser. Abstimmen geht nur dort, und nur einmal."
+msgstr "This ballot has already been issued, to another device or another browser. You can only vote there, and only once."
+
+#: Components/Abstimmungen/Geheimzettel.razor:30
+#, maschinell
+msgid "Geheim abstimmen geht nur über eine verschlüsselte Verbindung (https)."
+msgstr "Secret voting only works over an encrypted connection (https)."
+
+#. {0} = Mindestens
+#. {1} = Hoechstens
+#: Components/Abstimmungen/Geheimzettel.razor:84
+#, csharp-format, maschinell
+msgid "Bitte {0} bis {1} Antworten ankreuzen."
+msgstr "Please tick {0} to {1} answers."
+
+#: Components/Abstimmungen/Geheimzettel.razor:84
+#, maschinell
+msgid "Bitte eine Antwort ankreuzen."
+msgstr "Please tick one answer."
+
+#: Components/Abstimmungen/Geheimzettel.razor:85
+#, maschinell
+msgid "Noch nicht bestätigt. Bitte die Verbindung prüfen und noch einmal abgeben; doppelt gezählt wird nichts."
+msgstr "Not confirmed yet. Please check your connection and submit again; nothing is counted twice."
+
+#: Components/Abstimmungen/Pruefcodeliste.razor:5
+#, maschinell
+msgid "Ihre Stimme ist mitgezählt."
+msgstr "Your vote was included in the count."
+
+#: Components/Abstimmungen/Pruefcodeliste.razor:5
+#, maschinell
+msgid "Ihr Prüfcode steht in der Liste:"
+msgstr "Your check code is in the list:"
+
+#: Components/Abstimmungen/Pruefcodeliste.razor:6
+#, maschinell
+msgid "Dieser Prüfcode fehlt in der Liste, bitte sofort bei der Leitung melden:"
+msgstr "This check code is missing from the list; please report it to the chair immediately:"
+
 #: Components/Abwesenheiten/Abwesenheitsformular.razor:6
 #, maschinell
 msgid "Wer ist nicht da?"
@@ -1224,8 +1311,8 @@ msgstr "Table"
 #. {0} = x.Ja
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
-#: Components/Datentabelle.razor:182
-#: Components/Umfragen/Umfrageblatt.razor:70
+#: Components/Datentabelle.razor:186
+#: Components/Umfragen/Umfrageblatt.razor:76
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} of {1}"
@@ -1330,19 +1417,19 @@ msgid "Sortieren; mit Umschalttaste als weitere Stufe"
 msgstr "Sort; hold Shift to add a level"
 
 #. {0} = Zeilenname(z.Zeile)
-#: Components/Datentabelle.razor:156
+#: Components/Datentabelle.razor:157
 #, csharp-format, maschinell
 msgid "Unterebenen von {0}"
 msgstr "Sublevels of {0}"
 
 #. {0} = z.Tiefe + 1
-#: Components/Datentabelle.razor:162
+#: Components/Datentabelle.razor:163
 #, csharp-format, maschinell
 msgid "Ebene {0}:"
 msgstr "Level {0}:"
 
 #. {0} = Math.Min(Weitere, Schritt)
-#: Components/Datentabelle.razor:182
+#: Components/Datentabelle.razor:186
 #, csharp-format, maschinell
 msgid "Weitere {0} anzeigen"
 msgstr "Show {0} more"
@@ -1697,7 +1784,7 @@ msgstr "Expected at year end"
 
 #: Components/Planung/Plantafel.razor:34
 #: Components/Planung/Plantafel.razor:35
-#: Components/Umfragen/Umfrageblatt.razor:57
+#: Components/Umfragen/Umfrageblatt.razor:63
 #, maschinell
 msgid "Ergebnis"
 msgstr "Result"
@@ -2181,37 +2268,38 @@ msgstr "My answer"
 msgid "Antwort für {0}"
 msgstr "Answer for {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:22
-#, maschinell
-msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
-msgstr "Thank you, the answer has been counted. It can no longer be linked to anyone and therefore cannot be changed."
-
-#: Components/Umfragen/Umfrageblatt.razor:49
-#, maschinell
-msgid "Antwort ändern"
-msgstr "Change answer"
-
-#: Components/Umfragen/Umfrageblatt.razor:49
+#: Components/Umfragen/Umfrageblatt.razor:24
+#: Components/Umfragen/Umfrageblatt.razor:55
 #, maschinell
 msgid "Antwort senden"
 msgstr "Send answer"
 
-#: Components/Umfragen/Umfrageblatt.razor:50
+#: Components/Umfragen/Umfrageblatt.razor:28
+#, maschinell
+msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
+msgstr "Thank you, the answer has been counted. It can no longer be linked to anyone and therefore cannot be changed."
+
+#: Components/Umfragen/Umfrageblatt.razor:55
+#, maschinell
+msgid "Antwort ändern"
+msgstr "Change answer"
+
+#: Components/Umfragen/Umfrageblatt.razor:56
 #, maschinell
 msgid "beantwortet"
 msgstr "answered"
 
-#: Components/Umfragen/Umfrageblatt.razor:57
+#: Components/Umfragen/Umfrageblatt.razor:63
 #, maschinell
 msgid "Zwischenstand"
 msgstr "Results so far"
 
-#: Components/Umfragen/Umfrageblatt.razor:68
+#: Components/Umfragen/Umfrageblatt.razor:74
 #, maschinell
 msgid "passt am besten"
 msgstr "suits best"
 
-#: Components/Umfragen/Umfrageblatt.razor:68
+#: Components/Umfragen/Umfrageblatt.razor:74
 #, maschinell
 msgid "liegt vorn"
 msgstr "in the lead"
@@ -2219,59 +2307,59 @@ msgstr "in the lead"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:70
+#: Components/Umfragen/Umfrageblatt.razor:76
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} yes, {1} if need be, {2} no"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:77
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "Set “{0}”? Everyone who was asked will be notified."
 
-#: Components/Umfragen/Umfrageblatt.razor:77
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "Set this date"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:89
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "Still missing: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:93
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "Close the survey now? After that nobody can answer any more."
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:93
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "Close now"
 
-#: Components/Umfragen/Umfrageblatt.razor:88
+#: Components/Umfragen/Umfrageblatt.razor:94
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "Remove the survey? Questions and answers will then no longer be visible to anyone."
 
-#: Components/Umfragen/Umfrageblatt.razor:88
+#: Components/Umfragen/Umfrageblatt.razor:94
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "Remove survey"
 
-#: Components/Umfragen/Umfrageblatt.razor:140
+#: Components/Umfragen/Umfrageblatt.razor:146
 #, maschinell
 msgid "ja"
 msgstr "yes"
 
-#: Components/Umfragen/Umfrageblatt.razor:140
+#: Components/Umfragen/Umfrageblatt.razor:146
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "if need be"
 
-#: Components/Umfragen/Umfrageblatt.razor:140
+#: Components/Umfragen/Umfrageblatt.razor:146
 #, maschinell
 msgid "nein"
 msgstr "no"

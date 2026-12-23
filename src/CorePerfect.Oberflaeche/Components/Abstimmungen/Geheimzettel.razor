@@ -1,0 +1,111 @@
+@implements IDisposable
+@inject IJSRuntime Js
+@* Geheimer Stimmzettel mit verdeckter Unterschrift (WK-1121, CorePerfect.Stimmgeheimnis). Interaktive Seite nötig. Bewusst ohne @bind und @onchange: Kreuze dürfen nie über die
+   angemeldete Verbindung laufen. Alles nach dem ersten Anzeigen macht stimmzettel.js; die Komponente mit @key an Abstimmung und Person binden. *@
+<div class="coreperfect-stimmzettel" @ref="element">
+    <p data-teil="warten">@T["Der Stimmzettel wird vorbereitet …"]</p>
+    <form data-teil="zettel" hidden>
+        <fieldset>
+            <legend>@Bezeichnung</legend>
+            @foreach (var o in Optionen)
+            {
+                <label class="auswahl" @key="o.Id"><input type="@(Hoechstens > 1 ? "checkbox" : "radio")" name="@($"stimme-{Kennung}")" data-option="@o.Id" data-allein="@(o.Allein ? "" : null)" autocomplete="off" /> <span>@o.Text</span></label>
+            }
+        </fieldset>
+        @ChildContent
+        <button type="submit" class="knopf" data-coreperfect-rueckfrage="@T["Jetzt geheim abgeben? Danach lässt sich nichts mehr ändern."]">@(Knopf ?? T["Geheim abstimmen"])</button>
+        <p class="fussnote">@T["Der Server gibt Ihrem Gerät einen Stimmzettel, ohne dessen Nummer zu sehen. Ihre Stimme kommt danach ohne Anmeldung an. Bei Ihrem Namen steht in der Datenbank nur, dass Sie einen Stimmzettel bekommen haben."]
+            <strong>@T["Ganz ausschließen lässt es sich nicht:"]</strong> @T["Wer den Server betreibt und währenddessen mitliest, die Daten laufend vergleicht oder das Programm verändert, könnte Sie erkennen, etwa an Uhrzeit und Internetadresse."]</p>
+    </form>
+    <div data-teil="fertig" hidden>
+        <p class="status ok">@T["Ihre Stimme ist gezählt."]</p>
+        @if (MitPruefcode)
+        {
+            <p>@T["Ihr Prüfcode:"] <strong class="coreperfect-pruefcode" data-pruefcode></strong></p>
+            <p class="fussnote">@T["Nach dem Ende finden Sie ihn in der Liste der Prüfcodes und wissen damit, dass Ihre Stimme mitgezählt wurde. Behalten Sie ihn für sich; dieses Gerät merkt ihn sich."]</p>
+        }
+    </div>
+    <p data-teil="anderswo" hidden>@T["Dieser Stimmzettel ist schon ausgegeben, an ein anderes Gerät oder einen anderen Browser. Abstimmen geht nur dort, und nur einmal."]</p>
+    <p data-teil="abgelehnt" hidden></p>
+    <p data-teil="unsicher" hidden>@T["Geheim abstimmen geht nur über eine verschlüsselte Verbindung (https)."]</p>
+    <p class="hinweis" role="alert" data-meldung></p>
+</div>
+
+@code {
+    private ElementReference element;
+    private DotNetObjectReference<Geheimzettel>? selbst;
+
+    /// <summary>Eindeutig für Abstimmung und Person, z. B. „{Abstimmung}-{Person}“; darunter merkt sich der Browser den Stimmzettel.</summary>
+    [Parameter, EditorRequired] public string Kennung { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public string Bezeichnung { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Zetteloption> Optionen { get; set; } = [];
+
+    [Parameter] public int Mindestens { get; set; } = 1;
+
+    [Parameter] public int Hoechstens { get; set; } = 1;
+
+    /// <summary>Öffentlicher Schlüssel der Abstimmung (SubjectPublicKeyInfo).</summary>
+    [Parameter, EditorRequired] public byte[] Schluessel { get; set; } = [];
+
+    /// <summary>Nimmt Stimmen ohne Anmeldung an, ohne führenden Schrägstrich: POST { nummer, unterschrift, optionen }, Ablehnung als 422 { text }.</summary>
+    [Parameter, EditorRequired] public string Adresse { get; set; } = string.Empty;
+
+    /// <summary>Unterschreibt den verdeckten Wert für diese Person, höchstens einen je Abstimmung; derselbe Wert bekommt dieselbe Unterschrift noch einmal.</summary>
+    [Parameter, EditorRequired] public Func<byte[], Task<byte[]>> Unterschreiben { get; set; } = default!;
+
+    /// <summary>Für diese Person ist schon ein Stimmzettel ausgegeben.</summary>
+    [Parameter] public bool Ausgegeben { get; set; }
+
+    /// <summary>Schon beim Anzeigen holen statt erst beim Abstimmen. Dann sagt der Zeitpunkt der Ausgabe nichts über die Stimme.</summary>
+    [Parameter] public bool Frueh { get; set; }
+
+    [Parameter] public bool MitPruefcode { get; set; } = true;
+
+    [Parameter] public string? Knopf { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        selbst = DotNetObjectReference.Create(this);
+        try
+        {
+            await using var modul = await Js.InvokeAsync<IJSObjectReference>("import", "./_content/CorePerfect.Oberflaeche/stimmzettel.js");
+            await modul.InvokeVoidAsync("starten", element, selbst, new
+            {
+                kennung = Kennung, schluessel = Convert.ToBase64String(Schluessel), adresse = Adresse, mindestens = Mindestens, hoechstens = Hoechstens, ausgegeben = Ausgegeben, frueh = Frueh,
+                wahl = (Hoechstens > 1 ? T["Bitte {0} bis {1} Antworten ankreuzen.", Mindestens, Hoechstens] : T["Bitte eine Antwort ankreuzen."]).ToString(),
+                netz = T["Noch nicht bestätigt. Bitte die Verbindung prüfen und noch einmal abgeben; doppelt gezählt wird nichts."].ToString(),
+            });
+        }
+        catch (JSDisconnectedException)
+        {
+            // Seite schon geschlossen
+        }
+    }
+
+    [JSInvokable("Unterschreiben")]
+    public async Task<Zettelantwort> UnterschreibenAsync(string verdeckt)
+    {
+        try
+        {
+            return new(Convert.ToBase64String(await Unterschreiben(Convert.FromBase64String(verdeckt))), null);
+        }
+        catch (FachlicherFehler f)
+        {
+            return new(null, f.Message);
+        }
+    }
+
+    public void Dispose() => selbst?.Dispose();
+
+    /// <summary>Antwort an den Browser: Unterschrift oder der Grund, warum es keine gibt.</summary>
+    public sealed record Zettelantwort(string? Unterschrift, string? Ablehnung);
+}

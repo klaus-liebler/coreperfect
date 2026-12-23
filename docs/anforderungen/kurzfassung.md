@@ -27,6 +27,7 @@ Ordner (WK-8nn bis WK-16nn), dazu `../sicherheit-und-betrieb/anforderungen.md` (
 - Jede Automatik schreibt ein Protokoll, Kritisches ist erst ein Vorschlag; Massenvorgänge und Importe mit Vorschau (WK-1101 bis WK-1103).
 - Alles, was das System verlässt, geht über den Postausgang; Demo und Test senden nichts an Dritte (WK-1104, WK-1105).
 - Beobachtung vor Ort geht vor Datenstand; Widersprüche zeigen, nie still auflösen (WK-1109).
+- Geheim heißt technisch getrennt: verdeckte Unterschrift, Stimme ohne Anmeldung, keine verräterischen Spuren in Datenbank und Log (WK-1121).
 
 **Datenschutz, Recht, KI**
 - Jede Spalte mit Personenbezug ist mit Schutzstufe, Auskunft und Löschregel verzeichnet, sonst schlägt ein Test fehl (WK-1201).

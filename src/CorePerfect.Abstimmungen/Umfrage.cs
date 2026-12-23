@@ -51,8 +51,13 @@ public sealed record Umfragezeile(Guid Id, string Titel, string Kreis, Umfragear
 /// <param name="Ergebnis">Leer, solange es nicht zu sehen ist; <paramref name="Hinweis"/> sagt, warum.</param>
 /// <param name="Offen">Wer noch nicht geantwortet hat; nur für die Leitung.</param>
 /// <param name="Festgelegt">Der Termin, für den sich die Leitung entschieden hat.</param>
+/// <param name="Geheim">Bei anonymen Umfragen: Antworten nur über den geheimen Stimmzettel (WK-1121). Ohne Angabe laufen sie über die angemeldete Verbindung.</param>
 public sealed record Umfrageansicht(Umfragezeile Kopf, string? Beschreibung, IReadOnlyList<Umfrageoption> Optionen, IReadOnlyList<Umfrageperson> Personen, IReadOnlyList<Umfragestand> Ergebnis, string? Hinweis,
-    IReadOnlyList<string> Offen, Guid? Festgelegt, bool Leiten);
+    IReadOnlyList<string> Offen, Guid? Festgelegt, bool Leiten, Geheimstimme? Geheim = null);
+
+/// <param name="Schluessel">Öffentlicher Schlüssel der Umfrage.</param>
+/// <param name="Adresse">Nimmt die Antworten ohne Anmeldung an.</param>
+public sealed record Geheimstimme(byte[] Schluessel, string Adresse);
 
 /// <param name="Kreise">Wen die Person fragen darf; leer = sie darf keine Umfrage anlegen.</param>
 public sealed record Umfragenuebersicht(IReadOnlyList<Umfragezeile> Zeilen, IReadOnlyList<Umfragekreis> Kreise);
@@ -71,6 +76,9 @@ public interface IUmfragequelle
 
     /// <summary>Antwort für sich oder ein Kind; nicht anonyme lassen sich bis zur Frist ändern.</summary>
     Task<NaechsteSchritte> UmfrageBeantwortenAsync(Guid id, Guid person, IReadOnlyDictionary<Guid, Umfragewahl> antworten, CancellationToken abbruch = default);
+
+    /// <summary>Unterschreibt bei einer anonymen Umfrage den verdeckten Wert für sich oder ein Kind, höchstens einen je Person (WK-1121). Nötig, sobald <see cref="Umfrageansicht.Geheim"/> gesetzt ist.</summary>
+    Task<byte[]> StimmzettelAusgebenAsync(Guid id, Guid person, byte[] verdeckt, CancellationToken abbruch = default) => throw new NotSupportedException();
 
     /// <summary>Vor der Frist beenden; bei der Terminfindung auch danach den Termin festlegen. Alle Gefragten erfahren den Termin.</summary>
     Task<NaechsteSchritte> UmfrageBeendenAsync(Guid id, Guid? termin, CancellationToken abbruch = default);

@@ -392,6 +392,93 @@ msgstr "Відновити"
 msgid "Das ließ sich nicht laden. Bitte höchstens {0} Dateien mit je höchstens {1} MB wählen."
 msgstr "Не вдалося завантажити. Виберіть не більше {0} файлів, кожен до {1} МБ."
 
+#: Components/Abstimmungen/Geheimzettel.razor:6
+#, maschinell
+msgid "Der Stimmzettel wird vorbereitet …"
+msgstr "Бюлетень готується …"
+
+#: Components/Abstimmungen/Geheimzettel.razor:16
+#, maschinell
+msgid "Jetzt geheim abgeben? Danach lässt sich nichts mehr ändern."
+msgstr "Проголосувати таємно зараз? Потім нічого не можна буде змінити."
+
+#: Components/Abstimmungen/Geheimzettel.razor:16
+#, maschinell
+msgid "Geheim abstimmen"
+msgstr "Проголосувати таємно"
+
+#: Components/Abstimmungen/Geheimzettel.razor:17
+#, maschinell
+msgid "Der Server gibt Ihrem Gerät einen Stimmzettel, ohne dessen Nummer zu sehen. Ihre Stimme kommt danach ohne Anmeldung an. Bei Ihrem Namen steht in der Datenbank nur, dass Sie einen Stimmzettel bekommen haben."
+msgstr "Сервер видає вашому пристрою бюлетень, не бачачи його номера. Потім ваш голос надходить без входу в систему. Біля вашого імені в базі даних записано лише те, що ви отримали бюлетень."
+
+#: Components/Abstimmungen/Geheimzettel.razor:18
+#, maschinell
+msgid "Ganz ausschließen lässt es sich nicht:"
+msgstr "Повністю виключити це не можна:"
+
+#: Components/Abstimmungen/Geheimzettel.razor:18
+#, maschinell
+msgid "Wer den Server betreibt und währenddessen mitliest, die Daten laufend vergleicht oder das Programm verändert, könnte Sie erkennen, etwa an Uhrzeit und Internetadresse."
+msgstr "Той, хто керує сервером і стежить під час голосування, постійно порівнює дані або змінює програму, міг би вас упізнати, наприклад за часом та інтернет-адресою."
+
+#: Components/Abstimmungen/Geheimzettel.razor:21
+#, maschinell
+msgid "Ihre Stimme ist gezählt."
+msgstr "Ваш голос зараховано."
+
+#: Components/Abstimmungen/Geheimzettel.razor:24
+#, maschinell
+msgid "Ihr Prüfcode:"
+msgstr "Ваш код перевірки:"
+
+#: Components/Abstimmungen/Geheimzettel.razor:25
+#, maschinell
+msgid "Nach dem Ende finden Sie ihn in der Liste der Prüfcodes und wissen damit, dass Ihre Stimme mitgezählt wurde. Behalten Sie ihn für sich; dieses Gerät merkt ihn sich."
+msgstr "Після завершення ви знайдете його у списку кодів перевірки й знатимете, що ваш голос враховано. Нікому його не показуйте; цей пристрій його запам’ятовує."
+
+#: Components/Abstimmungen/Geheimzettel.razor:28
+#, maschinell
+msgid "Dieser Stimmzettel ist schon ausgegeben, an ein anderes Gerät oder einen anderen Browser. Abstimmen geht nur dort, und nur einmal."
+msgstr "Цей бюлетень уже видано іншому пристрою або іншому браузеру. Проголосувати можна лише там і лише один раз."
+
+#: Components/Abstimmungen/Geheimzettel.razor:30
+#, maschinell
+msgid "Geheim abstimmen geht nur über eine verschlüsselte Verbindung (https)."
+msgstr "Таємне голосування можливе лише через зашифроване з’єднання (https)."
+
+#. {0} = Mindestens
+#. {1} = Hoechstens
+#: Components/Abstimmungen/Geheimzettel.razor:84
+#, csharp-format, maschinell
+msgid "Bitte {0} bis {1} Antworten ankreuzen."
+msgstr "Позначте від {0} до {1} відповідей."
+
+#: Components/Abstimmungen/Geheimzettel.razor:84
+#, maschinell
+msgid "Bitte eine Antwort ankreuzen."
+msgstr "Позначте одну відповідь."
+
+#: Components/Abstimmungen/Geheimzettel.razor:85
+#, maschinell
+msgid "Noch nicht bestätigt. Bitte die Verbindung prüfen und noch einmal abgeben; doppelt gezählt wird nichts."
+msgstr "Ще не підтверджено. Перевірте з’єднання та надішліть ще раз; двічі нічого не зарахується."
+
+#: Components/Abstimmungen/Pruefcodeliste.razor:5
+#, maschinell
+msgid "Ihre Stimme ist mitgezählt."
+msgstr "Ваш голос враховано."
+
+#: Components/Abstimmungen/Pruefcodeliste.razor:5
+#, maschinell
+msgid "Ihr Prüfcode steht in der Liste:"
+msgstr "Ваш код перевірки є у списку:"
+
+#: Components/Abstimmungen/Pruefcodeliste.razor:6
+#, maschinell
+msgid "Dieser Prüfcode fehlt in der Liste, bitte sofort bei der Leitung melden:"
+msgstr "Цього коду перевірки немає у списку, негайно повідомте керівництву:"
+
 #: Components/Abwesenheiten/Abwesenheitsformular.razor:6
 #, maschinell
 msgid "Wer ist nicht da?"
@@ -1228,8 +1315,8 @@ msgstr "Таблиця"
 #. {0} = x.Ja
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
-#: Components/Datentabelle.razor:182
-#: Components/Umfragen/Umfrageblatt.razor:70
+#: Components/Datentabelle.razor:186
+#: Components/Umfragen/Umfrageblatt.razor:76
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} з {1}"
@@ -1334,19 +1421,19 @@ msgid "Sortieren; mit Umschalttaste als weitere Stufe"
 msgstr "Сортувати; з клавішею Shift — додатковий рівень"
 
 #. {0} = Zeilenname(z.Zeile)
-#: Components/Datentabelle.razor:156
+#: Components/Datentabelle.razor:157
 #, csharp-format, maschinell
 msgid "Unterebenen von {0}"
 msgstr "Підрівні: {0}"
 
 #. {0} = z.Tiefe + 1
-#: Components/Datentabelle.razor:162
+#: Components/Datentabelle.razor:163
 #, csharp-format, maschinell
 msgid "Ebene {0}:"
 msgstr "Рівень {0}:"
 
 #. {0} = Math.Min(Weitere, Schritt)
-#: Components/Datentabelle.razor:182
+#: Components/Datentabelle.razor:186
 #, csharp-format, maschinell
 msgid "Weitere {0} anzeigen"
 msgstr "Показати ще {0}"
@@ -1702,7 +1789,7 @@ msgstr "Очікується на кінець року"
 
 #: Components/Planung/Plantafel.razor:34
 #: Components/Planung/Plantafel.razor:35
-#: Components/Umfragen/Umfrageblatt.razor:57
+#: Components/Umfragen/Umfrageblatt.razor:63
 #, maschinell
 msgid "Ergebnis"
 msgstr "Результат"
@@ -2190,37 +2277,38 @@ msgstr "Моя відповідь"
 msgid "Antwort für {0}"
 msgstr "Відповідь за {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:22
-#, maschinell
-msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
-msgstr "Дякуємо, відповідь зараховано. Її вже не можна пов’язати з кимось, тому й змінити не можна."
-
-#: Components/Umfragen/Umfrageblatt.razor:49
-#, maschinell
-msgid "Antwort ändern"
-msgstr "Змінити відповідь"
-
-#: Components/Umfragen/Umfrageblatt.razor:49
+#: Components/Umfragen/Umfrageblatt.razor:24
+#: Components/Umfragen/Umfrageblatt.razor:55
 #, maschinell
 msgid "Antwort senden"
 msgstr "Надіслати відповідь"
 
-#: Components/Umfragen/Umfrageblatt.razor:50
+#: Components/Umfragen/Umfrageblatt.razor:28
+#, maschinell
+msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
+msgstr "Дякуємо, відповідь зараховано. Її вже не можна пов’язати з кимось, тому й змінити не можна."
+
+#: Components/Umfragen/Umfrageblatt.razor:55
+#, maschinell
+msgid "Antwort ändern"
+msgstr "Змінити відповідь"
+
+#: Components/Umfragen/Umfrageblatt.razor:56
 #, maschinell
 msgid "beantwortet"
 msgstr "є відповідь"
 
-#: Components/Umfragen/Umfrageblatt.razor:57
+#: Components/Umfragen/Umfrageblatt.razor:63
 #, maschinell
 msgid "Zwischenstand"
 msgstr "Проміжний результат"
 
-#: Components/Umfragen/Umfrageblatt.razor:68
+#: Components/Umfragen/Umfrageblatt.razor:74
 #, maschinell
 msgid "passt am besten"
 msgstr "підходить найкраще"
 
-#: Components/Umfragen/Umfrageblatt.razor:68
+#: Components/Umfragen/Umfrageblatt.razor:74
 #, maschinell
 msgid "liegt vorn"
 msgstr "попереду"
@@ -2228,59 +2316,59 @@ msgstr "попереду"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:70
+#: Components/Umfragen/Umfrageblatt.razor:76
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} так, {1} за потреби, {2} ні"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:77
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "Визначити «{0}»? Усі опитані отримають повідомлення."
 
-#: Components/Umfragen/Umfrageblatt.razor:77
+#: Components/Umfragen/Umfrageblatt.razor:83
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "Визначити цю дату"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:89
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "Ще немає відповіді від: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:93
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "Завершити опитування зараз? Після цього ніхто не зможе відповісти."
 
-#: Components/Umfragen/Umfrageblatt.razor:87
+#: Components/Umfragen/Umfrageblatt.razor:93
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "Завершити зараз"
 
-#: Components/Umfragen/Umfrageblatt.razor:88
+#: Components/Umfragen/Umfrageblatt.razor:94
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "Видалити опитування? Тоді ніхто більше не побачить запитань і відповідей."
 
-#: Components/Umfragen/Umfrageblatt.razor:88
+#: Components/Umfragen/Umfrageblatt.razor:94
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "Видалити опитування"
 
-#: Components/Umfragen/Umfrageblatt.razor:140
+#: Components/Umfragen/Umfrageblatt.razor:146
 #, maschinell
 msgid "ja"
 msgstr "так"
 
-#: Components/Umfragen/Umfrageblatt.razor:140
+#: Components/Umfragen/Umfrageblatt.razor:146
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "за потреби"
 
-#: Components/Umfragen/Umfrageblatt.razor:140
+#: Components/Umfragen/Umfrageblatt.razor:146
 #, maschinell
 msgid "nein"
 msgstr "ні"
