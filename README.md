@@ -31,7 +31,7 @@ src/CorePerfect.Sicherheit.Daten     Anmeldekonto und Tabellen der Anmeldung (f�
 src/CorePerfect.Sprache              Mehrsprachigkeit ohne ASP.NET: Texte, PO-Dateien, Pluralregeln, Kultur, Prüfwerkzeug
 src/CorePerfect.Stimmgeheimnis       Geheime Abstimmung: verdeckte Unterschrift nach RFC 9474, Prüfcode (BouncyCastle.Cryptography)
 src/CorePerfect.Suche                fehlertolerante Suche in Listen, Datentreffern und Befehlen (ohne Abhängigkeiten)
-src/CorePerfect.Tabellen             CSV und Excel lesen, Spalten zuordnen, für Importe mit Vorschau (Paket ClosedXML)
+src/CorePerfect.Tabellen             CSV und Excel lesen, Spalten zuordnen, für Importe mit Vorschau; fremde Excel-Vorlagen füllen (Paket ClosedXML)
 src/CorePerfect.Kalender             Schulferien aus Kalenderdateien, gesetzliche Feiertage je Bundesland, Ortszeit, Kalenderdateien schreiben (ohne Abhängigkeiten)
 src/CorePerfect.Kataloge             Titeldaten gedruckter Noten und Texte aus dem Katalog der DNB, MARC 21 über SRU (nur CorePerfect.Suche)
 src/CorePerfect.Ressourcen           Regeln für Räume und Gegenstände: Belegung, Prüffristen, Mängelablauf, Merkmale (ohne Abhängigkeiten)
@@ -117,6 +117,14 @@ Die Alles-Suchen der Systeme blenden die Treffer von `BefehlsSuche.SuchenAsync` 
 var tabelle = Tabellenleser.Lesen(datei.Name, bytes);
 var felder = Zuordnung.Vorschlagen(tabelle.Spalten, bezeichnungen, Feld.Abteilung);   // letztes Argument: darf mehrfach vorkommen
 var geboren = Zuordnung.Datum(tabelle.Zeilen[0].Werte[3], heute);
+```
+
+`Excelvorlage` füllt ein Blatt einer fremden Vorlage und ändert sonst nichts daran: Blattschutz, Auswahllisten und Formate bleiben. Makros, überlange Dateien und
+unpassende Blätter werden abgelehnt, gesperrte oder verborgene Zellen nicht beschrieben. Amtliche Vorlagen lädt die Einrichtung hoch, sie gehören nicht ins Repository.
+
+```csharp
+var vorlage = Excelvorlage.Oeffnen(bytes, "Tabelle1");
+if (vorlage.Text("B", 19) == "Titel" && vorlage.Ausfuellbar("B", 21)) { datei = vorlage.Fuellen([new("B", 21, "=immer Text"), new("D", 21, null, 24)]); }
 ```
 
 ## Fehlertolerante Suche und Listenfilter
