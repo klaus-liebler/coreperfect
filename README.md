@@ -245,6 +245,7 @@ var datei = Kalenderausgabe.Erzeugen(new("-//Anwendung//Kalender//DE", "Mein Kal
 ```
 
 - **`Ortszeit`** (WK-809): Was es bei der Umstellung im März nicht gibt (02:30), rückt eine Stunde vor; was es im Oktober zweimal gibt, meint die Normalzeit.
+- **`Arbeitstage`** (WK-1503): Fristen in Arbeitstagen, Montag bis Freitag ohne landesweite Feiertage; der Ausgangstag zählt nicht mit.
 - **`Kalenderausgabe`** (WK-1503): Download und Abo nach RFC 5545, maskiert und nach 75 Oktetten gefaltet. Die Kennung eines Termins darf sich nie ändern,
   sonst steht er in abonnierten Kalendern doppelt. Abgesagtes mit `Abgesagt = true` stehen lassen statt weglassen. Formatierte Texte vorher in reinen Text wandeln.
 
