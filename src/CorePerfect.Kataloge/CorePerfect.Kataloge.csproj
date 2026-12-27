@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Titeldaten gedruckter Noten und Texte aus Bibliothekskatalogen (MARC 21 über SRU). Ruft nur ab, wenn das System es ausdrücklich einschaltet. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Kataloge</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CorePerfect.Suche\CorePerfect.Suche.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -161,7 +161,7 @@ Ergänzt Abschnitt 4 von [Sicherheit, Datenschutz und Betrieb](../sicherheit-und
 |---|---|---|---|
 | WK-1501 | A | Rechtliches, Landesrecht und Satzungen sind einstellbare Regeln mit Gültigkeit, nicht fest im Code. Ungeprüftes trägt „⚑ prüfen“; eine Entscheidung nennt die Regel, auf der sie beruht. | – |
 | WK-1502 | F | Fremdsysteme stehen hinter einer eigenen schmalen Schnittstelle mit austauschbaren Adaptern. Alle nötigen Schnittstellen sind von Anfang an benannt und zuerst als Mock da. Der Name eines Anbieters kommt im Fachcode nicht vor. | – |
-| WK-1503 | F | Offene Standards und amtliche Dateien (iCalendar, SEPA, camt) gehen vor fremden Diensten zur Laufzeit; Schulferien, Feiertage und Fristen in Arbeitstagen kommen überall aus demselben Baustein. | `CorePerfect.Kalender`, `CorePerfect.Zahlungen` |
+| WK-1503 | F | Offene Standards und amtliche Dateien (iCalendar, SEPA, camt) gehen vor fremden Diensten zur Laufzeit; Schulferien, Feiertage und Fristen in Arbeitstagen kommen überall aus demselben Baustein, Titeldaten von Noten und Büchern aus dem offenen Bibliothekskatalog. | `CorePerfect.Kalender`, `CorePerfect.Kataloge`, `CorePerfect.Zahlungen` |
 | WK-1504 | A | KI schlägt nur vor. Zulässigkeit, Beträge, Ranglisten, Losentscheide und Prüfregeln rechnet nachvollziehbarer Code. Cloud-KI erhält nur pseudonymisierte Daten ohne sensible Angaben. | – |
 | WK-1505 | F | Öffentliche Teile (Antrag, Anmeldung, Shop) lassen sich in fremde Websites einbetten. | – |
 | WK-1506 | E | Impressum und Datenschutzhinweis sind ohne Anmeldung auf jeder Seite erreichbar und in der Anwendung pflegbar. | – |

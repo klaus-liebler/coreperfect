@@ -33,6 +33,7 @@ src/CorePerfect.Stimmgeheimnis       Geheime Abstimmung: verdeckte Unterschrift 
 src/CorePerfect.Suche                fehlertolerante Suche in Listen, Datentreffern und Befehlen (ohne Abhängigkeiten)
 src/CorePerfect.Tabellen             CSV und Excel lesen, Spalten zuordnen, für Importe mit Vorschau (Paket ClosedXML)
 src/CorePerfect.Kalender             Schulferien aus Kalenderdateien, gesetzliche Feiertage je Bundesland, Ortszeit, Kalenderdateien schreiben (ohne Abhängigkeiten)
+src/CorePerfect.Kataloge             Titeldaten gedruckter Noten und Texte aus dem Katalog der DNB, MARC 21 über SRU (nur CorePerfect.Suche)
 src/CorePerfect.Ressourcen           Regeln für Räume und Gegenstände: Belegung, Prüffristen, Mängelablauf, Merkmale (ohne Abhängigkeiten)
 src/CorePerfect.Personen             doppelte Personen finden und zusammenführen, Rollen, Familie und Befugnisse, Pseudonyme (nur CorePerfect.Suche)
 src/CorePerfect.Ablauf               Freigabe mit Grund, nächste Schritte, Korrekturfrist (ohne Abhängigkeiten)
@@ -211,6 +212,19 @@ app.MapCorePerfectSprachen();            // POST /coreperfect/sprache, GET /core
 - Pflege: `dotnet run --project extern/coreperfect/werkzeuge/CorePerfect.Texte -- extrahieren src/System.Web` (danach `pruefen`, `stand`,
   `offen`/`einspielen` für Tabellen). Abdeckungstest im System: `Pruefung.Projekt(ordner, ["en", "es", "ar", "uk"])` ohne Fehler.
 - Pseudosprachen `qps` und `qps-rtl` in `Sprachen:Angeboten` (nur Entwicklung) zeigen unübersetzte Stellen und die Spiegelung.
+
+## Kataloge: Noten und Texte der Nationalbibliothek
+
+```csharp
+var katalog = new DnbKatalog(httpClient);   // Frist, Höchstgröße und einen allgemeinen Programmnamen stellt das System ein
+var treffer = await katalog.SuchenAsync(Katalogbestand.Noten, "Böhmischer Traum", urheber: null);
+```
+
+- Offene SRU-Schnittstelle der [DNB](https://www.dnb.de/EN/sru), ohne Anmeldung, höchstens 100 Datensätze je Abfrage, Titeldaten unter CC0. Übertragen werden nur die Suchwörter. **Nur mit ausdrücklicher Einstellung des
+  Systems** einschalten (WK-107), sonst einen Mock anbieten.
+- Drei Versuche, bis etwas passt: Wortanfänge, gekürzte Wörter („Bergsteigermarsch“ findet „Bergsteiger-Marsch“), ein Tippfehler in einem der Wörter. Geordnet wird mit `CorePerfect.Suche`.
+- `Marcleser` liest nur Gedrucktes; Tonaufnahmen und Dateien fallen weg. Personen fehlen oft, dann steht die wörtliche Angabe in `Verantwortlich`. Eine ISMN steht fast nie dabei.
+- Störungen kommen als `KatalogException`. Der Katalog ist eine Eingabehilfe: Die Eingabe von Hand muss immer gehen.
 
 ## Kalender: Schulferien und Feiertage
 
