@@ -260,6 +260,8 @@ Regeln ohne Datenbank; Tabellen, Rechte und Benachrichtigungen gehören ins Syst
 - **`Merkmalsregel`:** Ja/Nein, Auswahl, Zahl mit Einheit, Text. Ein Wert ist typisiert, nie kommagetrennter Text; unbekannt ist keine Absage.
 
 - **`Zustaendigkeit.Erste`:** erste besetzte Stufe vom Genauen zum Allgemeinen (Objekt, das Ganze, Bereich, Rolle); so bleibt keine Meldung liegen.
+- **`Bedarfsregeln.Pruefen`:** Sind alle Posten (Rollen, Stimmen, Aufgaben) mit denen besetzt, die zugesagt haben, und wer kann einspringen (WK-1124)? Mindest- und Wunschzahl je Posten,
+  Ersatzpersonen, Doppelrollen. Vorschläge verplanen niemanden doppelt und reißen am eigenen Posten keine Lücke.
 - **`Objektcode`, `Fotos`:** zufälliger Code fürs Etikett (`/o/{code}`); hochgeladene Fotos prüfen und Standort, Gerät und Anhängsel entfernen.
   `Fotos.Bereinigen` nimmt JPEG und PNG an, `Fotos.BildBereinigen` auch GIF und WebP; `null` heißt ablehnen, nie ungeprüft speichern. `Fotos.Erkennen` nennt
   Format und Maße nach dem Inhalt. Immer im Dienst aufrufen, nicht nur auf der Seite (WK-1210).
@@ -443,6 +445,10 @@ builder.Services.AddPostausgang<Postausgang>(nurScheinbar);   // Postausgang : I
   Mail: Die Anwendung bringt einen `IMailversand` mit (z. B. SMTP) und trägt `MailZustellung` ein; Umleitung im Testmodus und Antwortadresse gelten damit für
   jeden Anbieter. `Sendung.Html` und `Bilder` sind für gestaltete Mails.
 - **`ScheinbareZustellung`** übernimmt die Wege ohne echten Adapter: Nichts verlässt den Rechner.
+- **`Sofortantwort.Folge`** entscheidet über Antworten mit einem Klick (WK-1122): eintragen, nichts tun oder zurücknehmen. Die öffentliche Seite zeigt ein Formular mit
+  `data-coreperfect-sofort` und lädt `_content/CorePerfect.Oberflaeche/sofortantwort.js`; der GET ändert nie etwas, erst das Skript schickt ab. `Sendung.Aktionen` gibt Mitteilungen
+  Schaltflächen; der Service Worker findet sie unter `aktionen` (`titel`, `adresse`, `erledigt`) und schickt den POST selbst. Safari zeigt keine, dort führt `Link` auf dieselbe Seite.
+- **`Zustellwahlregel`**: welcher Weg nach der Wahl der Person gilt und wann auf eine Mitteilung doch eine Mail folgt (WK-1123).
 - **`<Postausgangstabelle Quelle="…" Betrieb="…" />`**: Suche, Filter und Sortierung in der Datenbank (`Postabfrage.Treffer`, `Ausschnitt`), ein Klick auf den Betreff
   zeigt die ganze Nachricht. Verweise mit Zugangscode sind dort gekürzt, damit niemand fremde Zugänge benutzt. Rechte prüft die Anwendung.
 

@@ -102,7 +102,10 @@ public sealed class WebPushZustellung(HttpClient http, VapidSchluessel vapid, Ti
         }
 
         var ziel = new Uri(geraet.Endpunkt);
-        var inhalt = JsonSerializer.SerializeToUtf8Bytes(new { titel = sendung.Betreff, text = sendung.Text, link = sendung.Link });
+        var inhalt = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            titel = sendung.Betreff, text = sendung.Text, link = sendung.Link, aktionen = sendung.Aktionen.Select(a => new { titel = a.Titel, adresse = a.Adresse, erledigt = a.Erledigt }),
+        });
         using var anfrage = new HttpRequestMessage(HttpMethod.Post, ziel)
         {
             Content = new ByteArrayContent(WebPush.Verschluesseln(inhalt, Base64Url.DecodeFromChars(geraet.P256dh), Base64Url.DecodeFromChars(geraet.Auth))),

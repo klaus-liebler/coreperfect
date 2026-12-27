@@ -52,7 +52,16 @@ public sealed record Sendung(Guid Id, Zustellweg Weg, string Betreff, string Tex
     public string? Html { get; init; }
 
     public IReadOnlyList<Mailbild> Bilder { get; init; } = [];
+
+    /// <summary>Schaltflächen einer Mitteilung. Safari zeigt keine; deshalb muss dasselbe auch hinter <see cref="Link"/> gehen.</summary>
+    public IReadOnlyList<Pushaktion> Aktionen { get; init; } = [];
 }
+
+/// <summary>Schaltfläche in einer Mitteilung, die ohne Öffnen der App antwortet (WK-1122).</summary>
+/// <param name="Titel">Beschriftung, z. B. „Zusagen“.</param>
+/// <param name="Adresse">Wohin der Service Worker die Antwort schickt (POST, Pfad ohne führenden Schrägstrich).</param>
+/// <param name="Erledigt">Text der Bestätigung, z. B. „Zugesagt“.</param>
+public sealed record Pushaktion(string Titel, string Adresse, string Erledigt);
 
 /// <summary>Ergebnis eines Versuchs. Mit <paramref name="EmpfaengerWeg"/> gibt es keinen weiteren; ein Gerät meldet die Anwendung dann ab.</summary>
 public sealed record Zustellergebnis(bool Erfolgreich, string? Bemerkung, bool EmpfaengerWeg = false);
