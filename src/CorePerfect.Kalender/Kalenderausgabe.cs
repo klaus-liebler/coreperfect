@@ -28,6 +28,9 @@ public sealed record Kalendertermin
     /// <summary>Abgesagtes bleibt im Abo stehen und wird als abgesagt gemeldet.</summary>
     public bool Abgesagt { get; init; }
 
+    /// <summary>Steht der Termin fest (<c>true</c>) oder ist er nur vorgemerkt (<c>false</c>)? Leer = keine Angabe. Abgesagt geht vor.</summary>
+    public bool? Fest { get; init; }
+
     public static Kalendertermin Um(string kennung, string titel, DateTimeOffset beginn, DateTimeOffset ende) => new(kennung, titel) { Beginn = beginn, Ende = ende };
 
     /// <param name="kennung">Bleibt über Änderungen gleich.</param>
@@ -87,9 +90,9 @@ public static class Kalenderausgabe
             Zeile(sb, "SUMMARY:" + Text(t.Titel));
             Wenn(sb, "LOCATION:", t.Ort);
             Wenn(sb, "DESCRIPTION:", t.Beschreibung);
-            if (t.Abgesagt)
+            if (t.Abgesagt || t.Fest is not null)
             {
-                Zeile(sb, "STATUS:CANCELLED");
+                Zeile(sb, "STATUS:" + (t.Abgesagt ? "CANCELLED" : t.Fest == true ? "CONFIRMED" : "TENTATIVE"));
             }
 
             Zeile(sb, "END:VEVENT");

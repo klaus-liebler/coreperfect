@@ -43,6 +43,18 @@ public class OrtszeitTests
         text.Split("\r\n").Count(z => z == "END:VCALENDAR").ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData(true, false, "CONFIRMED")]
+    [InlineData(false, false, "TENTATIVE")]
+    [InlineData(false, true, "CANCELLED")]
+    [InlineData(null, false, null)]
+    public void Kalenderausgabe_unterscheidet_feste_und_vorgemerkte_Termine(bool? fest, bool abgesagt, string? stand)
+    {
+        var text = Kalenderausgabe.Erzeugen(new("-//Test//DE", "Name", "Europe/Berlin", TimeSpan.FromHours(4)),
+            [Kalendertermin.Ganztaegig("1@test", "Turnier", new(2026, 12, 30), new(2026, 12, 30)) with { Fest = fest, Abgesagt = abgesagt }], Jetzt);
+        text.Split("\r\n").Where(z => z.StartsWith("STATUS:", StringComparison.Ordinal)).ShouldBe(stand is null ? [] : [$"STATUS:{stand}"]);
+    }
+
     [Fact]
     public void Kalenderausgabe_mit_Uhrzeit_in_UTC_und_vom_Ferienkalender_lesbar()
     {
