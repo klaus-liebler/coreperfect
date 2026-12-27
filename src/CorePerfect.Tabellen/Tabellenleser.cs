@@ -104,6 +104,13 @@ public static class Tabellenleser
     private static string Text(IXLCell zelle)
     {
         var wert = zelle.HasFormula ? zelle.CachedValue : zelle.Value;
+        // Reine Uhrzeiten und Dauern (3:45) stehen in Excel als Bruchteil eines Tages, ohne Datum
+        if (wert.IsTimeSpan || (wert.IsDateTime && wert.GetUnifiedNumber() < 1))
+        {
+            var dauer = TimeSpan.FromSeconds(Math.Round(wert.GetUnifiedNumber() * 86_400));
+            return string.Create(CultureInfo.InvariantCulture, $"{(int)dauer.TotalHours:00}:{dauer.Minutes:00}:{dauer.Seconds:00}");
+        }
+
         if (wert.IsDateTime)
         {
             var t = wert.GetDateTime();

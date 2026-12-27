@@ -67,6 +67,22 @@ public class TabellenTests
     }
 
     [Fact]
+    public void Excel_Dauern_und_Uhrzeiten_stehen_ohne_Datum_da()
+    {
+        using var mappe = new XLWorkbook();
+        var b = mappe.AddWorksheet("Stücke");
+        (b.Cell(1, 1).Value, b.Cell(1, 2).Value, b.Cell(1, 3).Value) = ("Dauer", "Beginn", "Lang");
+        b.Cell(2, 1).Value = 0.15625;   // 3:45 eingetippt
+        b.Cell(2, 1).Style.NumberFormat.Format = "h:mm";
+        b.Cell(2, 2).Value = new TimeSpan(0, 3, 45);
+        b.Cell(2, 3).Value = new TimeSpan(26, 0, 0);
+        b.Cell(2, 3).Style.NumberFormat.Format = "[h]:mm:ss";
+        using var strom = new MemoryStream();
+        mappe.SaveAs(strom);
+        Tabellenleser.Lesen("s.xlsx", strom.ToArray()).Zeilen.Single().Werte.ShouldBe(["03:45:00", "00:03:45", "26:00:00"]);
+    }
+
+    [Fact]
     public void Unlesbares_wird_verstaendlich_abgelehnt()
     {
         Should.Throw<Tabellenfehler>(() => Csv(" \n;;\n")).Message.ShouldBe("Die Datei ist leer.");
