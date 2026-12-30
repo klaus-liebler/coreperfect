@@ -164,70 +164,93 @@ msgstr "Це було дуже швидко. Зачекайте мить і на
 msgid "Dieses Formular wurde schon abgeschickt."
 msgstr "Цю форму вже надіслано."
 
-#: Components/Ablage/Dateiablage.razor:10
+#: Components/Ablage/Dateiablage.razor:11
+msgid "In allen Ordnern suchen, auch in den Dateien"
+msgstr "Шукати в усіх папках, також у файлах"
+
+#: Components/Ablage/Dateiablage.razor:12
+#: Components/Listenfilter.razor:4
+#, maschinell
+msgid "Suchen"
+msgstr "Пошук"
+
+#. {0} = f.Count
+#: Components/Ablage/Dateiablage.razor:17
+#, csharp-format
+msgid "Ein Treffer"
+msgid_plural "{0} Treffer"
+msgstr[0] "{0} збіг"
+msgstr[1] "{0} збіги"
+msgstr[2] "{0} збігів"
+
+#: Components/Ablage/Dateiablage.razor:21
+msgid "Suche schließen"
+msgstr "Закрити пошук"
+
+#: Components/Ablage/Dateiablage.razor:27
 #, maschinell
 msgid "Ordnerpfad"
 msgstr "Шлях до папки"
 
-#: Components/Ablage/Dateiablage.razor:12
+#: Components/Ablage/Dateiablage.razor:29
 #, maschinell
 msgid "Alle Ordner"
 msgstr "Усі папки"
 
-#: Components/Ablage/Dateiablage.razor:20
-#: Components/Ablage/Dateiablage.razor:68
+#: Components/Ablage/Dateiablage.razor:37
+#: Components/Ablage/Dateiablage.razor:85
 #, maschinell
 msgid "Dateien"
 msgstr "Файли"
 
 #. {0} = hier.Name
-#: Components/Ablage/Dateiablage.razor:20
+#: Components/Ablage/Dateiablage.razor:37
 #, csharp-format, maschinell
 msgid "Dateien ablegen in {0}"
 msgstr "Додати файли до {0}"
 
-#: Components/Ablage/Dateiablage.razor:21
+#: Components/Ablage/Dateiablage.razor:38
 #, maschinell
 msgid "Heißt eine Datei hier schon so, wird sie zur neuen Version; die alte bleibt erhalten."
 msgstr "Якщо тут уже є файл із такою назвою, ваш стане новою версією; стара збережеться."
 
 #. {0} = Ablageregeln.HoechstensBytes / 1024 / 1024
-#: Components/Ablage/Dateiablage.razor:23
+#: Components/Ablage/Dateiablage.razor:40
 #, csharp-format, maschinell
 msgid "Dateien auswählen (je höchstens {0} MB)"
 msgstr "Вибрати файли (до {0} МБ кожен)"
 
-#: Components/Ablage/Dateiablage.razor:26
+#: Components/Ablage/Dateiablage.razor:43
 #, maschinell
 msgid "Dateien werden übertragen …"
 msgstr "Файли передаються …"
 
-#: Components/Ablage/Dateiablage.razor:27
+#: Components/Ablage/Dateiablage.razor:44
 #, maschinell
 msgid "Ablegen"
 msgstr "Зберегти тут"
 
-#: Components/Ablage/Dateiablage.razor:32
-#: Components/Ablage/Dateiablage.razor:100
+#: Components/Ablage/Dateiablage.razor:49
+#: Components/Ablage/Dateiablage.razor:149
 #, maschinell
 msgid "Ordner"
 msgstr "Папка"
 
 #. {0} = hier.Name
-#: Components/Ablage/Dateiablage.razor:32
+#: Components/Ablage/Dateiablage.razor:49
 #, csharp-format, maschinell
 msgid "Neuer Ordner in {0}"
 msgstr "Нова папка в {0}"
 
-#: Components/Ablage/Dateiablage.razor:34
-#: Components/Ablage/Dateiablage.razor:70
-#: Components/Ablage/Dateiablage.razor:97
+#: Components/Ablage/Dateiablage.razor:51
+#: Components/Ablage/Dateiablage.razor:87
+#: Components/Ablage/Dateiablage.razor:146
 #: Components/Beziehungstabelle.razor:4
 #, maschinell
 msgid "Name"
 msgstr "Ім’я"
 
-#: Components/Ablage/Dateiablage.razor:36
+#: Components/Ablage/Dateiablage.razor:53
 #, maschinell
 msgid "Anlegen"
 msgstr "Створити"
@@ -235,37 +258,37 @@ msgstr "Створити"
 #. {0} = hier.Name
 #. {0} = z.Name
 #. {0} = g.Titel
-#: Components/Ablage/Dateiablage.razor:42
-#: Components/Ablage/Dateiablage.razor:80
+#: Components/Ablage/Dateiablage.razor:59
+#: Components/Ablage/Dateiablage.razor:97
 #: Components/Auswertungsbaukasten.razor:22
 #, csharp-format, maschinell
 msgid "Aktionen für {0}"
 msgstr "Дії для {0}"
 
-#: Components/Ablage/Dateiablage.razor:43
-#: Components/Ablage/Dateiablage.razor:95
+#: Components/Ablage/Dateiablage.razor:60
+#: Components/Ablage/Dateiablage.razor:144
 #, maschinell
 msgid "Ordner umbenennen"
 msgstr "Перейменувати папку"
 
 #. {0} = hier.Name
-#: Components/Ablage/Dateiablage.razor:44
+#: Components/Ablage/Dateiablage.razor:61
 #, csharp-format, maschinell
 msgid "Ordner „{0}“ entfernen? Das geht nur, wenn er leer ist."
 msgstr "Видалити папку «{0}»? Це можливо, лише якщо вона порожня."
 
-#: Components/Ablage/Dateiablage.razor:44
+#: Components/Ablage/Dateiablage.razor:61
 #, maschinell
 msgid "Ordner entfernen"
 msgstr "Видалити папку"
 
-#: Components/Ablage/Dateiablage.razor:49
+#: Components/Ablage/Dateiablage.razor:66
 #, maschinell
 msgid "Diesen Ordner sehen nur Personen, die hier auch ablegen dürfen."
 msgstr "Цю папку бачать лише ті, хто може додавати сюди файли."
 
 #. {0} = o.Dateien
-#: Components/Ablage/Dateiablage.razor:57
+#: Components/Ablage/Dateiablage.razor:74
 #, csharp-format, maschinell
 msgid "eine Datei"
 msgid_plural "{0} Dateien"
@@ -273,69 +296,77 @@ msgstr[0] "{0} файл"
 msgstr[1] "{0} файли"
 msgstr[2] "{0} файлів"
 
-#: Components/Ablage/Dateiablage.razor:57
+#: Components/Ablage/Dateiablage.razor:74
 #, maschinell
 msgid "vertraulich"
 msgstr "конфіденційно"
 
-#: Components/Ablage/Dateiablage.razor:64
+#: Components/Ablage/Dateiablage.razor:81
 #, maschinell
 msgid "Hier gibt es für Sie noch keinen Ordner."
 msgstr "Тут для вас ще немає папок."
 
-#: Components/Ablage/Dateiablage.razor:68
+#: Components/Ablage/Dateiablage.razor:85
 #, maschinell
 msgid "In diesem Ordner liegt noch nichts."
 msgstr "У цій папці ще нічого немає."
 
-#: Components/Ablage/Dateiablage.razor:68
+#: Components/Ablage/Dateiablage.razor:85
 #, maschinell
 msgid "Dateiname"
 msgstr "Назва файлу"
 
-#: Components/Ablage/Dateiablage.razor:71
+#: Components/Ablage/Dateiablage.razor:87
+msgid "nach außen freigegeben"
+msgstr "відкрито назовні"
+
+#: Components/Ablage/Dateiablage.razor:88
 #, maschinell
 msgid "Geändert"
 msgstr "Змінено"
 
-#: Components/Ablage/Dateiablage.razor:72
+#: Components/Ablage/Dateiablage.razor:89
 #: Components/Auswertungsbaukasten.razor:60
 #: Components/Rollentabelle.razor:15
 #, maschinell
 msgid "Von"
 msgstr "Від"
 
-#: Components/Ablage/Dateiablage.razor:73
+#: Components/Ablage/Dateiablage.razor:90
 #, maschinell
 msgid "Größe"
 msgstr "Розмір"
 
-#: Components/Ablage/Dateiablage.razor:74
+#: Components/Ablage/Dateiablage.razor:91
 #, maschinell
 msgid "Version"
 msgstr "Версія"
 
 #. {0} = z.Name
 #. {0} = v.Datei.Name
-#: Components/Ablage/Dateiablage.razor:75
-#: Components/Ablage/Dateiablage.razor:110
+#: Components/Ablage/Dateiablage.razor:92
+#: Components/Ablage/Dateiablage.razor:159
 #, csharp-format, maschinell
 msgid "Versionen von {0}"
 msgstr "Версії {0}"
 
-#: Components/Ablage/Dateiablage.razor:81
-#: Components/Ablage/Dateiablage.razor:95
+#: Components/Ablage/Dateiablage.razor:98
+#: Components/Ablage/Dateiablage.razor:144
 #, maschinell
 msgid "Umbenennen oder verschieben"
 msgstr "Перейменувати або перемістити"
 
-#: Components/Ablage/Dateiablage.razor:82
+#: Components/Ablage/Dateiablage.razor:99
+msgid "Link nach außen"
+msgstr "Зовнішнє посилання"
+
+#: Components/Ablage/Dateiablage.razor:100
 #, maschinell
 msgid "In den Papierkorb"
 msgstr "До кошика"
 
 #. {0} = d.ImPapierkorb
-#: Components/Ablage/Dateiablage.razor:90
+#: Components/Ablage/Dateiablage.razor:108
 #, csharp-format, maschinell
 msgid "Papierkorb: eine Datei"
 msgid_plural "Papierkorb: {0} Dateien"
@@ -343,7 +374,65 @@ msgstr[0] "Кошик: {0} файл"
 msgstr[1] "Кошик: {0} файли"
 msgstr[2] "Кошик: {0} файлів"
 
-#: Components/Ablage/Dateiablage.razor:104
+#. {0} = Ablageregeln.Groesse(platz.Belegt)
+#. {1} = Ablageregeln.Groesse(platz.Grenze)
+#: Components/Ablage/Dateiablage.razor:113
+#, csharp-format
+msgid "{0} von {1} belegt"
+msgstr "Зайнято {0} з {1}"
+
+#. {0} = g.Datei.Name
+#: Components/Ablage/Dateiablage.razor:117
+#, csharp-format
+msgid "{0} nach außen freigeben"
+msgstr "Відкрити {0} назовні"
+
+#: Components/Ablage/Dateiablage.razor:117
+msgid "Wer den Link hat, öffnet ohne Anmeldung immer die neueste Version dieser Datei. Bitte keine Listen mit Namen oder Adressen freigeben."
+msgstr "Кожен, хто має посилання, відкриває найновішу версію цього файлу без входу. Будь ласка, не відкривайте списки з іменами чи адресами."
+
+#: Components/Ablage/Dateiablage.razor:120
+msgid "Link zum Weitergeben, er wird nur jetzt angezeigt"
+msgstr "Посилання для передачі, показується лише зараз"
+
+#: Components/Ablage/Dateiablage.razor:125
+msgid "Gültig bis"
+msgstr "Дійсне до"
+
+#: Components/Ablage/Dateiablage.razor:126
+msgid "Link erzeugen"
+msgstr "Створити посилання"
+
+#: Components/Ablage/Dateiablage.razor:131
+msgid "Gültige Links"
+msgstr "Дійсні посилання"
+
+#. {0} = l.Bis.ToString("d")
+#: Components/Ablage/Dateiablage.razor:135
+#, csharp-format
+msgid "gültig bis {0}"
+msgstr "дійсне до {0}"
+
+#. {0} = l.Abrufe
+#: Components/Ablage/Dateiablage.razor:135
+#, csharp-format
+msgid "einmal geöffnet"
+msgid_plural "{0}-mal geöffnet"
+msgstr[0] "відкрито {0} раз"
+msgstr[1] "відкрито {0} рази"
+msgstr[2] "відкрито {0} разів"
+
+#. {0} = l.Bis.ToString("d")
+#: Components/Ablage/Dateiablage.razor:136
+#, csharp-format
+msgid "Link bis {0} widerrufen"
+msgstr "Відкликати посилання, дійсне до {0}"
+
+#: Components/Ablage/Dateiablage.razor:136
+msgid "Widerrufen"
+msgstr "Відкликати"
+
+#: Components/Ablage/Dateiablage.razor:153
 #: Components/Auswertungsbaukasten.razor:126
 #: Components/Auswertungsbaukasten.razor:132
 #: Components/Mangelliste.razor:39
@@ -352,42 +441,42 @@ msgid "Speichern"
 msgstr "Зберегти"
 
 #. {0} = n.Nummer
-#: Components/Ablage/Dateiablage.razor:112
+#: Components/Ablage/Dateiablage.razor:161
 #, csharp-format, maschinell
 msgid "Version {0}"
 msgstr "Версія {0}"
 
-#: Components/Ablage/Dateiablage.razor:118
+#: Components/Ablage/Dateiablage.razor:167
 #, maschinell
 msgid "Papierkorb"
 msgstr "Кошик"
 
 #. {0} = Ablageregeln.PapierkorbTage
-#: Components/Ablage/Dateiablage.razor:118
+#: Components/Ablage/Dateiablage.razor:167
 #, csharp-format, maschinell
 msgid "Gelöschtes lässt sich {0} Tage lang zurückholen, danach ist es endgültig weg."
 msgstr "Видалене можна відновити протягом {0} днів, потім воно зникає назавжди."
 
 #. {0} = Ort(Ablageregeln.EndgueltigAb(z.GeloeschtAm!.Value)).ToString("d")
-#: Components/Ablage/Dateiablage.razor:122
+#: Components/Ablage/Dateiablage.razor:171
 #, csharp-format, maschinell
 msgid "endgültig weg ab {0}"
 msgstr "зникне назавжди {0}"
 
 #. {0} = z.Name
-#: Components/Ablage/Dateiablage.razor:123
+#: Components/Ablage/Dateiablage.razor:172
 #, csharp-format, maschinell
 msgid "{0} wiederherstellen"
 msgstr "Відновити {0}"
 
-#: Components/Ablage/Dateiablage.razor:123
+#: Components/Ablage/Dateiablage.razor:172
 #, maschinell
 msgid "Wiederherstellen"
 msgstr "Відновити"
 
 #. {0} = Ablageregeln.HoechstensDateien
 #. {1} = Ablageregeln.HoechstensBytes / 1024 / 1024
-#: Components/Ablage/Dateiablage.razor:194
+#: Components/Ablage/Dateiablage.razor:257
 #, csharp-format, maschinell
 msgid "Das ließ sich nicht laden. Bitte höchstens {0} Dateien mit je höchstens {1} MB wählen."
 msgstr "Не вдалося завантажити. Виберіть не більше {0} файлів, кожен до {1} МБ."
@@ -1564,11 +1653,6 @@ msgstr "скасовано"
 #, maschinell
 msgid "angefragt"
 msgstr "запитано"
-
-#: Components/Listenfilter.razor:4
-#, maschinell
-msgid "Suchen"
-msgstr "Пошук"
 
 #: Components/Listenfilter.razor:8
 #, maschinell

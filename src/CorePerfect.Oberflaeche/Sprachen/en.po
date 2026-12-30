@@ -164,70 +164,92 @@ msgstr "That was very quick. Please wait a moment and send again."
 msgid "Dieses Formular wurde schon abgeschickt."
 msgstr "This form has already been sent."
 
-#: Components/Ablage/Dateiablage.razor:10
+#: Components/Ablage/Dateiablage.razor:11
+msgid "In allen Ordnern suchen, auch in den Dateien"
+msgstr "Search all folders, including file contents"
+
+#: Components/Ablage/Dateiablage.razor:12
+#: Components/Listenfilter.razor:4
+#, maschinell
+msgid "Suchen"
+msgstr "Search"
+
+#. {0} = f.Count
+#: Components/Ablage/Dateiablage.razor:17
+#, csharp-format
+msgid "Ein Treffer"
+msgid_plural "{0} Treffer"
+msgstr[0] "One result"
+msgstr[1] "{0} results"
+
+#: Components/Ablage/Dateiablage.razor:21
+msgid "Suche schließen"
+msgstr "Close search"
+
+#: Components/Ablage/Dateiablage.razor:27
 #, maschinell
 msgid "Ordnerpfad"
 msgstr "Folder path"
 
-#: Components/Ablage/Dateiablage.razor:12
+#: Components/Ablage/Dateiablage.razor:29
 #, maschinell
 msgid "Alle Ordner"
 msgstr "All folders"
 
-#: Components/Ablage/Dateiablage.razor:20
-#: Components/Ablage/Dateiablage.razor:68
+#: Components/Ablage/Dateiablage.razor:37
+#: Components/Ablage/Dateiablage.razor:85
 #, maschinell
 msgid "Dateien"
 msgstr "Files"
 
 #. {0} = hier.Name
-#: Components/Ablage/Dateiablage.razor:20
+#: Components/Ablage/Dateiablage.razor:37
 #, csharp-format, maschinell
 msgid "Dateien ablegen in {0}"
 msgstr "Add files to {0}"
 
-#: Components/Ablage/Dateiablage.razor:21
+#: Components/Ablage/Dateiablage.razor:38
 #, maschinell
 msgid "Heißt eine Datei hier schon so, wird sie zur neuen Version; die alte bleibt erhalten."
 msgstr "If a file with this name already exists here, yours becomes the new version; the old one is kept."
 
 #. {0} = Ablageregeln.HoechstensBytes / 1024 / 1024
-#: Components/Ablage/Dateiablage.razor:23
+#: Components/Ablage/Dateiablage.razor:40
 #, csharp-format, maschinell
 msgid "Dateien auswählen (je höchstens {0} MB)"
 msgstr "Choose files (up to {0} MB each)"
 
-#: Components/Ablage/Dateiablage.razor:26
+#: Components/Ablage/Dateiablage.razor:43
 #, maschinell
 msgid "Dateien werden übertragen …"
 msgstr "Transferring files …"
 
-#: Components/Ablage/Dateiablage.razor:27
+#: Components/Ablage/Dateiablage.razor:44
 #, maschinell
 msgid "Ablegen"
 msgstr "Save here"
 
-#: Components/Ablage/Dateiablage.razor:32
-#: Components/Ablage/Dateiablage.razor:100
+#: Components/Ablage/Dateiablage.razor:49
+#: Components/Ablage/Dateiablage.razor:149
 #, maschinell
 msgid "Ordner"
 msgstr "Folder"
 
 #. {0} = hier.Name
-#: Components/Ablage/Dateiablage.razor:32
+#: Components/Ablage/Dateiablage.razor:49
 #, csharp-format, maschinell
 msgid "Neuer Ordner in {0}"
 msgstr "New folder in {0}"
 
-#: Components/Ablage/Dateiablage.razor:34
-#: Components/Ablage/Dateiablage.razor:70
-#: Components/Ablage/Dateiablage.razor:97
+#: Components/Ablage/Dateiablage.razor:51
+#: Components/Ablage/Dateiablage.razor:87
+#: Components/Ablage/Dateiablage.razor:146
 #: Components/Beziehungstabelle.razor:4
 #, maschinell
 msgid "Name"
 msgstr "Name"
 
-#: Components/Ablage/Dateiablage.razor:36
+#: Components/Ablage/Dateiablage.razor:53
 #, maschinell
 msgid "Anlegen"
 msgstr "Create"
@@ -235,113 +257,178 @@ msgstr "Create"
 #. {0} = hier.Name
 #. {0} = z.Name
 #. {0} = g.Titel
-#: Components/Ablage/Dateiablage.razor:42
-#: Components/Ablage/Dateiablage.razor:80
+#: Components/Ablage/Dateiablage.razor:59
+#: Components/Ablage/Dateiablage.razor:97
 #: Components/Auswertungsbaukasten.razor:22
 #, csharp-format, maschinell
 msgid "Aktionen für {0}"
 msgstr "Actions for {0}"
 
-#: Components/Ablage/Dateiablage.razor:43
-#: Components/Ablage/Dateiablage.razor:95
+#: Components/Ablage/Dateiablage.razor:60
+#: Components/Ablage/Dateiablage.razor:144
 #, maschinell
 msgid "Ordner umbenennen"
 msgstr "Rename folder"
 
 #. {0} = hier.Name
-#: Components/Ablage/Dateiablage.razor:44
+#: Components/Ablage/Dateiablage.razor:61
 #, csharp-format, maschinell
 msgid "Ordner „{0}“ entfernen? Das geht nur, wenn er leer ist."
 msgstr "Remove folder “{0}”? This only works if it is empty."
 
-#: Components/Ablage/Dateiablage.razor:44
+#: Components/Ablage/Dateiablage.razor:61
 #, maschinell
 msgid "Ordner entfernen"
 msgstr "Remove folder"
 
-#: Components/Ablage/Dateiablage.razor:49
+#: Components/Ablage/Dateiablage.razor:66
 #, maschinell
 msgid "Diesen Ordner sehen nur Personen, die hier auch ablegen dürfen."
 msgstr "Only people who may add files here can see this folder."
 
 #. {0} = o.Dateien
-#: Components/Ablage/Dateiablage.razor:57
+#: Components/Ablage/Dateiablage.razor:74
 #, csharp-format, maschinell
 msgid "eine Datei"
 msgid_plural "{0} Dateien"
 msgstr[0] "one file"
 msgstr[1] "{0} files"
 
-#: Components/Ablage/Dateiablage.razor:57
+#: Components/Ablage/Dateiablage.razor:74
 #, maschinell
 msgid "vertraulich"
 msgstr "confidential"
 
-#: Components/Ablage/Dateiablage.razor:64
+#: Components/Ablage/Dateiablage.razor:81
 #, maschinell
 msgid "Hier gibt es für Sie noch keinen Ordner."
 msgstr "There is no folder for you here yet."
 
-#: Components/Ablage/Dateiablage.razor:68
+#: Components/Ablage/Dateiablage.razor:85
 #, maschinell
 msgid "In diesem Ordner liegt noch nichts."
 msgstr "This folder is still empty."
 
-#: Components/Ablage/Dateiablage.razor:68
+#: Components/Ablage/Dateiablage.razor:85
 #, maschinell
 msgid "Dateiname"
 msgstr "File name"
 
-#: Components/Ablage/Dateiablage.razor:71
+#: Components/Ablage/Dateiablage.razor:87
+msgid "nach außen freigegeben"
+msgstr "shared externally"
+
+#: Components/Ablage/Dateiablage.razor:88
 #, maschinell
 msgid "Geändert"
 msgstr "Changed"
 
-#: Components/Ablage/Dateiablage.razor:72
+#: Components/Ablage/Dateiablage.razor:89
 #: Components/Auswertungsbaukasten.razor:60
 #: Components/Rollentabelle.razor:15
 #, maschinell
 msgid "Von"
 msgstr "From"
 
-#: Components/Ablage/Dateiablage.razor:73
+#: Components/Ablage/Dateiablage.razor:90
 #, maschinell
 msgid "Größe"
 msgstr "Size"
 
-#: Components/Ablage/Dateiablage.razor:74
+#: Components/Ablage/Dateiablage.razor:91
 #, maschinell
 msgid "Version"
 msgstr "Version"
 
 #. {0} = z.Name
 #. {0} = v.Datei.Name
-#: Components/Ablage/Dateiablage.razor:75
-#: Components/Ablage/Dateiablage.razor:110
+#: Components/Ablage/Dateiablage.razor:92
+#: Components/Ablage/Dateiablage.razor:159
 #, csharp-format, maschinell
 msgid "Versionen von {0}"
 msgstr "Versions of {0}"
 
-#: Components/Ablage/Dateiablage.razor:81
-#: Components/Ablage/Dateiablage.razor:95
+#: Components/Ablage/Dateiablage.razor:98
+#: Components/Ablage/Dateiablage.razor:144
 #, maschinell
 msgid "Umbenennen oder verschieben"
 msgstr "Rename or move"
 
-#: Components/Ablage/Dateiablage.razor:82
+#: Components/Ablage/Dateiablage.razor:99
+msgid "Link nach außen"
+msgstr "External link"
+
+#: Components/Ablage/Dateiablage.razor:100
 #, maschinell
 msgid "In den Papierkorb"
 msgstr "Move to trash"
 
 #. {0} = d.ImPapierkorb
-#: Components/Ablage/Dateiablage.razor:90
+#: Components/Ablage/Dateiablage.razor:108
 #, csharp-format, maschinell
 msgid "Papierkorb: eine Datei"
 msgid_plural "Papierkorb: {0} Dateien"
 msgstr[0] "Trash: one file"
 msgstr[1] "Trash: {0} files"
 
-#: Components/Ablage/Dateiablage.razor:104
+#. {0} = Ablageregeln.Groesse(platz.Belegt)
+#. {1} = Ablageregeln.Groesse(platz.Grenze)
+#: Components/Ablage/Dateiablage.razor:113
+#, csharp-format
+msgid "{0} von {1} belegt"
+msgstr "{0} of {1} used"
+
+#. {0} = g.Datei.Name
+#: Components/Ablage/Dateiablage.razor:117
+#, csharp-format
+msgid "{0} nach außen freigeben"
+msgstr "Share {0} externally"
+
+#: Components/Ablage/Dateiablage.razor:117
+msgid "Wer den Link hat, öffnet ohne Anmeldung immer die neueste Version dieser Datei. Bitte keine Listen mit Namen oder Adressen freigeben."
+msgstr "Anyone with the link can always open the latest version of this file without signing in. Please do not share lists with names or addresses."
+
+#: Components/Ablage/Dateiablage.razor:120
+msgid "Link zum Weitergeben, er wird nur jetzt angezeigt"
+msgstr "Link to share, shown only now"
+
+#: Components/Ablage/Dateiablage.razor:125
+msgid "Gültig bis"
+msgstr "Valid until"
+
+#: Components/Ablage/Dateiablage.razor:126
+msgid "Link erzeugen"
+msgstr "Create link"
+
+#: Components/Ablage/Dateiablage.razor:131
+msgid "Gültige Links"
+msgstr "Valid links"
+
+#. {0} = l.Bis.ToString("d")
+#: Components/Ablage/Dateiablage.razor:135
+#, csharp-format
+msgid "gültig bis {0}"
+msgstr "valid until {0}"
+
+#. {0} = l.Abrufe
+#: Components/Ablage/Dateiablage.razor:135
+#, csharp-format
+msgid "einmal geöffnet"
+msgid_plural "{0}-mal geöffnet"
+msgstr[0] "opened once"
+msgstr[1] "opened {0} times"
+
+#. {0} = l.Bis.ToString("d")
+#: Components/Ablage/Dateiablage.razor:136
+#, csharp-format
+msgid "Link bis {0} widerrufen"
+msgstr "Revoke link valid until {0}"
+
+#: Components/Ablage/Dateiablage.razor:136
+msgid "Widerrufen"
+msgstr "Revoke"
+
+#: Components/Ablage/Dateiablage.razor:153
 #: Components/Auswertungsbaukasten.razor:126
 #: Components/Auswertungsbaukasten.razor:132
 #: Components/Mangelliste.razor:39
@@ -350,42 +437,42 @@ msgid "Speichern"
 msgstr "Save"
 
 #. {0} = n.Nummer
-#: Components/Ablage/Dateiablage.razor:112
+#: Components/Ablage/Dateiablage.razor:161
 #, csharp-format, maschinell
 msgid "Version {0}"
 msgstr "Version {0}"
 
-#: Components/Ablage/Dateiablage.razor:118
+#: Components/Ablage/Dateiablage.razor:167
 #, maschinell
 msgid "Papierkorb"
 msgstr "Trash"
 
 #. {0} = Ablageregeln.PapierkorbTage
-#: Components/Ablage/Dateiablage.razor:118
+#: Components/Ablage/Dateiablage.razor:167
 #, csharp-format, maschinell
 msgid "Gelöschtes lässt sich {0} Tage lang zurückholen, danach ist es endgültig weg."
 msgstr "Deleted files can be restored for {0} days, after that they are gone for good."
 
 #. {0} = Ort(Ablageregeln.EndgueltigAb(z.GeloeschtAm!.Value)).ToString("d")
-#: Components/Ablage/Dateiablage.razor:122
+#: Components/Ablage/Dateiablage.razor:171
 #, csharp-format, maschinell
 msgid "endgültig weg ab {0}"
 msgstr "gone for good from {0}"
 
 #. {0} = z.Name
-#: Components/Ablage/Dateiablage.razor:123
+#: Components/Ablage/Dateiablage.razor:172
 #, csharp-format, maschinell
 msgid "{0} wiederherstellen"
 msgstr "Restore {0}"
 
-#: Components/Ablage/Dateiablage.razor:123
+#: Components/Ablage/Dateiablage.razor:172
 #, maschinell
 msgid "Wiederherstellen"
 msgstr "Restore"
 
 #. {0} = Ablageregeln.HoechstensDateien
 #. {1} = Ablageregeln.HoechstensBytes / 1024 / 1024
-#: Components/Ablage/Dateiablage.razor:194
+#: Components/Ablage/Dateiablage.razor:257
 #, csharp-format, maschinell
 msgid "Das ließ sich nicht laden. Bitte höchstens {0} Dateien mit je höchstens {1} MB wählen."
 msgstr "This could not be loaded. Please choose at most {0} files of up to {1} MB each."
@@ -1559,11 +1646,6 @@ msgstr "cancelled"
 #, maschinell
 msgid "angefragt"
 msgstr "requested"
-
-#: Components/Listenfilter.razor:4
-#, maschinell
-msgid "Suchen"
-msgstr "Search"
 
 #: Components/Listenfilter.razor:8
 #, maschinell

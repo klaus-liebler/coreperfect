@@ -695,6 +695,12 @@ td .coreperfect-planbalken { height: 6px; margin-top: .3rem; }
 .coreperfect-ordner a:hover strong { text-decoration: underline; }
 .coreperfect-ordner svg { flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .7; }
 .coreperfect-ordner strong, .coreperfect-ordner small { display: block; overflow-wrap: anywhere; }
+.coreperfect-ablagesuche { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin: 0 0 1rem; }
+.coreperfect-ablagesuche label { flex: 1 1 16rem; max-width: 32rem; }
+.coreperfect-ablagesuche input { display: block; width: 100%; box-sizing: border-box; }
+.coreperfect-ablagetreffer { margin: 0 0 1.5rem; }
+.coreperfect-freigegeben { display: block; color: var(--coreperfect-leise); }
+.coreperfect-speicher meter { inline-size: 10rem; max-inline-size: 100%; vertical-align: middle; }
 .coreperfect-versionen { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .coreperfect-versionen small { display: block; color: var(--coreperfect-leise); }
 .coreperfect-reihenfolge { margin: .5rem 0; padding: 0 0 0 1.5rem; }

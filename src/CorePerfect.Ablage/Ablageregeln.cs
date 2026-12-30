@@ -22,6 +22,28 @@ public static class Ablageregeln
     /// <summary>So lange lässt sich Gelöschtes zurückholen; danach entfernt es die Anwendung endgültig.</summary>
     public const int PapierkorbTage = 30;
 
+    /// <summary>So lange gilt ein Link nach außen höchstens, und so lange als Vorschlag.</summary>
+    public const int FreigabeHoechstensTage = 90, FreigabeVorschlagTage = 14;
+
+    /// <summary>Wirft, wenn die neuen Dateien nicht mehr in die Ablage passen.</summary>
+    public static void PasstHinein(Ablagespeicher speicher, long neu)
+    {
+        ArgumentNullException.ThrowIfNull(speicher);
+        if (speicher.Belegt + neu > speicher.Grenze)
+        {
+            throw new FachlicherFehler("ABLAGE_VOLL", $"Die Ablage ist voll: {Groesse(speicher.Belegt)} von {Groesse(speicher.Grenze)} sind belegt. Bitte Altes löschen; Platz gibt es, sobald der Papierkorb nach {PapierkorbTage} Tagen leer ist.");
+        }
+    }
+
+    /// <summary>Wirft, wenn der letzte Tag eines Links nicht zwischen heute und <see cref="FreigabeHoechstensTage"/> liegt.</summary>
+    public static void FreigabePruefen(DateOnly bis, DateOnly heute)
+    {
+        if (bis < heute || bis > heute.AddDays(FreigabeHoechstensTage))
+        {
+            throw new FachlicherFehler("FRIST_UNGUELTIG", $"Ein Link nach außen gilt höchstens {FreigabeHoechstensTage} Tage.");
+        }
+    }
+
     private enum Kopf { Pdf, Bild, Zip, Text, Ton }
 
     private static readonly Dictionary<string, (string Typ, Kopf Kopf)> Arten = new(StringComparer.OrdinalIgnoreCase)
@@ -93,5 +115,5 @@ public static class Ablageregeln
     /// <summary>Letzter Moment im Papierkorb.</summary>
     public static DateTimeOffset EndgueltigAb(DateTimeOffset geloescht) => geloescht.AddDays(PapierkorbTage);
 
-    public static string Groesse(long bytes) => bytes < 1024 * 1024 ? $"{Math.Max(1, bytes / 1024)} KB" : $"{bytes / 1024d / 1024d:0.0} MB";
+    public static string Groesse(long bytes) => bytes < 1024 * 1024 ? $"{Math.Max(1, bytes / 1024)} KB" : bytes < 1024L * 1024 * 1024 ? $"{bytes / 1024d / 1024d:0.0} MB" : $"{bytes / 1024d / 1024d / 1024d:0.0} GB";
 }

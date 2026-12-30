@@ -30,6 +30,21 @@ public class AblageregelnTests
     }
 
     [Fact]
+    public void Speicher_und_Freigabe_haben_Grenzen()
+    {
+        var s = new Ablagespeicher(900, 1000);
+        s.Prozent.ShouldBe(90);
+        Ablageregeln.PasstHinein(s, 100);
+        Should.Throw<FachlicherFehler>(() => Ablageregeln.PasstHinein(s, 101)).Grundcode.ShouldBe("ABLAGE_VOLL");
+        var heute = new DateOnly(2026, 5, 1);
+        Ablageregeln.FreigabePruefen(heute.AddDays(Ablageregeln.FreigabeHoechstensTage), heute);
+        foreach (var bis in new[] { heute.AddDays(-1), heute.AddDays(Ablageregeln.FreigabeHoechstensTage + 1) })
+        {
+            Should.Throw<FachlicherFehler>(() => Ablageregeln.FreigabePruefen(bis, heute)).Grundcode.ShouldBe("FRIST_UNGUELTIG");
+        }
+    }
+
+    [Fact]
     public void Namen_werden_bereinigt_und_behalten_ihre_Endung()
     {
         Ablageregeln.Name("../..\\Kasse: 2026?.").ShouldBe("Kasse 2026");

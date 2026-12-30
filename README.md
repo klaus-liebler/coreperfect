@@ -438,6 +438,11 @@ Eine Ablage je Gruppe oder Gremium statt verstreuter Mailanhänge. Tabellen, Rec
   den Namen. `ImBrowser` sagt, was sich anzeigen lässt; alles andere liefert der Endpunkt der Anwendung als Download aus.
 - Baustein **`<Dateiablage>`** in `CorePerfect.Oberflaeche.Components.Ablage`: Ordnerpfad, Ablegen mehrerer Dateien, frühere Versionen, Umbenennen, Verschieben,
   Papierkorb. Der geöffnete Ordner kommt aus der Adresse. Der Baustein lädt selbst.
+- **Suche in Dateien:** `Dateitext.Lesen` liefert beim Ablegen den Text von Word, Excel, PowerPoint, OpenDocument, MusicXML und Textdateien; PDF liest die Anwendung über den
+  mitgegebenen Aufruf. Mit `SuchenAsync` und `Durchsuchbar` erscheint das Suchfeld, `Dateitext.Ausschnitt` zeigt die Fundstelle.
+- **Links nach außen** (`Freigebbar`): je Datei, höchstens `FreigabeHoechstensTage` Tage, widerrufbar, mit Zahl der Abrufe. Die Anwendung speichert nur den Hash des Codes, prüft bei
+  jedem Abruf Frist, Papierkorb und vertrauliche Ordner und begrenzt Abrufe je Adresse (WK-203).
+- **Speicherplatz:** `Ablageansicht.Speicher` zeigt Belegtes und Grenze, `Ablageregeln.PasstHinein` weist ab, was nicht mehr hineinpasst.
 - Gleicher Name im selben Ordner = neue Version. Gelöschtes bleibt `PapierkorbTage` Tage zurückholbar, dann entfernt es eine tägliche Automatik der Anwendung.
 
 ## Auslagen (`CorePerfect.Auslagen`)

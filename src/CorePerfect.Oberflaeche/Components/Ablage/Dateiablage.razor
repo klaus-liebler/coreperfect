@@ -5,6 +5,23 @@
 @if (Schritte is { } s) { <NaechsteSchritteAnzeige Schritte="s" /> }
 @if (daten is { } d)
 {
+    @if (Durchsuchbar)
+    {
+        <form class="coreperfect-ablagesuche" role="search" @onsubmit="SuchenAsync">
+            <label>@T["In allen Ordnern suchen, auch in den Dateien"] <input type="search" minlength="2" maxlength="100" @bind="suchtext" /></label>
+            <button type="submit" class="leise">@T["Suchen"]</button>
+        </form>
+        @if (treffer is { } f)
+        {
+            <section class="coreperfect-ablagetreffer" aria-live="polite">
+                <h2>@T.Plural(f.Count, "Ein Treffer", "{0} Treffer")</h2>
+                <ul class="coreperfect-versionen">
+                    @foreach (var fund in f) { <li @key="fund.Id"><a href="@Dateiadresse(fund.Id, null)" target="_blank">@fund.Name</a> <small><a href="@Ordneradresse(fund.Ordner)">@fund.Pfad</a></small>@if (fund.Ausschnitt is { } text) { <small>@text</small> }</li> }
+                </ul>
+                <button type="button" class="leise" @onclick="() => (treffer, suchtext) = (null, null)">@T["Suche schließen"]</button>
+            </section>
+        }
+    }
     @if (d.Ordner is not null)
     {
         <nav class="coreperfect-pfad" aria-label="@T["Ordnerpfad"]">
@@ -67,7 +84,7 @@
     {
         <Datentabelle @key="d.Ordner.Id" TZeile="Ablagezeile" Bezeichnung="@T["Dateien"]" Zeilen="d.Dateien" Schluessel="z => z.Id" Leer="@T["In diesem Ordner liegt noch nichts."]" Platzhalter="@T["Dateiname"]" Suchbar="d.Dateien.Count > 5">
             <Spalten>
-                <Spalte TZeile="Ablagezeile" Titel="@T["Name"]" Kennung="name" Wert="z => z.Name" Haupt Context="z"><a href="@Dateiadresse(z.Id, null)" target="_blank">@z.Name</a></Spalte>
+                <Spalte TZeile="Ablagezeile" Titel="@T["Name"]" Kennung="name" Wert="z => z.Name" Haupt Context="z"><a href="@Dateiadresse(z.Id, null)" target="_blank">@z.Name</a>@if (z.Freigaben > 0) { <small class="coreperfect-freigegeben">@T["nach außen freigegeben"]</small> }</Spalte>
                 <Spalte TZeile="Ablagezeile" Titel="@T["Geändert"]" Kennung="am" Wert="z => Ort(z.Am)" />
                 <Spalte TZeile="Ablagezeile" Titel="@T["Von"]" Kennung="von" Wert="z => z.Von" Breit />
                 <Spalte TZeile="Ablagezeile" Titel="@T["Größe"]" Kennung="groesse" Wert="z => z.Groesse" Text="z => Ablageregeln.Groesse(z.Groesse)" Zahl Breit Filterbar="false" />
@@ -79,6 +96,7 @@
                     <Spalte TZeile="Ablagezeile" Titel="" Kennung="aktionen" Filterbar="false" Context="z">
                         <Aktionsmenue Beschriftung="@T["Aktionen für {0}", z.Name]">
                             <button type="button" @onclick="() => Aendern(z, d.Ordner.Id)">@T["Umbenennen oder verschieben"]</button>
+                            @if (Freigebbar && !d.Ordner.Vertraulich) { <button type="button" @onclick="() => FreigabenAsync(z)">@T["Link nach außen"]</button> }
                             <button type="button" @onclick="() => AusfuehrenAsync(() => Quelle.InPapierkorbAsync(z.Id))">@T["In den Papierkorb"]</button>
                         </Aktionsmenue>
                     </Spalte>
@@ -89,6 +107,37 @@
         {
             <p><button type="button" class="coreperfect-textknopf" aria-haspopup="dialog" @onclick="PapierkorbAsync">@T.Plural(d.ImPapierkorb, "Papierkorb: eine Datei", "Papierkorb: {0} Dateien")</button></p>
         }
+    }
+    @if (d.Speicher is { } platz)
+    {
+        <p class="coreperfect-speicher"><label>@T["{0} von {1} belegt", Ablageregeln.Groesse(platz.Belegt), Ablageregeln.Groesse(platz.Grenze)] <meter min="0" max="100" high="85" value="@platz.Prozent"></meter></label></p>
+    }
+    @if (freigabe is { } g)
+    {
+        <Dialogfenster @key="@($"f{g.Datei.Id}")" Offen NurLesen Titel="@T["{0} nach außen freigeben", g.Datei.Name]" Erklaerung="@T["Wer den Link hat, öffnet ohne Anmeldung immer die neueste Version dieser Datei. Bitte keine Listen mit Namen oder Adressen freigeben."]" Geschlossen="() => (freigabe, link) = (null, null)">
+            @if (link is { } neueAdresse)
+            {
+                <label>@T["Link zum Weitergeben, er wird nur jetzt angezeigt"] <input readonly value="@neueAdresse" /></label>
+            }
+            else
+            {
+                <form @onsubmit="FreigebenAsync">
+                    <label>@T["Gültig bis"] <input type="date" required min="@Heute.ToString("yyyy-MM-dd")" max="@Heute.AddDays(Ablageregeln.FreigabeHoechstensTage).ToString("yyyy-MM-dd")" @bind="bis" /></label>
+                    <button type="submit" class="knopf">@T["Link erzeugen"]</button>
+                </form>
+            }
+            @if (g.Liste.Count > 0)
+            {
+                <h3>@T["Gültige Links"]</h3>
+                <ul class="coreperfect-versionen">
+                    @foreach (var l in g.Liste)
+                    {
+                        <li @key="l.Id">@T["gültig bis {0}", l.Bis.ToString("d")] <small>@Ort(l.Am).ToString("d") · @l.Von · @T.Plural(l.Abrufe, "einmal geöffnet", "{0}-mal geöffnet")</small>
+                            <button type="button" class="leise" aria-label="@T["Link bis {0} widerrufen", l.Bis.ToString("d")]" @onclick="() => WiderrufenAsync(g.Datei, l.Id)">@T["Widerrufen"]</button></li>
+                    }
+                </ul>
+            }
+        </Dialogfenster>
     }
     @if (aendern is { } x)
     {
@@ -138,6 +187,10 @@
     private (Guid Id, bool Ordner)? aendern;
     private (Ablagezeile Datei, IReadOnlyList<Ablageversion> Liste)? versionen;
     private IReadOnlyList<Ablagezeile>? papierkorb;
+    private (Ablagezeile Datei, IReadOnlyList<Ablagefreigabe> Liste)? freigabe;
+    private IReadOnlyList<Ablagetreffer>? treffer;
+    private string? suchtext, link;
+    private DateOnly bis;
 
     [Parameter, EditorRequired] public IAblagequelle Quelle { get; set; } = default!;
 
@@ -152,9 +205,19 @@
     /// <summary>Beschriftung des Häkchens für vertrauliche Ordner in den Worten der Anwendung, z. B. „nur für die Leitung“; leer = gibt es hier nicht.</summary>
     [Parameter] public string? Vertraulichfrage { get; set; }
 
+    /// <summary>Suchfeld über allen Ordnern; die Quelle braucht dazu <see cref="IAblagequelle.SuchenAsync"/>.</summary>
+    [Parameter] public bool Durchsuchbar { get; set; }
+
+    /// <summary>Links nach außen; die Quelle braucht dazu die Freigabe-Aufrufe. Aus vertraulichen Ordnern gibt es keine.</summary>
+    [Parameter] public bool Freigebbar { get; set; }
+
     [Parameter] public TimeZoneInfo Zeitzone { get; set; } = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
 
     [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    [Inject] private TimeProvider Zeit { get; set; } = default!;
+
+    private DateOnly Heute => DateOnly.FromDateTime(Ort(Zeit.GetUtcNow()));
 
     private DateTime Ort(DateTimeOffset z) => TimeZoneInfo.ConvertTime(z, Zeitzone).DateTime;
 
@@ -166,7 +229,7 @@
             return Task.CompletedTask;
         }
 
-        (geoeffnet, offen, aendern, versionen, papierkorb, daten) = (true, Ordner, null, null, null, null);
+        (geoeffnet, offen, aendern, versionen, papierkorb, daten, freigabe, treffer) = (true, Ordner, null, null, null, null, null, null);
         return base.OnParametersSetAsync();
     }
 
@@ -253,6 +316,29 @@
     private Task VersionenAsync(Ablagezeile z) => LesenAsync(async () => versionen = (z, await Quelle.VersionenAsync(z.Id)));
 
     private Task PapierkorbAsync() => LesenAsync(async () => papierkorb = await Quelle.PapierkorbAsync(Ordner!.Value));
+
+    private Task SuchenAsync() => LesenAsync(async () => treffer = (suchtext ?? "").Trim().Length < 2 ? null : await Quelle.SuchenAsync(suchtext!.Trim()));
+
+    private Task FreigabenAsync(Ablagezeile z)
+    {
+        (link, bis) = (null, Heute.AddDays(Ablageregeln.FreigabeVorschlagTage));
+        return LesenAsync(async () => freigabe = (z, await Quelle.FreigabenAsync(z.Id)));
+    }
+
+    private Task FreigebenAsync() => LesenAsync(async () =>
+    {
+        var z = freigabe!.Value.Datei;
+        link = await Quelle.FreigebenAsync(z.Id, bis);
+        freigabe = (z, await Quelle.FreigabenAsync(z.Id));
+    });
+
+    private async Task WiderrufenAsync(Ablagezeile z, Guid id)
+    {
+        if (await AusfuehrenAsync(() => Quelle.FreigabeWiderrufenAsync(id)))
+        {
+            freigabe = null;
+        }
+    }
 
     private Task LesenAsync(Func<Task> lesen) => AusfuehrenAsync(async () =>
     {

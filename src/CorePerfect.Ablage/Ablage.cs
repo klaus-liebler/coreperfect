@@ -16,13 +16,36 @@ public sealed record Ablageansicht(IReadOnlyList<Ablageordner> Weg, IReadOnlyLis
 {
     /// <summary>Der geöffnete Ordner, beim Einstieg leer.</summary>
     public Ablageordner? Ordner => Weg.Count == 0 ? null : Weg[^1];
+
+    /// <summary>Belegter Platz der ganzen Ablage; leer = wird hier nicht gezeigt.</summary>
+    public Ablagespeicher? Speicher { get; init; }
 }
+
+/// <param name="Belegt">Bytes aller Fassungen, auch im Papierkorb.</param>
+/// <param name="Grenze">Bytes, ab denen nichts mehr hineinpasst.</param>
+public sealed record Ablagespeicher(long Belegt, long Grenze)
+{
+    public int Prozent => Grenze <= 0 ? 100 : (int)Math.Min(100, Belegt * 100 / Grenze);
+}
+
+/// <param name="Pfad">Ordner mit allen darüber.</param>
+/// <param name="Ausschnitt">Text um die Fundstelle, wenn der Inhalt passt.</param>
+public sealed record Ablagetreffer(Guid Id, string Name, Guid Ordner, string Pfad, string? Ausschnitt);
+
+/// <summary>Link, über den jemand ohne Zugang genau eine Datei öffnet.</summary>
+/// <param name="Bis">Letzter Tag.</param>
+/// <param name="Abrufe">So oft wurde die Datei darüber geöffnet.</param>
+public sealed record Ablagefreigabe(Guid Id, DateOnly Bis, string Von, DateTimeOffset Am, int Abrufe);
 
 public sealed record Ablageziel(Guid Id, string Pfad);
 
 /// <param name="Am">Zeitpunkt der letzten Version.</param>
 /// <param name="GeloeschtAm">Liegt seitdem im Papierkorb.</param>
-public sealed record Ablagezeile(Guid Id, string Name, int Version, long Groesse, string Von, DateTimeOffset Am, DateTimeOffset? GeloeschtAm = null);
+public sealed record Ablagezeile(Guid Id, string Name, int Version, long Groesse, string Von, DateTimeOffset Am, DateTimeOffset? GeloeschtAm = null)
+{
+    /// <summary>Zahl der gültigen Freigabelinks.</summary>
+    public int Freigaben { get; init; }
+}
 
 public sealed record Ablageversion(int Nummer, DateTimeOffset Am, string Von, long Groesse);
 
@@ -57,4 +80,15 @@ public interface IAblagequelle
     Task<NaechsteSchritte> InPapierkorbAsync(Guid datei, CancellationToken abbruch = default);
 
     Task<NaechsteSchritte> WiederherstellenAsync(Guid datei, CancellationToken abbruch = default);
+
+    /// <summary>Lesbare Dateien, deren Name oder Inhalt passt (<see cref="Dateitext"/>); <c>null</c> = die Anwendung bietet hier keine Suche an.</summary>
+    Task<IReadOnlyList<Ablagetreffer>?> SuchenAsync(string text, CancellationToken abbruch = default) => Task.FromResult<IReadOnlyList<Ablagetreffer>?>(null);
+
+    /// <summary>Gültige Links nach außen.</summary>
+    Task<IReadOnlyList<Ablagefreigabe>> FreigabenAsync(Guid datei, CancellationToken abbruch = default) => Task.FromResult<IReadOnlyList<Ablagefreigabe>>([]);
+
+    /// <summary>Legt einen Link nach außen an und liefert seine vollständige Adresse. Sie wird nur jetzt gezeigt; speichern soll die Anwendung nur den Hash.</summary>
+    Task<string> FreigebenAsync(Guid datei, DateOnly bis, CancellationToken abbruch = default) => throw new FachlicherFehler("KEINE_FREIGABE", "Links nach außen gibt es hier nicht.");
+
+    Task<NaechsteSchritte> FreigabeWiderrufenAsync(Guid freigabe, CancellationToken abbruch = default) => throw new FachlicherFehler("KEINE_FREIGABE", "Links nach außen gibt es hier nicht.");
 }
