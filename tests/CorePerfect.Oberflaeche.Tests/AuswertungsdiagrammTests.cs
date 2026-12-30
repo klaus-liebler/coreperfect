@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 
 using CorePerfect.Auswertung;
+using CorePerfect.Oberflaeche.Auswertungen;
 using CorePerfect.Oberflaeche.Components;
 using CorePerfect.Oberflaeche.Sprache;
 
@@ -27,6 +28,16 @@ public sealed class AuswertungsdiagrammTests
         var b = new Auswertungsbeschreibung(kennzahl, nach, new Dictionary<string, IReadOnlyList<string>>(), new(Zeitraumart.LaufendesJahr), d);
         b.Pruefen(Katalog, Heute).ShouldBeEmpty();
         return new(b, Katalog.Kennzahl(kennzahl), Auswertungsrechner.Rechnen(fakten, b, Katalog, 5), [], new(2026, 1, 1), Heute, false);
+    }
+
+    [Fact]
+    public void Geld_steht_immer_mit_zwei_Nachkommastellen()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        var k = Katalog.Kennzahl("saldo")!;
+        Auswertungstexte.Zahl(2310.5m, k).ShouldBe("2.310,5");
+        Auswertungstexte.Zahl(2310.5m, k with { Nachkommastellen = 2 }).ShouldBe("2.310,50");
+        Auswertungstexte.Zahl(174m, k with { Nachkommastellen = 2 }).ShouldBe("174,00");
     }
 
     private static Fakt[] Personen(int anzahl, string gruppe, int monat, string geschlecht = "weiblich") =>

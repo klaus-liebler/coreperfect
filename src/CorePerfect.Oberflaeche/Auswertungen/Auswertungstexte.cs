@@ -7,10 +7,10 @@ namespace CorePerfect.Oberflaeche.Auswertungen;
 /// <summary>Zahlen, Zeiträume und Werte einer Auswertung, wie sie auf der Seite stehen.</summary>
 internal static class Auswertungstexte
 {
-    public static string Zahl(decimal wert) => wert.ToString("#,0.##", CultureInfo.CurrentCulture);
+    public static string Zahl(decimal wert, Kennzahl k) => wert.ToString(k.Nachkommastellen is { } n ? $"N{n}" : "#,0.##", CultureInfo.CurrentCulture);
 
     /// <summary>Verdeckt heißt „&lt;5“, wenn Personen gezählt werden; bei Stunden oder Prozent wäre das eine falsche Aussage über den Wert.</summary>
-    public static string Zahl(Texte T, decimal? wert, Kennzahl k, int mindestens) => wert is { } w ? Zahl(w) : k.Art == Zusammenfassung.Personen ? $"<{mindestens}" : T["verdeckt"];
+    public static string Zahl(Texte T, decimal? wert, Kennzahl k, int mindestens) => wert is { } w ? Zahl(w, k) : k.Art == Zusammenfassung.Personen ? $"<{mindestens}" : T["verdeckt"];
 
     /// <summary>„2026-03“ als „Mär 2026“; alles andere steht schon richtig im Katalog.</summary>
     public static string Wert(string dimension, string wert) =>

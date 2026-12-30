@@ -307,7 +307,8 @@ Kennzahl, Zeitraum, Aufteilung, Filter und Darstellung (Tabelle, Balken, Linie) 
 freien Abfragen: Zulässig ist nur, was im Katalog der Anwendung steht. Der Baustein rechnet und prüft, Daten, Tabellen und Rechte gehören ins System.
 
 - **`IAuswertungsquelle`** (System): `KatalogAsync` nennt `Kennzahl` und `Dimension`, nur soweit die Person sie sehen darf; `FaktenAsync` liefert `Fakt`en
-  (Person, Tag, Merkmale, Wert). Jahr, Monat und Wochentag kommen automatisch dazu. `Stichtag` = Bestand an einem Tag statt Summe über einen Zeitraum.
+  (Person, Tag, Merkmale, Wert). Jahr, Monat und Wochentag kommen automatisch dazu. `Stichtag` = Bestand an einem Tag statt Summe über einen Zeitraum;
+  `Nachkommastellen` = feste Zahl davon, bei Geld 2.
 - **`IAuswertungsspeicher`** (System): gespeicherte Auswertungen und Läufe je Person. Festgehalten wird nur die Beschreibung, nie Ergebnis oder Gezählte.
 - **`Auswertungsdienst`** prüft bei jedem Lauf neu, auch bei gespeicherten Auswertungen.
 - **Mindestgruppen (WK-1212):** unter 5 Personen, bei `Besonders` unter 10, steht „<5“. Dazu verdeckt der Rechner so viel, dass sich über Zeilen-, Spalten-

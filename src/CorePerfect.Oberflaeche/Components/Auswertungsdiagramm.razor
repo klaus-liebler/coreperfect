@@ -14,7 +14,7 @@
         {
             <p class="coreperfect-diagramm-stand" aria-hidden="true">@(stelle is { } s ? $"{d.Stellen[s]}: {string.Join(", ", d.Reihen.Select(r => $"{(r.Name.Length > 0 ? r.Name + " " : "")}{Text(r.Werte[s])}"))}" : k.Einheit)</p>
             <div class="coreperfect-linie" aria-hidden="true" @onmouseleave="() => stelle = null">
-                <div class="coreperfect-linie-werte"><span>@Auswertungstexte.Zahl(d.Oben)</span><span>@Auswertungstexte.Zahl((d.Oben + d.Unten) / 2)</span><span>@Auswertungstexte.Zahl(d.Unten)</span></div>
+                <div class="coreperfect-linie-werte"><span>@Auswertungstexte.Zahl(d.Oben, Antwort.Kennzahl!)</span><span>@Auswertungstexte.Zahl((d.Oben + d.Unten) / 2, Antwort.Kennzahl!)</span><span>@Auswertungstexte.Zahl(d.Unten, Antwort.Kennzahl!)</span></div>
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none">
                     @foreach (var y in new[] { 0, 50, 100 }) { <line class="coreperfect-gitter" x1="0" x2="100" y1="@y" y2="@y" /> }
                     @if (stelle is { } x) { <line class="coreperfect-gitter coreperfect-gitter-stelle" x1="@d.X(x)" x2="@d.X(x)" y1="0" y2="100" /> }

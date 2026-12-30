@@ -27,8 +27,9 @@ public sealed record Dimension(string Schluessel, string Name, IReadOnlyList<str
 /// Die fragende Person darf die einzelnen Datensätze ohnehin lesen. Kleine Gruppen bleiben verdeckt, weil Auswertungen weitergegeben werden; der
 /// Vergleich mit früheren Abfragen entfällt, denn er schützt nur vor Fragenden, die Einzelne nicht sehen dürfen.
 /// </param>
+/// <param name="Nachkommastellen">Immer so viele, bei Geld 2; leer = höchstens zwei, soweit nötig.</param>
 public sealed record Kennzahl(string Schluessel, string Name, string Einheit, string Zweck, Zusammenfassung Art, IReadOnlyList<string> Dimensionen,
-    bool Personenbezug = true, bool Besonders = false, bool Stichtag = false, bool EinzelnSichtbar = false);
+    bool Personenbezug = true, bool Besonders = false, bool Stichtag = false, bool EinzelnSichtbar = false, int? Nachkommastellen = null);
 
 /// <summary>Dimensionen, die sich aus dem Tag eines Fakts ergeben; jeder Katalog kennt sie.</summary>
 public static class Zeitdimension
