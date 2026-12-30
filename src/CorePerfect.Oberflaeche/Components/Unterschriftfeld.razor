@@ -13,6 +13,7 @@
 
 @code {
     private const string Skript = "./_content/CorePerfect.Oberflaeche/unterschrift.js";
+    private const int HoechstensBytes = 512 * 1024;
     private ElementReference flaeche;
     private bool leer;
 
@@ -47,21 +48,28 @@
 
     private async Task AbgebenAsync()
     {
-        string? bild;
+        byte[] bild;
         try
         {
             await using var modul = await Js.InvokeAsync<IJSObjectReference>("import", Skript);
-            bild = await modul.InvokeAsync<string?>("bild", flaeche);
+            leer = !await modul.InvokeAsync<bool>("vorhanden", flaeche);
+            if (leer)
+            {
+                return;
+            }
+
+            // Als Strom: Über den Kanal der Seite passt sonst nur eine kleine Nachricht
+            await using var daten = await modul.InvokeAsync<IJSStreamReference>("bild", flaeche);
+            await using var strom = await daten.OpenReadStreamAsync(HoechstensBytes);
+            using var speicher = new MemoryStream();
+            await strom.CopyToAsync(speicher);
+            bild = speicher.ToArray();
         }
         catch (JSDisconnectedException)
         {
             return;   // Seite schon geschlossen
         }
 
-        leer = bild is null;
-        if (bild is not null)
-        {
-            await Abgeben(Convert.FromBase64String(bild));
-        }
+        await Abgeben(bild);
     }
 }

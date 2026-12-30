@@ -44,7 +44,11 @@ export function name(flaeche, text) {
     gezeichnet.add(flaeche);
 }
 
-/** PNG als Base64 oder null, solange nichts da steht. */
+export function vorhanden(flaeche) {
+    return gezeichnet.has(flaeche);
+}
+
+/** PNG als Blob; die Anwendung liest ihn als Strom. */
 export function bild(flaeche) {
-    return gezeichnet.has(flaeche) ? flaeche.toDataURL('image/png').split(',')[1] : null;
+    return new Promise((fertig) => { flaeche.toBlob(fertig, 'image/png'); });
 }
