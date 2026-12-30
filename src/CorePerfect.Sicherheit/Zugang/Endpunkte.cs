@@ -23,7 +23,7 @@ public static class AnmeldeEndpunkte
                 return Zurueck(http, "anmelden", Anmeldefehler.Verfahren);
             }
 
-            if (v == Anmeldeverfahren.Saml && !await Saml.IdpSicherstellenAsync(dienste.GetRequiredService<IOptionsMonitor<Saml2Options>>().Get(Saml.Schema), k, log))
+            if (v == Anmeldeverfahren.Saml && !await Saml.IdpSicherstellenAsync(dienste.GetRequiredService<IOptionsMonitor<Saml2Options>>().Get(Saml.Schema), k, dienste.GetRequiredService<IdpSperre>(), log))
             {
                 return Zurueck(http, "anmelden", Anmeldefehler.NichtErreichbar);
             }

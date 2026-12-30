@@ -9,6 +9,14 @@ using Sustainsys.Saml2.Metadata;
 
 namespace CorePerfect.Sicherheit;
 
+/// <summary>Lässt die Metadaten des IdP nur einmal laden. Je Anwendung, damit ein hängender IdP eines Mandanten nicht alle aufhält (WK-818).</summary>
+internal sealed class IdpSperre : IDisposable
+{
+    public SemaphoreSlim Einzeln { get; } = new(1, 1);
+
+    public void Dispose() => Einzeln.Dispose();
+}
+
 /// <summary>
 /// Organisations-, Firmen- oder Behördenkonto per SAML 2.0 (Shibboleth/DFN-AAI, Entra ID, ADFS, BundID …), nach dem Vorbild von Podium
 /// (gemeinsamer Baustein „Anmeldung“). Die Anwendung ist Service Provider:
@@ -39,6 +47,7 @@ public static class Saml
 
     public static void AddSaml(this AuthenticationBuilder anmeldung, IConfiguration k, string oeffentlicheAdresse, string schluesselOrdner)
     {
+        anmeldung.Services.AddSingleton<IdpSperre>();
         var basis = oeffentlicheAdresse.TrimEnd('/');
         var zertifikat = ZertifikatLadenOderErzeugen(k["Saml:Zertifikat"] is { Length: > 0 } p ? p : Path.Combine(schluesselOrdner, "saml-sp.pfx"), new Uri(basis).Host);
         anmeldung.AddSaml2(Schema, o =>
@@ -124,9 +133,7 @@ public static class Saml
     }
 
     /// <summary>IdP beim ersten Bedarf registrieren (Metadaten laden) – so bleiben die eigenen Metadaten abrufbar, auch wenn der IdP gerade fehlt.</summary>
-    private static readonly SemaphoreSlim IdpSperre = new(1, 1);
-
-    public static async Task<bool> IdpSicherstellenAsync(Saml2Options o, IConfiguration k, ILogger log)
+    internal static async Task<bool> IdpSicherstellenAsync(Saml2Options o, IConfiguration k, IdpSperre sperre, ILogger log)
     {
         var entityId = new EntityId(k["Saml:IdpEntityId"]);
         if (o.IdentityProviders.TryGetValue(entityId, out _))
@@ -134,7 +141,7 @@ public static class Saml
             return true;
         }
 
-        await IdpSperre.WaitAsync();
+        await sperre.Einzeln.WaitAsync();
         try
         {
             if (o.IdentityProviders.TryGetValue(entityId, out _))
@@ -158,7 +165,7 @@ public static class Saml
         }
         finally
         {
-            IdpSperre.Release();
+            sperre.Einzeln.Release();
         }
     }
 
