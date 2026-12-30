@@ -169,6 +169,7 @@ Nachladen beim Scrollen, Häkchen über alle Treffer, die einen Filterwechsel ü
 - **Kalender:** `<Kalenderansicht Context="treffer"><Kalender …/></Kalenderansicht>` ergänzt den Umschalter Kalender/Tabelle; beide zeigen dieselben gefilterten Zeilen.
   `<Kalender>` kennt Tag, Woche, Monat und mit `<Plan>` einen eigenen Plan (z. B. `Wochenplan` mit Räumen als Zeilen). `Gewaehlt` meldet Blättern und Ansicht, die Seite
   lädt dann den Zeitraum aus `Kalendersicht.Zeitraum`. `Hintergrund` färbt Feiertage und Schließtage, `Anlegen` macht freie Zeiten anklickbar.
+- **Vorschau mit Häkchen:** `Vorauswahl="z => z.Neu"` hakt passende Zeilen an, sobald neue `Zeilen` kommen, z. B. vor einem Import.
 - `auswahl.Schluessel` nennt die Angehakten, `auswahl.Behalten(…)` lässt nach einem Teilerfolg nur die übrigen stehen. **Rechte und Regeln prüft der Dienst je Zeile.**
 - Excel braucht `AddSingleton<Excelausgabe>(Tabellenschreiber.Excel)` aus `CorePerfect.Tabellen`, sonst gibt es nur CSV. Jede Ausgabe meldet die Tabelle an einen eingetragenen `IAusgabeprotokoll` (Liste, Zeilen, Spalten, Format, Suche und Filter), damit keine Seite das Protokoll vergisst; `BeimAusgeben` bleibt für seitenbezogene Folgen.
 

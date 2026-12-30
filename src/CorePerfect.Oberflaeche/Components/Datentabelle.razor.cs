@@ -68,6 +68,9 @@ public partial class Datentabelle<TZeile>
     /// <summary>Was sich mit den angehakten Zeilen tun lässt; ohne Aktionen gibt es keine Häkchen. Rechte und Grenzen prüft der Dienst je Zeile.</summary>
     [Parameter] public RenderFragment<Tabellenauswahl<TZeile>>? Aktionen { get; set; }
 
+    /// <summary>Welche Zeilen schon angehakt sind, sobald neue <see cref="Zeilen"/> kommen, z. B. in der Vorschau eines Imports. Eine eigene Auswahl geht dabei verloren.</summary>
+    [Parameter] public Func<TZeile, bool>? Vorauswahl { get; set; }
+
     /// <summary>Name der Datei beim Exportieren; leer = kein Export.</summary>
     /// <summary>Falsch bei Auswertungen mit festen Zeilen: keine Suche und keine Filter, nur Sortieren und Ausgabe.</summary>
     [Parameter] public bool Suchbar { get; set; } = true;
@@ -162,6 +165,12 @@ public partial class Datentabelle<TZeile>
             nachgeladen.Clear();
             ebenenGeladen.Clear();
             zu.UnionWith(Ungeladen().Select(z => Schluessel!(z)));
+            if (Vorauswahl is not null && Aktionen is not null)
+            {
+                gewaehlt.Clear();
+                gewaehlt.UnionWith((Zeilen ?? []).Where(Vorauswahl).Select(Schluessel!));
+            }
+
             veraltet = true;
             if (stand.Eingeschraenkt)
             {
