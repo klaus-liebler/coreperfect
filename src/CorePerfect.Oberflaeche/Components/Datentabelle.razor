@@ -120,7 +120,7 @@
                         {
                             <th scope="col" @key="s" class="@Zellklasse(s)" aria-sort="@Richtung(s)">
                                 @if (s.Wert is null) { <span class="coreperfect-unsichtbar">@s.Titel</span> }
-                                else if (!s.Sortierbar) { @s.Titel }
+                                else if (!s.Sortierbar) { <span class="coreperfect-spaltentitel">@s.Titel</span> }
                                 else
                                 {
                                     <button type="button" class="coreperfect-sortieren" title="@T["Sortieren; mit Umschalttaste als weitere Stufe"]" @onclick="e => SortierenAsync(s, e.ShiftKey)">@s.Titel<span aria-hidden="true">@Pfeil(s)</span></button>
