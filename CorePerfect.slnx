@@ -12,6 +12,7 @@
     <Project Path="src/CorePerfect.Gestaltung/CorePerfect.Gestaltung.csproj" />
     <Project Path="src/CorePerfect.Kalender/CorePerfect.Kalender.csproj" />
     <Project Path="src/CorePerfect.Kataloge/CorePerfect.Kataloge.csproj" />
+    <Project Path="src/CorePerfect.Mandanten/CorePerfect.Mandanten.csproj" />
     <Project Path="src/CorePerfect.Oberflaeche/CorePerfect.Oberflaeche.csproj" />
     <Project Path="src/CorePerfect.Ressourcen/CorePerfect.Ressourcen.csproj" />
     <Project Path="src/CorePerfect.Sicherheit.Daten/CorePerfect.Sicherheit.Daten.csproj" />
@@ -34,6 +35,7 @@
     <Project Path="tests/CorePerfect.Gestaltung.Tests/CorePerfect.Gestaltung.Tests.csproj" />
     <Project Path="tests/CorePerfect.Kalender.Tests/CorePerfect.Kalender.Tests.csproj" />
     <Project Path="tests/CorePerfect.Kataloge.Tests/CorePerfect.Kataloge.Tests.csproj" />
+    <Project Path="tests/CorePerfect.Mandanten.Tests/CorePerfect.Mandanten.Tests.csproj" />
     <Project Path="tests/CorePerfect.Oberflaeche.Tests/CorePerfect.Oberflaeche.Tests.csproj" />
     <Project Path="tests/CorePerfect.Ressourcen.Tests/CorePerfect.Ressourcen.Tests.csproj" />
     <Project Path="tests/CorePerfect.Sicherheit.Tests/CorePerfect.Sicherheit.Tests.csproj" />

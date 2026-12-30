@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Eine Anwendung, mehrere Mandanten: je Mandant eine eigene WebApplication mit eigener Datenbank, Konfiguration und eigenen Schlüsseln hinter
+       einem gemeinsamen Kestrel (WK-402, WK-816, WK-818). Kennt weder Datenbanktreiber noch Fachbegriffe. -->
+  <PropertyGroup>
+    <RootNamespace>CorePerfect.Mandanten</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>

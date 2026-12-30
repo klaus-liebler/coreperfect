@@ -114,7 +114,7 @@ unvollständig konfiguriert, startet die Anwendung nicht.
   getrennt durch Row-Level Security in PostgreSQL. Das System legt im Systemprofil fest, welches Verfahren es nutzt.
 - **Feldverschlüsselung** für die Stufe „besonders“: AES-256-GCM in der Anwendung, erst nach der Rechteprüfung. Datenbank und
   Sicherungen sehen nur Geheimtext. Jeder Wert trägt die **Schlüsselversion**, damit sind Schlüsselwechsel im laufenden Betrieb
-  möglich. Je Mandant gibt es einen abgeleiteten Schlüssel (HKDF).
+  möglich. Je Mandant gibt es einen eigenen Schlüssel (eigene Schlüsseldatei oder per HKDF abgeleitet).
 - **Schlüssel geheim halten:** als verschlüsseltes **systemd-Credential** (an das TPM gebunden, wo vorhanden) bzw. als **Docker
   Secret**, nicht als Umgebungsvariable, nie in Datenbank, Repository oder Abbild. Zweitablage im Passwortsafe des Betreibers.
 - **Sicherungen** täglich und vor jedem Update, **mit `age` verschlüsselt** (öffentlicher Schlüssel auf dem Server, privater

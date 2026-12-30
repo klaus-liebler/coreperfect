@@ -33,8 +33,9 @@ Anwendung ihn braucht (WK-1604).
 | WK-813 | A | Alles, was endet (Link, Gerät, Angebot, Einwilligung), folgt einem gemeinsamen Muster: beendet durch einen Vorgang, nie ein eigenes Statusfeld je Tabelle. Festgehalten ist damit, wer es wann und warum beendet hat. | – |
 | WK-814 | F | Personen haben beliebig viele Anschriften, Rufnummern und Mailadressen mit Kennzeichen für die übliche Korrespondenz. Eigene Merkmale haben einen festen Typ, Qualifikationen Nachweis und Gültigkeit. | – |
 | WK-815 | A | Statt vorsorglich zwischenzuspeichern, werden Laufzeiten gemessen. Tabellen und Spalten sind dokumentiert. | – |
-| WK-816 | F | Wird Mandantenfähigkeit nötig, bekommt jeder Mandant eine eigene Datenbank (engt WK-402 ein) und eine eigene Zeitzone. | – |
+| WK-816 | F | Wird Mandantenfähigkeit nötig, bekommt jeder Mandant eine eigene Datenbank (engt WK-402 ein), eine eigene Konfiguration, eigene Schlüssel, eigene Datenordner und eine eigene Zeitzone. Die Software ist für alle dieselbe. Der Mandant wird nicht je Anfrage aufgelöst, sondern hat einen eigenen Dienstcontainer; so gilt die Trennung auch für Hintergrunddienste, Blazor-Verbindungen und Singletons. | `CorePerfect.Mandanten` |
 | WK-817 | F | Eine Person gibt es genau einmal; beliebig viele Rollen und Beziehungen zu anderen hängen parallel an ihr, jede mit eigenem Zeitraum. Mögliche Dubletten werden gefunden und mit Grund gezeigt, zusammengeführt wird nur von Hand: mit Vergleich, Vorschau und Rücknahme. „Verschiedene Personen“ wird festgehalten. | `CorePerfect.Personen`, `Personenpaar`, `Rollentabelle`, `Beziehungstabelle` |
+| WK-818 | F | Mit mehreren Mandanten in einem Prozess gibt es keinen veränderlichen `static`-Zustand, ein Architekturtest prüft das; Ausnahme ist nur, was für alle gleich ist (Übersetzungen: `Texte.Aktuell`). Gemeinsame Einstellungen gelten nur, wenn sie auf einer Positivliste stehen; Geheimnisse eines Mandanten werden nie vererbt. Teilen sich zwei Mandanten Datenbank, Datenordner oder Adresse, startet keiner von beiden. Der Ausfall eines Mandanten berührt die anderen nicht. | `CorePerfect.Mandanten`, `Mandantenvorgaben` |
 
 ## 9. Bedienung
 

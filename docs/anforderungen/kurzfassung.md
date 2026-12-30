@@ -11,6 +11,7 @@ Ordner (WK-8nn bis WK-16nn), dazu `../sicherheit-und-betrieb/anforderungen.md` (
 - Dritte Normalform, keine Kopien, keine JSON-Spalten für Listen, Abgeleitetes zur Laufzeit; Modell nach jedem Schritt prüfen (WK-807, WK-808).
 - Eine Person gibt es einmal, Rollen und Beziehungen hängen daran; Dubletten nur von Hand zusammenführen, zurücknehmbar (WK-817).
 - „Löschen“ heißt beenden; endgültig nur über Löschfristen (WK-810). Ids UUIDv7, Tage `date`, Zeitpunkte UTC (WK-809).
+- Mandanten: eine Software, je Mandant eigene Datenbank, Konfiguration und Schlüssel; kein veränderlicher `static`-Zustand (WK-816, WK-818).
 
 **Oberfläche**
 - Verwaltungsseiten sind Tabelle, Baumtabelle, Panels, Kalender oder Formular; andere Formen erst nach Rückfrage (WK-901).

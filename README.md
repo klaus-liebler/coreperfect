@@ -34,6 +34,7 @@ src/CorePerfect.Suche                fehlertolerante Suche in Listen, Datentreff
 src/CorePerfect.Tabellen             CSV und Excel lesen, Spalten zuordnen, für Importe mit Vorschau; fremde Excel-Vorlagen füllen (Paket ClosedXML)
 src/CorePerfect.Kalender             Schulferien aus Kalenderdateien, gesetzliche Feiertage je Bundesland, Ortszeit, Kalenderdateien schreiben (ohne Abhängigkeiten)
 src/CorePerfect.Kataloge             Titeldaten gedruckter Noten und Texte aus dem Katalog der DNB, MARC 21 über SRU (nur CorePerfect.Suche)
+src/CorePerfect.Mandanten            mehrere Mandanten in einem Prozess: je Mandant eigene Datenbank, Konfiguration und Schlüssel (nur ASP.NET Core)
 src/CorePerfect.Ressourcen           Regeln für Räume und Gegenstände: Belegung, Prüffristen, Mängelablauf, Merkmale (ohne Abhängigkeiten)
 src/CorePerfect.Personen             doppelte Personen finden und zusammenführen, Rollen, Familie und Befugnisse, Pseudonyme (nur CorePerfect.Suche)
 src/CorePerfect.Ablauf               Freigabe mit Grund, nächste Schritte, Korrekturfrist (ohne Abhängigkeiten)
@@ -487,6 +488,34 @@ builder.Services.AddPostausgang<Postausgang>(nurScheinbar);   // Postausgang : I
   (neutral, freundlich, förmlich, für alle gleich), Text, Vorschau an der ersten Person mit Zahl der Empfänger. `Start` füllt es „als Vorlage“ aus dem Archiv.
 - **`Rundschreibenangabe.Bereinigt()`/`Pruefen()`**, **`Anreden.Fuer`**, **`Rundschreibentext`** (Klartext, HTML, Rahmen für Mailprogramme) nutzt der Dienst der
   Anwendung. Empfänger, Rechte, Tabellen und Archiv bleiben dort.
+
+## Mandanten (`CorePerfect.Mandanten`)
+
+Eine Software, getrennte Datenbanken und getrennte Konfiguration je Mandant (WK-816, WK-818). In einem Prozess mit einem Port läuft je Mandant eine eigene, vollständige
+`WebApplication`: eigener Dienstcontainer, eigene Hintergrunddienste, Schlüssel und Grenzen. Eine Weiche unterhalb von ASP.NET Core wählt sie nach Hostname und Pfad.
+
+```csharp
+var bauer = WebApplication.CreateBuilder(args);
+if (Mandantenverzeichnis.Eingerichtet(bauer.Configuration))
+{
+    var verzeichnis = Mandantenverzeichnis.Laden(bauer.Configuration, bauer.Environment.ContentRootPath, vorgaben);
+    bauer.AddMandanten(verzeichnis, vorgaben, (b, mandant) => AnwendungAufbauenAsync(b, mandant.Kennung));   // aufbauen, nicht starten
+    await bauer.Build().RunAsync();
+    return;
+}
+// sonst dieselbe Methode mit dem eigenen Builder: ein Mandant, alles wie bisher
+```
+
+- **Einschalten:** `Mandanten:Ordner` nennt den Ordner mit je einer Datei `<kennung>.json`. Fehlt die Einstellung, ändert sich nichts. Die Kennung (`^[a-z][a-z0-9-]{1,30}$`)
+  steckt in Datenbank, Ordnern und Protokoll und bleibt deshalb für immer gleich. Andere Endungen (`.json.beispiel`) zählen nicht. Gelesen wird beim Start.
+- **Abgeleitet, einzeln überschreibbar:** Adresse `<gemeinsam>/v/<kennung>`, daraus Hostname und `PathBase`; Datenbank `<gemeinsam>_<kennung>`; Ordner aus `Mandantenvorgaben.Ordner` mit
+  Unterordner `<kennung>`. Eine leere Datei `{}` genügt also. Eigenes regelt der Abschnitt `Mandant`: `Aktiv`, `Hostnamen` (weitere), `Datenbank` (nur der Name).
+- **Positivliste:** Aus der gemeinsamen Konfiguration kommt nur, was in `Mandantenvorgaben.Gemeinsam` steht. Der Rest wird beim Start mit Namen gemeldet, nie mit Wert.
+- **Verbindungen:** höchstens 20 je Mandant (`Mandanten:Poolgroesse`). Die Summe muss unter `max_connections` von PostgreSQL bleiben (Vorgabe 100).
+- **Fehler:** Teilen sich zwei Mandanten Datenbank, Ordner oder Adresse, startet keiner von beiden. Wer nicht läuft, antwortet mit 503 und wird nach 5 Sekunden bis 5 Minuten neu versucht (außer bei
+  fehlerhafter Datei). Unbekannte Adressen bekommen ein schlichtes 404. `<PathBase>/gesund` meldet 200 nur, wenn alle eingeschalteten Mandanten laufen, und nennt keine Namen.
+- **Grenze:** Mandanten unter einem gemeinsamen Hostnamen haben denselben Browser-Ursprung: Ein Skriptfehler bei einem reicht bis zu den Cookies und Speichern der anderen. Im Echtbetrieb bekommt jeder
+  Mandant einen eigenen Hostnamen. Cookie-Namen und der Anwendungsname von DataProtection enthalten in jedem Fall die Kennung.
 
 ## Tastaturbefehle (`wwwroot/coreperfect.js`)
 

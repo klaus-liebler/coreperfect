@@ -58,9 +58,9 @@ Systemeigene Anforderungen (z. B. aus dem Systemprofil) stehen in der Spezifikat
 | Nr. | Anforderung |
 |---|---|
 | WK-401 | Jede Datenart ist klassifiziert (normal, sensibel, besonders); die Liste der besonders schutzbedürftigen Datenarten steht im Systemprofil. |
-| WK-402 | Mandanten sind getrennt: Instanz bzw. Datenbank je Mandant oder Row-Level Security in PostgreSQL (Verfahren laut Systemprofil). |
+| WK-402 | Mandanten sind getrennt: Instanz bzw. Datenbank je Mandant oder Row-Level Security in PostgreSQL (Verfahren laut Systemprofil). Neue Anwendungen: Datenbank je Mandant (WK-816). |
 | WK-403 | Besonders schutzbedürftige Felder werden mit AES-256-GCM nach der Rechteprüfung ver- und entschlüsselt; jeder Wert trägt die Schlüsselversion. |
-| WK-404 | Schlüsselwechsel im laufenden Betrieb; je Mandant ein per HKDF abgeleiteter Schlüssel. |
+| WK-404 | Schlüsselwechsel im laufenden Betrieb; je Mandant ein eigener Schlüssel: eine eigene, zufällig erzeugte Schlüsseldatei oder ein per HKDF abgeleiteter. |
 | WK-405 | Schlüssel als systemd-Credential (TPM-gebunden, wo vorhanden) bzw. Docker Secret; nie in Datenbank, Repository, Abbild oder Umgebungsvariable. |
 | WK-406 | Sicherung täglich und vor jedem Update per `pg_dump`, mit `age` verschlüsselt, Kopie außer Haus mit Prüfsumme. |
 | WK-407 | Jede Sicherung wird automatisch in eine Wegwerf-Datenbank zurückgespielt (Rücksicherungsprobe); das Ergebnis steht in einer Statusdatei. |
