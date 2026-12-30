@@ -19,7 +19,6 @@
     private readonly string id = "wa" + Guid.NewGuid().ToString("N")[..8];
     private IReadOnlyList<Auswahleintrag> treffer = [];
     private string? text;
-    private Guid? gezeigt;
     private bool offen, getippt;
     private int aktiv = -1;
 
@@ -43,13 +42,14 @@
     protected override void OnParametersSet()
     {
         // Während des Tippens nichts überschreiben; sonst zeigt das Feld den Wert der Seite (auch nach dem Absenden wieder leer)
-        if (!getippt && (gezeigt != Wert || text is null))
+        // Auch bei gleichem Wert: Der Zusatz gleicher Namen kann nachgeladen sein
+        if (!getippt)
         {
             Zeigen();
         }
     }
 
-    private void Zeigen() => (gezeigt, text) = (Wert, Eintraege.FirstOrDefault(e => e.Id == Wert)?.Text ?? string.Empty);
+    private void Zeigen() => text = Eintraege.FirstOrDefault(e => e.Id == Wert) is { } e ? Auswahlvorschlaege.Feldtext(Eintraege, e) : string.Empty;
 
     private void Oeffnen()
     {
@@ -92,7 +92,7 @@
 
     private async Task WaehlenAsync(Auswahleintrag? e)
     {
-        (offen, getippt, text, gezeigt) = (false, false, e?.Text ?? string.Empty, e?.Id);
+        (offen, getippt, text) = (false, false, e is null ? string.Empty : Auswahlvorschlaege.Feldtext(Eintraege, e));
         if (e?.Id != Wert)
         {
             await WertChanged.InvokeAsync(e?.Id);

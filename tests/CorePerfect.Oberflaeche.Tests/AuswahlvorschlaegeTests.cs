@@ -28,6 +28,14 @@ public class AuswahlvorschlaegeTests
         Auswahlvorschlaege.Genau(Alle, " hoffmann ute ").ShouldBe(Alle[3]);
         Auswahlvorschlaege.Genau(Alle, "Hoffmann").ShouldBeNull();
         Auswahlvorschlaege.Genau(Alle, "Meyer, Jan").ShouldBeNull();   // zwei Personen: nicht raten
+        Auswahlvorschlaege.Genau(Alle, "Meyer, Jan (2012)").ShouldBe(Alle[5]);
         Auswahlvorschlaege.Genau(Alle, "  ").ShouldBeNull();
+    }
+
+    [Fact]
+    public void Im_Feld_steht_der_Zusatz_nur_bei_gleichen_Namen()
+    {
+        Auswahlvorschlaege.Feldtext(Alle, Alle[5]).ShouldBe("Meyer, Jan (2012)");
+        Auswahlvorschlaege.Feldtext(Alle, Alle[1]).ShouldBe("Brinkmann, Anna");
     }
 }

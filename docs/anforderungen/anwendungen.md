@@ -50,7 +50,7 @@ Anwendung ihn braucht (WK-1604).
 | WK-907 | F | Eigene Einträge lassen sich kurze Zeit (Vorgabe 30 Minuten) ohne Begründung berichtigen oder zurückziehen, danach und bei fremden Einträgen nur mit Begründung. Der ursprüngliche Eintrag bleibt nachvollziehbar. Gilt nicht für Buchungen (WK-812) und bitemporale Stammdaten (WK-802). | `Korrekturfrist` |
 | WK-908 | A | Von der Detailseite zurück steht die Liste wie zuvor: Filter, Suchtext, Bildlauf, zuletzt geöffnete Zeile hervorgehoben. | `Rueckweg` |
 | WK-909 | A | Filter stehen in der Adresse, Personennamen und Suchtexte nie; Gemerktes wird bei der Anmeldung gelöscht. | `Listenadresse`, `Listenfilter` |
-| WK-910 | A | Personen und andere große Mengen wählt man durch Tippen, tolerant gegenüber Tippfehlern und nur im passenden Kreis. Bei mehreren gleichen Namen wird nie geraten. | `Auswahlfeld` |
+| WK-910 | A | Personen und andere große Mengen wählt man durch Tippen, tolerant gegenüber Tippfehlern und nur im passenden Kreis. Bei mehreren gleichen Namen wird nie geraten; ein Zusatz wie der Jahrgang unterscheidet sie, in der Liste und nach der Wahl im Feld. | `Auswahlfeld` |
 | WK-911 | A | Startseite „Heute“: nur, was jetzt zu tun ist, mit direkter Antwort oder Sprung zur passenden Stelle; dazu „Heute automatisch erledigt“. | `AutomatischErledigt` |
 | WK-912 | A | Gruppiertes Seitenmenü mit nur den Punkten der eigenen Rollen, Suche im Kopf, Aktionen neben der Überschrift. Verwaltung ist für große Bildschirme gestaltet, Seiten für Mitglieder, Kundschaft und Gäste zuerst fürs Handy. | `Seitenkopf` |
 | WK-913 | A | Jede Ansicht ist ein Befehl mit fester Nummer (<kbd>Alt</kbd>+Nummer) oder ausdrücklich ausgenommen; ein Test prüft das. Nummern ändern sich nie. | Befehlsregister, `Routenabdeckung` |
