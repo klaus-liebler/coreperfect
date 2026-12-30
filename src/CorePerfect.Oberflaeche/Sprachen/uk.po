@@ -684,6 +684,7 @@ msgid "Für welchen Bereich?"
 msgstr "Для якого підрозділу?"
 
 #: Components/Auslagen/Auslagenformular.razor:11
+#: Components/Umfragen/Umfrageblatt.razor:42
 #, maschinell
 msgid "bitte wählen"
 msgstr "виберіть"
@@ -1316,7 +1317,7 @@ msgstr "Таблиця"
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:186
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} з {1}"
@@ -1438,17 +1439,17 @@ msgstr "Рівень {0}:"
 msgid "Weitere {0} anzeigen"
 msgstr "Показати ще {0}"
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 #, maschinell
 msgid "Darauf passt kein Eintrag."
 msgstr "Жоден запис не відповідає."
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 #, maschinell
 msgid "Noch keine Einträge."
 msgstr "Поки немає записів."
 
-#: Components/Datentabelle.razor.cs:504
+#: Components/Datentabelle.razor.cs:513
 #, maschinell
 msgid "ohne Angabe"
 msgstr "без даних"
@@ -1789,7 +1790,7 @@ msgstr "Очікується на кінець року"
 
 #: Components/Planung/Plantafel.razor:34
 #: Components/Planung/Plantafel.razor:35
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 #, maschinell
 msgid "Ergebnis"
 msgstr "Результат"
@@ -2278,7 +2279,7 @@ msgid "Antwort für {0}"
 msgstr "Відповідь за {0}"
 
 #: Components/Umfragen/Umfrageblatt.razor:24
-#: Components/Umfragen/Umfrageblatt.razor:55
+#: Components/Umfragen/Umfrageblatt.razor:111
 #, maschinell
 msgid "Antwort senden"
 msgstr "Надіслати відповідь"
@@ -2288,27 +2289,31 @@ msgstr "Надіслати відповідь"
 msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
 msgstr "Дякуємо, відповідь зараховано. Її вже не можна пов’язати з кимось, тому й змінити не можна."
 
-#: Components/Umfragen/Umfrageblatt.razor:55
-#, maschinell
-msgid "Antwort ändern"
-msgstr "Змінити відповідь"
+#: Components/Umfragen/Umfrageblatt.razor:40
+msgid "Für jemanden ohne Zugang eintragen"
+msgstr "Внести за людину без доступу"
 
-#: Components/Umfragen/Umfrageblatt.razor:56
+#: Components/Umfragen/Umfrageblatt.razor:41
+msgid "Wer hat geantwortet?"
+msgstr "Хто відповів?"
+
+#: Components/Umfragen/Umfrageblatt.razor:42
+#: Components/Umfragen/Umfrageblatt.razor:112
 #, maschinell
 msgid "beantwortet"
 msgstr "є відповідь"
 
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 #, maschinell
 msgid "Zwischenstand"
 msgstr "Проміжний результат"
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 #, maschinell
 msgid "passt am besten"
 msgstr "підходить найкраще"
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 #, maschinell
 msgid "liegt vorn"
 msgstr "попереду"
@@ -2316,59 +2321,64 @@ msgstr "попереду"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} так, {1} за потреби, {2} ні"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "Визначити «{0}»? Усі опитані отримають повідомлення."
 
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "Визначити цю дату"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:89
+#: Components/Umfragen/Umfrageblatt.razor:73
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "Ще немає відповіді від: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "Завершити опитування зараз? Після цього ніхто не зможе відповісти."
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "Завершити зараз"
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "Видалити опитування? Тоді ніхто більше не побачить запитань і відповідей."
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "Видалити опитування"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:111
+#, maschinell
+msgid "Antwort ändern"
+msgstr "Змінити відповідь"
+
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "ja"
 msgstr "так"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "за потреби"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "nein"
 msgstr "ні"

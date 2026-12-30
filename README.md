@@ -296,7 +296,8 @@ Regeln ohne Datenbank; Tabellen, Rechte und Benachrichtigungen gehören ins Syst
 verkleinert), Honigtopf und Rechenaufgabe statt Captcha (kein Drittanbieter, geht auch ohne HTTPS), Obergrenze je Adresse und Stunde, nur vom eigenen
 Ursprung. Das System trägt den Pfad zusätzlich ein in `WebschutzOptionen.OeffentlichePfade` (Rate-Limit). `Objektetiketten` druckt die QR-Codes,
 24 je A4-Bogen; die Bilder liefert `QrCode.SvgDatenUri` aus `CorePerfect.Sicherheit`. `Rechenaufgaben` schützt auch andere öffentliche Formulare;
-im Browser rechnet `window.coreperfect.loesen(aufgabe, nullbits)`.
+im Browser rechnet `window.coreperfect.loesen(aufgabe, nullbits)`. Ein eigenes Formular mit `data-coreperfect-meldung` und den `data-`Angaben aus
+`Mangelmeldung.razor` wird genauso abgesendet; Fotos sind freiwillig, die Antwort ist `{ ok, text, aufgabe }`.
 
 Oberfläche dazu in `CorePerfect.Oberflaeche`: `Wochenplan` (Raum × Tag, auch statisch gerendert, auf dem Handy als Liste, druckbar), `Mangelmeldung`,
 `Mangelliste` und `Pruefliste`. Sie nehmen fertige Daten und Rückrufe entgegen; Farben über `--coreperfect-termin`, `--coreperfect-reserviert`,

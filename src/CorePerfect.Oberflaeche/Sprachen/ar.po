@@ -696,6 +696,7 @@ msgid "Für welchen Bereich?"
 msgstr "لأي قسم؟"
 
 #: Components/Auslagen/Auslagenformular.razor:11
+#: Components/Umfragen/Umfrageblatt.razor:42
 #, maschinell
 msgid "bitte wählen"
 msgstr "يرجى الاختيار"
@@ -1328,7 +1329,7 @@ msgstr "الجدول"
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:186
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} من {1}"
@@ -1450,17 +1451,17 @@ msgstr "المستوى {0}:"
 msgid "Weitere {0} anzeigen"
 msgstr "عرض {0} إضافية"
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 #, maschinell
 msgid "Darauf passt kein Eintrag."
 msgstr "لا يوجد إدخال مطابق."
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 #, maschinell
 msgid "Noch keine Einträge."
 msgstr "لا توجد إدخالات بعد."
 
-#: Components/Datentabelle.razor.cs:504
+#: Components/Datentabelle.razor.cs:513
 #, maschinell
 msgid "ohne Angabe"
 msgstr "غير محدد"
@@ -1804,7 +1805,7 @@ msgstr "المتوقع في نهاية السنة"
 
 #: Components/Planung/Plantafel.razor:34
 #: Components/Planung/Plantafel.razor:35
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 #, maschinell
 msgid "Ergebnis"
 msgstr "النتيجة"
@@ -2305,7 +2306,7 @@ msgid "Antwort für {0}"
 msgstr "الإجابة عن {0}"
 
 #: Components/Umfragen/Umfrageblatt.razor:24
-#: Components/Umfragen/Umfrageblatt.razor:55
+#: Components/Umfragen/Umfrageblatt.razor:111
 #, maschinell
 msgid "Antwort senden"
 msgstr "إرسال الإجابة"
@@ -2315,27 +2316,31 @@ msgstr "إرسال الإجابة"
 msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
 msgstr "شكرًا، تم احتساب الإجابة. لم يعد من الممكن ربطها بأحد، ولذلك لا يمكن تغييرها."
 
-#: Components/Umfragen/Umfrageblatt.razor:55
-#, maschinell
-msgid "Antwort ändern"
-msgstr "تغيير الإجابة"
+#: Components/Umfragen/Umfrageblatt.razor:40
+msgid "Für jemanden ohne Zugang eintragen"
+msgstr "الإدخال نيابةً عن شخص بلا حساب"
 
-#: Components/Umfragen/Umfrageblatt.razor:56
+#: Components/Umfragen/Umfrageblatt.razor:41
+msgid "Wer hat geantwortet?"
+msgstr "من الذي أجاب؟"
+
+#: Components/Umfragen/Umfrageblatt.razor:42
+#: Components/Umfragen/Umfrageblatt.razor:112
 #, maschinell
 msgid "beantwortet"
 msgstr "تمت الإجابة"
 
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 #, maschinell
 msgid "Zwischenstand"
 msgstr "النتيجة حتى الآن"
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 #, maschinell
 msgid "passt am besten"
 msgstr "الأنسب"
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 #, maschinell
 msgid "liegt vorn"
 msgstr "في المقدمة"
@@ -2343,59 +2348,64 @@ msgstr "في المقدمة"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} نعم، {1} عند الضرورة، {2} لا"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "تحديد «{0}»؟ سيتم إبلاغ جميع من سُئلوا."
 
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "تحديد هذا الموعد"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:89
+#: Components/Umfragen/Umfrageblatt.razor:73
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "لم يُجب بعد: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "إنهاء الاستطلاع الآن؟ لن يتمكن أحد من الإجابة بعد ذلك."
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "إنهاء الآن"
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "إزالة الاستطلاع؟ لن يتمكن أحد من رؤية الأسئلة والإجابات بعد ذلك."
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "إزالة الاستطلاع"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:111
+#, maschinell
+msgid "Antwort ändern"
+msgstr "تغيير الإجابة"
+
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "ja"
 msgstr "نعم"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "عند الضرورة"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "nein"
 msgstr "لا"

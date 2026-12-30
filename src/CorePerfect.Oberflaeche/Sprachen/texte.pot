@@ -585,6 +585,7 @@ msgid "Für welchen Bereich?"
 msgstr ""
 
 #: Components/Auslagen/Auslagenformular.razor:11
+#: Components/Umfragen/Umfrageblatt.razor:42
 msgid "bitte wählen"
 msgstr ""
 
@@ -1122,7 +1123,7 @@ msgstr ""
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:186
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format
 msgid "{0} von {1}"
 msgstr ""
@@ -1233,15 +1234,15 @@ msgstr ""
 msgid "Weitere {0} anzeigen"
 msgstr ""
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 msgid "Darauf passt kein Eintrag."
 msgstr ""
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 msgid "Noch keine Einträge."
 msgstr ""
 
-#: Components/Datentabelle.razor.cs:504
+#: Components/Datentabelle.razor.cs:513
 msgid "ohne Angabe"
 msgstr ""
 
@@ -1532,7 +1533,7 @@ msgstr ""
 
 #: Components/Planung/Plantafel.razor:34
 #: Components/Planung/Plantafel.razor:35
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 msgid "Ergebnis"
 msgstr ""
 
@@ -1942,7 +1943,7 @@ msgid "Antwort für {0}"
 msgstr ""
 
 #: Components/Umfragen/Umfrageblatt.razor:24
-#: Components/Umfragen/Umfrageblatt.razor:55
+#: Components/Umfragen/Umfrageblatt.razor:111
 msgid "Antwort senden"
 msgstr ""
 
@@ -1950,75 +1951,84 @@ msgstr ""
 msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:55
-msgid "Antwort ändern"
+#: Components/Umfragen/Umfrageblatt.razor:40
+msgid "Für jemanden ohne Zugang eintragen"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:56
+#: Components/Umfragen/Umfrageblatt.razor:41
+msgid "Wer hat geantwortet?"
+msgstr ""
+
+#: Components/Umfragen/Umfrageblatt.razor:42
+#: Components/Umfragen/Umfrageblatt.razor:112
 msgid "beantwortet"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 msgid "Zwischenstand"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 msgid "passt am besten"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 msgid "liegt vorn"
 msgstr ""
 
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr ""
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, csharp-format
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 msgid "Diesen Termin festlegen"
 msgstr ""
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:89
+#: Components/Umfragen/Umfrageblatt.razor:73
 #, csharp-format
 msgid "Es fehlen noch: {0}"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 msgid "Jetzt beenden"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 msgid "Umfrage entfernen"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:111
+msgid "Antwort ändern"
+msgstr ""
+
+#: Components/Umfragen/Umfrageblatt.razor:159
 msgid "ja"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 msgid "wenn es sein muss"
 msgstr ""
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 msgid "nein"
 msgstr ""
 

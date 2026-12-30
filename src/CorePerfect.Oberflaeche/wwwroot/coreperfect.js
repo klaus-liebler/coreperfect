@@ -492,6 +492,7 @@
     };
     const fotosZeigen = (form) => {
         const liste = form.querySelector('.coreperfect-fotos ul');
+        if (!liste) { return; }   // Formular ohne Fotos
         liste.replaceChildren(...(fotos.get(form) || []).map((f, i) => {
             const zeile = document.createElement('li');
             zeile.textContent = `${i + 1}: ${f.name} (${Math.ceil(f.blob.size / 1024)} KB) `;
@@ -542,7 +543,7 @@
                 form.reset();
                 fotos.delete(form);
                 fotosZeigen(form);
-                form.querySelector('[data-gemeldet]').click();
+                form.querySelector('[data-gemeldet]')?.click();
             }
             antwort.textContent = ergebnis.text;
         } catch {

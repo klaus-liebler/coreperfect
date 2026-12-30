@@ -29,35 +29,19 @@
                 }
                 else
                 {
-                    var wahl = eingaben[p.Id];
-                    <form @onsubmit="() => AntwortenAsync(p)" @onsubmit:preventDefault>
-                        @foreach (var o in d.Optionen)
-                        {
-                            @if (k.Art == Umfrageart.Termin)
-                            {
-                                <fieldset class="coreperfect-termin" @key="o.Id">
-                                    <legend>@Text(o)</legend>
-                                    @foreach (var w in Enum.GetValues<Umfragewahl>())
-                                    {
-                                        <label class="auswahl"><input type="radio" required name="@($"u-{p.Id:N}-{o.Id:N}")" checked="@(wahl.TryGetValue(o.Id, out var jetzt) && jetzt == w)" @onchange="() => wahl[o.Id] = w" /> @Text(w)</label>
-                                    }
-                                </fieldset>
-                            }
-                            else if (k.Art == Umfrageart.Auswahl)
-                            {
-                                <label class="auswahl" @key="o.Id"><input type="radio" required name="@($"u-{p.Id:N}")" checked="@wahl.ContainsKey(o.Id)" @onchange="() => { wahl.Clear(); wahl[o.Id] = Umfragewahl.Ja; }" /> <span>@o.Text</span></label>
-                            }
-                            else
-                            {
-                                <label class="auswahl" @key="o.Id"><input type="checkbox" checked="@(wahl.GetValueOrDefault(o.Id, Umfragewahl.Nein) == Umfragewahl.Ja)" @onchange="e => wahl[o.Id] = e.Value is true ? Umfragewahl.Ja : Umfragewahl.Nein" /> <span>@o.Text</span></label>
-                            }
-                        }
-                        <button type="submit" class="knopf">@(p.Beantwortet ? T["Antwort ändern"] : T["Antwort senden"])</button>
-                        @if (p.Beantwortet) { <span class="status ok">@T["beantwortet"]</span> }
-                    </form>
+                    @Antwortformular(p)
                 }
             </section>
         }
+    }
+    @if (!k.Beendet && d.OhneZugang.Count > 0)
+    {
+        <section class="flaeche coreperfect-umfrage" aria-labelledby="coreperfect-fuerandere">
+            <h2 id="coreperfect-fuerandere">@T["Für jemanden ohne Zugang eintragen"]</h2>
+            <label>@T["Wer hat geantwortet?"]
+                <select @bind="fuer"><option value="">@T["bitte wählen"]</option>@foreach (var p in d.OhneZugang) { <option value="@p.Id">@p.Name@(p.Beantwortet ? $" ({T["beantwortet"]})" : "")</option> }</select></label>
+            @if (d.OhneZugang.FirstOrDefault(p => p.Id.ToString() == fuer) is { } andere) { <div @key="andere.Id">@Antwortformular(andere)</div> }
+        </section>
     }
     <section class="flaeche coreperfect-umfrage" aria-labelledby="coreperfect-ergebnis">
         <h2 id="coreperfect-ergebnis">@(k.Beendet ? T["Ergebnis"] : T["Zwischenstand"])</h2>
@@ -99,6 +83,35 @@
 
 @code {
     private Guid? geoeffnet;
+    private string fuer = string.Empty;
+
+    private RenderFragment Antwortformular(Umfrageperson p) => @<text>@{ var (k, d) = (daten!.Kopf, daten); var wahl = eingaben[p.Id]; }
+            <form @onsubmit="() => AntwortenAsync(p)" @onsubmit:preventDefault>
+                @foreach (var o in d.Optionen)
+                {
+                    @if (k.Art == Umfrageart.Termin)
+                    {
+                        <fieldset class="coreperfect-termin" @key="o.Id">
+                            <legend>@Text(o)</legend>
+                            @foreach (var w in Enum.GetValues<Umfragewahl>())
+                            {
+                                <label class="auswahl"><input type="radio" required name="@($"u-{p.Id:N}-{o.Id:N}")" checked="@(wahl.TryGetValue(o.Id, out var jetzt) && jetzt == w)" @onchange="() => wahl[o.Id] = w" /> @Text(w)</label>
+                            }
+                        </fieldset>
+                    }
+                    else if (k.Art == Umfrageart.Auswahl)
+                    {
+                        <label class="auswahl" @key="o.Id"><input type="radio" required name="@($"u-{p.Id:N}")" checked="@wahl.ContainsKey(o.Id)" @onchange="() => { wahl.Clear(); wahl[o.Id] = Umfragewahl.Ja; }" /> <span>@o.Text</span></label>
+                    }
+                    else
+                    {
+                        <label class="auswahl" @key="o.Id"><input type="checkbox" checked="@(wahl.GetValueOrDefault(o.Id, Umfragewahl.Nein) == Umfragewahl.Ja)" @onchange="e => wahl[o.Id] = e.Value is true ? Umfragewahl.Ja : Umfragewahl.Nein" /> <span>@o.Text</span></label>
+                    }
+                }
+                <button type="submit" class="knopf">@(p.Beantwortet ? T["Antwort ändern"] : T["Antwort senden"])</button>
+                @if (p.Beantwortet) { <span class="status ok">@T["beantwortet"]</span> }
+            </form></text>;
+
     private bool entfernt;
     private Umfrageansicht? daten;
     private readonly Dictionary<Guid, Dictionary<Guid, Umfragewahl>> eingaben = [];
@@ -122,7 +135,7 @@
     protected override async Task LadenAsync()
     {
         daten = entfernt ? null : await Quelle.UmfrageAsync(Id);
-        foreach (var p in daten?.Personen ?? [])
+        foreach (var p in daten is { } x ? x.Personen.Concat(x.OhneZugang) : [])
         {
             // Angefangenes für ein zweites Kind bleibt stehen, wenn für das erste gespeichert wird
             if (p.Beantwortet || !eingaben.ContainsKey(p.Id))

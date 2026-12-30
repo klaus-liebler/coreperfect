@@ -53,7 +53,11 @@ public sealed record Umfragezeile(Guid Id, string Titel, string Kreis, Umfragear
 /// <param name="Festgelegt">Der Termin, für den sich die Leitung entschieden hat.</param>
 /// <param name="Geheim">Bei anonymen Umfragen: Antworten nur über den geheimen Stimmzettel (WK-1121). Ohne Angabe laufen sie über die angemeldete Verbindung.</param>
 public sealed record Umfrageansicht(Umfragezeile Kopf, string? Beschreibung, IReadOnlyList<Umfrageoption> Optionen, IReadOnlyList<Umfrageperson> Personen, IReadOnlyList<Umfragestand> Ergebnis, string? Hinweis,
-    IReadOnlyList<string> Offen, Guid? Festgelegt, bool Leiten, Geheimstimme? Geheim = null);
+    IReadOnlyList<string> Offen, Guid? Festgelegt, bool Leiten, Geheimstimme? Geheim = null)
+{
+    /// <summary>Gefragte ohne eigenen Zugang, für die die Leitung eintragen darf, was sie mündlich oder auf Papier gesagt haben; bei anonymen Umfragen leer.</summary>
+    public IReadOnlyList<Umfrageperson> OhneZugang { get; init; } = [];
+}
 
 /// <param name="Schluessel">Öffentlicher Schlüssel der Umfrage.</param>
 /// <param name="Adresse">Nimmt die Antworten ohne Anmeldung an.</param>

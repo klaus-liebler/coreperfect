@@ -680,6 +680,7 @@ msgid "Für welchen Bereich?"
 msgstr "¿Para qué área?"
 
 #: Components/Auslagen/Auslagenformular.razor:11
+#: Components/Umfragen/Umfrageblatt.razor:42
 #, maschinell
 msgid "bitte wählen"
 msgstr "elija una opción"
@@ -1312,7 +1313,7 @@ msgstr "Tabla"
 #. {1} = k.Antworten
 #: Components/Datentabelle.razor:36
 #: Components/Datentabelle.razor:186
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format, maschinell
 msgid "{0} von {1}"
 msgstr "{0} de {1}"
@@ -1434,17 +1435,17 @@ msgstr "Nivel {0}:"
 msgid "Weitere {0} anzeigen"
 msgstr "Mostrar {0} más"
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 #, maschinell
 msgid "Darauf passt kein Eintrag."
 msgstr "Ninguna entrada coincide."
 
-#: Components/Datentabelle.razor.cs:107
+#: Components/Datentabelle.razor.cs:110
 #, maschinell
 msgid "Noch keine Einträge."
 msgstr "Aún no hay entradas."
 
-#: Components/Datentabelle.razor.cs:504
+#: Components/Datentabelle.razor.cs:513
 #, maschinell
 msgid "ohne Angabe"
 msgstr "sin datos"
@@ -1784,7 +1785,7 @@ msgstr "Previsión a fin de año"
 
 #: Components/Planung/Plantafel.razor:34
 #: Components/Planung/Plantafel.razor:35
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 #, maschinell
 msgid "Ergebnis"
 msgstr "Resultado"
@@ -2269,7 +2270,7 @@ msgid "Antwort für {0}"
 msgstr "Respuesta para {0}"
 
 #: Components/Umfragen/Umfrageblatt.razor:24
-#: Components/Umfragen/Umfrageblatt.razor:55
+#: Components/Umfragen/Umfrageblatt.razor:111
 #, maschinell
 msgid "Antwort senden"
 msgstr "Enviar respuesta"
@@ -2279,27 +2280,31 @@ msgstr "Enviar respuesta"
 msgid "Danke, die Antwort ist gezählt. Sie lässt sich nicht mehr zuordnen und deshalb auch nicht ändern."
 msgstr "Gracias, la respuesta se ha contado. Ya no se puede relacionar con nadie y por eso tampoco se puede cambiar."
 
-#: Components/Umfragen/Umfrageblatt.razor:55
-#, maschinell
-msgid "Antwort ändern"
-msgstr "Cambiar respuesta"
+#: Components/Umfragen/Umfrageblatt.razor:40
+msgid "Für jemanden ohne Zugang eintragen"
+msgstr "Registrar por alguien sin acceso"
 
-#: Components/Umfragen/Umfrageblatt.razor:56
+#: Components/Umfragen/Umfrageblatt.razor:41
+msgid "Wer hat geantwortet?"
+msgstr "¿Quién ha respondido?"
+
+#: Components/Umfragen/Umfrageblatt.razor:42
+#: Components/Umfragen/Umfrageblatt.razor:112
 #, maschinell
 msgid "beantwortet"
 msgstr "respondida"
 
-#: Components/Umfragen/Umfrageblatt.razor:63
+#: Components/Umfragen/Umfrageblatt.razor:47
 #, maschinell
 msgid "Zwischenstand"
 msgstr "Resultado provisional"
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 #, maschinell
 msgid "passt am besten"
 msgstr "la que mejor encaja"
 
-#: Components/Umfragen/Umfrageblatt.razor:74
+#: Components/Umfragen/Umfrageblatt.razor:58
 #, maschinell
 msgid "liegt vorn"
 msgstr "va en cabeza"
@@ -2307,59 +2312,64 @@ msgstr "va en cabeza"
 #. {0} = x.Ja
 #. {1} = x.Vielleicht
 #. {2} = x.Nein
-#: Components/Umfragen/Umfrageblatt.razor:76
+#: Components/Umfragen/Umfrageblatt.razor:60
 #, csharp-format, maschinell
 msgid "{0} ja, {1} wenn es sein muss, {2} nein"
 msgstr "{0} sí, {1} si hace falta, {2} no"
 
 #. {0} = Text(x.Option)
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, csharp-format, maschinell
 msgid "„{0}“ festlegen? Alle Gefragten bekommen Bescheid."
 msgstr "¿Fijar «{0}»? Se avisará a todas las personas consultadas."
 
-#: Components/Umfragen/Umfrageblatt.razor:83
+#: Components/Umfragen/Umfrageblatt.razor:67
 #, maschinell
 msgid "Diesen Termin festlegen"
 msgstr "Fijar esta fecha"
 
 #. {0} = string.Join(", ", d.Offen)
-#: Components/Umfragen/Umfrageblatt.razor:89
+#: Components/Umfragen/Umfrageblatt.razor:73
 #, csharp-format, maschinell
 msgid "Es fehlen noch: {0}"
 msgstr "Faltan todavía: {0}"
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Umfrage jetzt beenden? Danach kann niemand mehr antworten."
 msgstr "¿Cerrar la encuesta ahora? Después nadie podrá responder."
 
-#: Components/Umfragen/Umfrageblatt.razor:93
+#: Components/Umfragen/Umfrageblatt.razor:77
 #, maschinell
 msgid "Jetzt beenden"
 msgstr "Cerrar ahora"
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 #, maschinell
 msgid "Umfrage entfernen? Fragen und Antworten sind dann für niemanden mehr zu sehen."
 msgstr "¿Eliminar la encuesta? Nadie podrá ver ya las preguntas ni las respuestas."
 
-#: Components/Umfragen/Umfrageblatt.razor:94
+#: Components/Umfragen/Umfrageblatt.razor:78
 #, maschinell
 msgid "Umfrage entfernen"
 msgstr "Eliminar encuesta"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:111
+#, maschinell
+msgid "Antwort ändern"
+msgstr "Cambiar respuesta"
+
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "ja"
 msgstr "sí"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "wenn es sein muss"
 msgstr "si hace falta"
 
-#: Components/Umfragen/Umfrageblatt.razor:146
+#: Components/Umfragen/Umfrageblatt.razor:159
 #, maschinell
 msgid "nein"
 msgstr "no"
