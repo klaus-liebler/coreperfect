@@ -163,6 +163,7 @@ Nachladen beim Scrollen, Häkchen über alle Treffer, die einen Filterwechsel ü
 - **Baumtabelle:** `Ueber="z => z.UebergeordneteId"` genügt. Treffer stehen unter ihren ausgegrauten Vorfahren, sortiert wird je Ebene, Unterebenen lassen sich mit anhaken.
   Große Bäume laden mit `UnterebenenLaden`/`HatUnterebenen` erst beim Aufklappen.
 - **Lange Tabellen:** `Laden` statt `Zeilen` bekommt eine `Tabellenabfrage` und beantwortet Filter, Sortierung und Ausschnitt in der Datenbank; `Auffrischung` löst neu aus.
+  Spalten, nach denen die Datenbank nicht ordnen kann, bekommen `Sortierbar="false"`.
 - Suche und Filter erscheinen ab acht Zeilen (nie mit `Suchbar="false"`, für Auswertungen) oder mit `<Filterzusatz>` (eigene Felder, z. B. ein Stichtag). Filter und Sortierung stehen mit dem Vorsatz `Kennung` in der
   Adresse; Spalten mit `Vertraulich` und der Suchtext nie.
 - **Panels:** `Panel="…"` zeigt statt der Zeilen je Eintrag eine Fläche mit freiem Inhalt, für wenige Einträge, über die man einzeln entscheidet; Suche, Filter, Häkchen bleiben.

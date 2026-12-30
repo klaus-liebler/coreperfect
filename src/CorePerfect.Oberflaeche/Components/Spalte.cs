@@ -32,6 +32,9 @@ public sealed class Spalte<TZeile> : ComponentBase, ITabellenspalte<TZeile>, IDi
     /// <summary>Leer = von selbst, wenn sich Werte wiederholen.</summary>
     [Parameter] public bool? Filterbar { get; set; }
 
+    /// <summary>Aus bei Werten, nach denen die Datenbank einer langen Tabelle nicht ordnen kann.</summary>
+    [Parameter] public bool Sortierbar { get; set; } = true;
+
     /// <summary>Nennt die Zeile (Zeilenkopf). Ohne Angabe ist es die erste Spalte.</summary>
     [Parameter] public bool Haupt { get; set; }
 

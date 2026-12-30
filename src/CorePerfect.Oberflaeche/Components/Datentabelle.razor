@@ -38,7 +38,7 @@
                 {
                     <label class="coreperfect-tabelle-schalter">@T["Sortieren nach"]
                         <select @onchange="PanelsortierungAsync">
-                            @foreach (var s in spalten.Where(s => s.Wert is not null))
+                            @foreach (var s in spalten.Where(s => s.Wert is not null && s.Sortierbar))
                             {
                                 <option value="@s.Kurz" selected="@(Richtung(s) == "ascending")">@s.Titel ▲</option>
                                 <option value="@($"-{s.Kurz}")" selected="@(Richtung(s) == "descending")">@s.Titel ▼</option>
@@ -120,6 +120,7 @@
                         {
                             <th scope="col" @key="s" class="@Zellklasse(s)" aria-sort="@Richtung(s)">
                                 @if (s.Wert is null) { <span class="coreperfect-unsichtbar">@s.Titel</span> }
+                                else if (!s.Sortierbar) { @s.Titel }
                                 else
                                 {
                                     <button type="button" class="coreperfect-sortieren" title="@T["Sortieren; mit Umschalttaste als weitere Stufe"]" @onclick="e => SortierenAsync(s, e.ShiftKey)">@s.Titel<span aria-hidden="true">@Pfeil(s)</span></button>
