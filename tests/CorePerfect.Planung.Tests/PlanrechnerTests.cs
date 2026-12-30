@@ -26,6 +26,17 @@ public sealed class PlanrechnerTests
     }
 
     [Fact]
+    public void Feiner_Zugeordnetes_rechnet_gegen_den_allgemeinen_Posten()
+    {
+        var plan = F(Geldart.Plan, 1000, "miete");
+        var ist = F(Geldart.Ist, 300, "miete", "t");
+        Rechnen(Kategorie, false, plan, ist).Ausgaben.VoraussichtCent.ShouldBe(1300);
+        var gemeinsam = ist with { Posten = Geldfakt.Schluessel(plan.Merkmale) };
+        Rechnen(Kategorie, false, plan, gemeinsam).Ausgaben.VoraussichtCent.ShouldBe(1000);
+        Rechnen(Gruppe, false, plan, gemeinsam).Zeilen.Select(z => (z.Schluessel, z.PlanCent, z.IstCent)).ShouldBe([("", 1000L, 0L), ("t", null, 300L)]);
+    }
+
+    [Fact]
     public void Nach_Jahresende_zaehlt_nur_das_Ist()
     {
         var b = Rechnen(Kategorie, true, F(Geldart.Plan, 1000, "miete"), F(Geldart.Ist, 700, "miete"), F(Geldart.Vorgemerkt, 100, "miete"));

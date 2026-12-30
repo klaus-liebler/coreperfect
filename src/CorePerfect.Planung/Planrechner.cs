@@ -49,7 +49,7 @@ public static class Planrechner
     {
         long? plan = null;
         long ist = 0, vorgemerkt = 0, voraussicht = 0;
-        foreach (var posten in fakten.GroupBy(f => string.Join('\u001f', f.Merkmale.OrderBy(m => m.Key, StringComparer.Ordinal).Select(m => $"{m.Key}\u001e{m.Value}"))))
+        foreach (var posten in fakten.GroupBy(f => f.Posten ?? Geldfakt.Schluessel(f.Merkmale)))
         {
             long? p = posten.Any(f => f.Art == Geldart.Plan) ? Summe(posten, Geldart.Plan) : null;
             var (i, v) = (Summe(posten, Geldart.Ist), Summe(posten, Geldart.Vorgemerkt));

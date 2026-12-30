@@ -449,7 +449,8 @@ Stellt den Jahresplan der Wirklichkeit gegenüber. Tabellen, Fassungen, Beschlus
 - **`Geldfakt`** ist ein Betrag (Plan, Ist oder Vorgemerkt; Einnahme oder Ausgabe) mit Merkmalen wie Kategorie und Abteilung. **`Planrechner.Rechnen`** fasst
   nach einem **`Planmerkmal`** zusammen, `Filtern` schränkt ein, `Vergleichen` nennt die Unterschiede zweier Fassungen.
 - Rest = Plan − Ist − Vorgemerktes. Die Voraussicht nimmt je Posten den größeren Wert aus Plan und Ist mit Vorgemerktem und rechnet nicht vom bisherigen Verlauf
-  hoch. Geplant und gebucht werden sollte deshalb auf dieselben Posten: Was ohne Plan fließt, kommt in der Voraussicht hinzu.
+  hoch. Geplant und gebucht werden sollte deshalb auf dieselben Posten: Was ohne Plan fließt, kommt in der Voraussicht hinzu. Ist ein Betrag feiner zugeordnet, als
+  geplant wurde (Eintritt eines Konzerts, geplant ist nur „Eintritte“), nennt `Geldfakt.Posten` den Posten, gegen den er rechnet.
 - **`IVormerkungsquelle`** ist der Anschluss für zugesagtes Geld aus anderen Teilen der Anwendung, z. B. freigegebene Auslagen. Gebuchtes meldet die Quelle nicht mehr.
 - **`<Plantafel>`** (`CorePerfect.Oberflaeche.Components.Planung`) zeigt Summen, Filter, Zusammenfassung und Tabelle; ein Klick auf eine Zeile schlüsselt sie nach dem
   nächsten Merkmal auf, `Detailadresse` führt zur Liste der Beträge. Die Wahl (`Planwahl`) hält die Seite in der Adresse.

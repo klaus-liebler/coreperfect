@@ -29,7 +29,16 @@ public sealed record Merkmalswert(string Schluessel, string Name);
 
 /// <summary>Ein Betrag mit seinen Merkmalen. Alle Merkmale zusammen und die Seite bilden den Posten.</summary>
 /// <param name="BetragCent">Auf beiden Seiten positiv; negativ nur bei Rückläufern, z. B. nach einem Storno.</param>
-public sealed record Geldfakt(Geldart Art, Geldseite Seite, long BetragCent, IReadOnlyDictionary<string, string> Merkmale);
+/// <param name="Posten">
+/// Nur wenn der Betrag feiner zugeordnet ist, als geplant wurde: Schlüssel des Postens, gegen den er rechnet, z. B. der Eintritt eines Konzerts gegen
+/// „Eintritte“ ohne Veranstaltung. Sonst zählte er in der Voraussicht zusätzlich zum Plan. Leer = alle Merkmale zusammen.
+/// </param>
+public sealed record Geldfakt(Geldart Art, Geldseite Seite, long BetragCent, IReadOnlyDictionary<string, string> Merkmale, string? Posten = null)
+{
+    /// <summary>Schlüssel eines Postens aus seinen Merkmalen.</summary>
+    public static string Schluessel(IReadOnlyDictionary<string, string> merkmale) =>
+        string.Join('\u001f', merkmale.OrderBy(m => m.Key, StringComparer.Ordinal).Select(m => $"{m.Key}\u001e{m.Value}"));
+}
 
 public enum Planlage
 {
