@@ -59,8 +59,9 @@ if docker exec "$CONTAINER" pg_isready -U "$DIENST" >/dev/null 2>&1; then
                             AND datname !~ '_(alt|verworfen)_[0-9_]+\$' AND datname !~ '_(uebernahmeprobe|probe)\$' ORDER BY datname"); do
         datei="$ZIEL/$art-$zeit-$db.dump"
         docker exec "$CONTAINER" pg_dump -U "$DIENST" -d "$db" --format=custom > "$datei"
-        # Rücksicherungsprobe: in eine Wegwerf-Datenbank einspielen, Tabellen zählen, wieder löschen
-        probe="${db}_probe"
+        # Rücksicherungsprobe: in eine Wegwerf-Datenbank einspielen, Tabellen zählen, wieder löschen. Der Name hängt nicht vom Namen der
+        # Datenbank ab: „<db>_probe“ kürzt PostgreSQL ab 58 Zeichen auf 63, das DROP träfe dann womöglich die echte Datenbank.
+        probe="${DIENST}_sicherung_probe"
         psql_admin "DROP DATABASE IF EXISTS \"$probe\" WITH (FORCE)" >/dev/null
         psql_admin "CREATE DATABASE \"$probe\"" >/dev/null
         if meldung=$(docker exec -i "$CONTAINER" pg_restore -U "$DIENST" -d "$probe" --no-owner --exit-on-error < "$datei" 2>&1); then

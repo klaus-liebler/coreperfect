@@ -30,7 +30,8 @@ param(
     [string] $Hostname = "",
     # privater SSH-Schlüssel (Standard: SSH_SCHLUESSEL aus der Konfiguration, Datei in %USERPROFILE%\.ssh)
     [string] $Schluessel = "",
-    # Hauptdatenbank beiseitelegen (umbenennen) und neu aufbauen lassen (große rote Warnung, „ja“ eintippen)
+    # Hauptdatenbank beiseitelegen (umbenennen) und neu aufbauen lassen (große rote Warnung, „ja“ eintippen);
+    # mit mehreren Mandanten nur die Datenbanken, die nicht zur neuen Version passen
     [switch] $DbNeu,
     # vorgeschaltetes Zugangspasswort (nginx-Basic-Auth): neu (wird auf dem Server verdeckt abgefragt) | entfernen; Standard unverändert
     [ValidateSet("", "neu", "entfernen")] [string] $HttpPasswort = "",
@@ -42,6 +43,8 @@ param(
     [ValidateSet("", "an", "aus")] [string] $Demodaten = "",
     # nach dem Ausrollen einen Link zum Passwort-Setzen für diese Kennung erzeugen (erster Zugang, Rolle Systemverwaltung)
     [string] $ErsterZugang = "",
+    # mit mehreren Mandanten: Kennung des Mandanten für -ErsterZugang
+    [string] $Mandant = "",
     # Unit-Tests vor dem Bauen (Standard: aus)
     [switch] $Tests,
     # nur Vorabprüfung und Plan, auf dem Server nichts ändern
@@ -187,6 +190,7 @@ if ($einzeln.Count -eq 1 -and ($DbNeu -or $NurPruefen -or $NurBauen -or $HttpPas
 }
 if ($NurBauen -and ($DbNeu -or $NurPruefen -or $HttpPasswort -or $Lerninstanz -or $Demodaten -or $ErsterZugang)) { throw "-NurBauen verbindet sich nicht mit dem Server." }
 if ($ErsterZugang -and $ErsterZugang -notmatch '^[A-Za-z0-9._@-]+$') { throw "-ErsterZugang: Kennung aus Buchstaben, Ziffern, . _ @ -" }
+if ($Mandant -and (-not $ErsterZugang -or $Mandant -cnotmatch '^[a-z][a-z0-9-]{1,30}$')) { throw "-Mandant: Kennung des Mandanten, nur zusammen mit -ErsterZugang." }
 
 if ($Schritt) {
     if ($Schritt -notmatch '^[a-z0-9-]+$' -or (-not (Test-Path (Join-Path $PSScriptRoot "schritte\$Schritt.sh")) -and -not (Test-Path (Join-Path $Anwendung "schritte\$Schritt.sh")))) { throw "Unbekannter Schritt '$Schritt' (Dateien in schritte\ des Kits bzw. der Anwendung)." }
@@ -215,11 +219,12 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 }
 
 if ($DbNeu -and -not $NurPruefen) {
-    Achtung @(
+    $mehrere = if ($konfig["MANDANTEN"] -eq "ja") { @("Mit mehreren Mandanten betrifft das jeden, dessen Datenbank nicht zur neuen Version passt; der Server nennt sie vor dem Umsetzen.") } else { @() }
+    Achtung (@(
         "-DbNeu: Die Datenbank wird beiseitegelegt (umbenannt, nicht gelöscht),",
         "aber NICHT in die neue Version übernommen.",
         "Nach dem Start sind in $system ALLE DATEN WEG – die Anwendung baut sie neu auf.",
-        "Zurück kommen die Daten nur mit  deploy.ps1 -Zurueck  (vorige Version UND vorige Datenbank).")
+        "Zurück kommen die Daten nur mit  deploy.ps1 -Zurueck  (vorige Version UND vorige Datenbank).") + $mehrere)
     if (-not $OhneRueckfrage -and (Read-Host "  Wirklich mit neuer, leerer Datenbank ausrollen? Dann „ja“ eintippen") -ne "ja") {
         Write-Host "Abgebrochen – nichts geändert."; return
     }
@@ -343,6 +348,7 @@ if ($HttpPasswort) { $optionen += @("--http-passwort", $HttpPasswort, "--http-be
 if ($Lerninstanz) { $optionen += @("--lerninstanz", $Lerninstanz) }
 if ($Demodaten) { $optionen += @("--demodaten", $Demodaten) }
 if ($ErsterZugang) { $optionen += @("--erster-zugang", $ErsterZugang) }
+if ($Mandant) { $optionen += @("--mandant", $Mandant) }
 Auf-Server "schritte/gesamt.sh $($optionen -join ' ') /tmp/$dienst.tar.gz" $(if ($NurPruefen) { "Vorabprüfung auf dem Server" } else { "Vorabprüfung und Umsetzung auf dem Server" })
 if ($LASTEXITCODE -ne 0) { throw "Abgebrochen – Meldung oben. Eine vorhandene Version läuft unverändert weiter bzw. wurde wiederhergestellt." }
 if ($NurPruefen) { Write-Host "✓ Vorabprüfung bestanden – auf dem Server wurde nichts geändert." -ForegroundColor Green; return }

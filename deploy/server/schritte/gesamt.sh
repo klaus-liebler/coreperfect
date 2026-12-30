@@ -9,7 +9,7 @@
 #   3. Rückfrage (außer --ja), dann umsetzen; jeder Teilschritt ist idempotent und bringt seinen eigenen Rückweg mit.
 #
 # Aufruf (deploy.ps1 macht das): sudo bash gesamt.sh [--modus M] [--db-neu] [--wartezeit S] [--http-passwort neu|entfernen]
-#        [--http-benutzer NAME] [--lerninstanz an|aus] [--demodaten an|aus] [--erster-zugang KENNUNG] [--nur-pruefen] [--ja] <archiv.tar.gz>
+#        [--http-benutzer NAME] [--lerninstanz an|aus] [--demodaten an|aus] [--erster-zugang KENNUNG [--mandant KENNUNG]] [--nur-pruefen] [--ja] <archiv.tar.gz>
 # Alles, was nicht angegeben ist, bleibt, wie es auf dem Server ist.
 source "$(dirname "$0")/gemeinsam.sh"
 source "$(dirname "$0")/dotnet-runtime.sh"
@@ -19,7 +19,7 @@ source "$(dirname "$0")/konfig-abgleich.sh"
 source "$(dirname "$0")/datenbank.sh"
 als_root
 
-db_neu=0; nur_pruefen=0; ja=0; archiv=""; http=""; http_benutzer="${HTTP_BENUTZER:-zugang}"; lern=""; demo=""; zugang=""; wartezeit=""
+db_neu=0; nur_pruefen=0; ja=0; archiv=""; http=""; http_benutzer="${HTTP_BENUTZER:-zugang}"; lern=""; demo=""; zugang=""; mandant=""; wartezeit=""
 while (( $# )); do
     case "$1" in
         --modus)          MODUS="${2:?}"; shift ;;
@@ -30,6 +30,7 @@ while (( $# )); do
         --lerninstanz)    lern="${2:?an oder aus}"; shift ;;
         --demodaten)      demo="${2:?an oder aus}"; shift ;;
         --erster-zugang)  zugang="${2:?Kennung}"; shift ;;
+        --mandant)        mandant="${2:?Kennung}"; shift ;;
         --nur-pruefen)    nur_pruefen=1 ;;
         --ja)             ja=1 ;;
         -*)               fehler "Unbekannte Option $1 (siehe Kopf von $0)" ;;
@@ -41,6 +42,7 @@ done
 [[ -z "$lern" || "$lern" == an || "$lern" == aus ]] || fehler "--lerninstanz: an oder aus"
 [[ -z "$demo" || "$demo" == an || "$demo" == aus ]] || fehler "--demodaten: an oder aus"
 [[ -z "$zugang" || "$zugang" =~ ^[A-Za-z0-9._@-]+$ ]] || fehler "--erster-zugang: Kennung aus Buchstaben, Ziffern, . _ @ -"
+[[ -z "$mandant" || ( -n "$zugang" && "$mandant" =~ ^[a-z][a-z0-9-]{1,30}$ ) ]] || fehler "--mandant: Kennung des Mandanten, nur zusammen mit --erster-zugang"
 [[ "$http_benutzer" =~ ^[A-Za-z0-9._-]+$ ]] || fehler "--http-benutzer: nur Buchstaben, Ziffern, . _ -"
 [[ -n "$archiv" && -f "$archiv" ]] || fehler "Archiv fehlt: ${archiv:-(kein Pfad)}"
 
@@ -126,6 +128,13 @@ fi
 if [[ -f "$UMGEBUNG" ]] && grep -qsE "$VERBOTEN_MUSTER" "$UMGEBUNG"; then
     pruef_fehler "In $UMGEBUNG ist ein auf dem Server verbotener Schalter eingeschaltet: $(grep -E "$VERBOTEN_MUSTER" "$UMGEBUNG" | head -1) – Zeile entfernen."
 fi
+mandanten_pruefen
+if mandanten_aktiv; then
+    [[ -z "$demo" ]] || pruef_fehler "--demodaten wirkt mit mehreren Mandanten nicht: „Demodaten“ gehört in die Datei des Mandanten ($MANDANTEN_ORDNER)."
+    [[ -z "$zugang" || -f "$MANDANTEN_ORDNER/$mandant.json" ]] || pruef_fehler "--erster-zugang braucht hier --mandant mit einer vorhandenen Kennung ($MANDANTEN_ORDNER)."
+elif [[ -n "$mandant" ]]; then
+    pruef_fehler "--mandant: Dieser Server betreibt nur einen Mandanten (Mandanten__Ordner fehlt in $UMGEBUNG)."
+fi
 if [[ "$demo" == an ]] && grep -qE 'Demodaten__Anlegen' <<<"$VERBOTEN_MUSTER"; then
     pruef_fehler "--demodaten an: Demodaten sind für $SYSTEM auf dem Server verboten (VERBOTEN_MUSTER)."
 fi
@@ -161,8 +170,10 @@ case "$demo" in
     an)  plan+=("Demodaten einschalten (Demodaten__Anlegen=true in $UMGEBUNG)") ;;
     aus) plan+=("Demodaten ausschalten (Demodaten__Anlegen=false in $UMGEBUNG)") ;;
 esac
-plan+=("Ausrollen: neue Version ($MODUS)$( (( db_neu )) && echo ' mit NEUER Datenbank (-DbNeu)' || true ) – Sicherung vorher, automatischer Rückweg bei Fehlern")
-[[ -n "$zugang" ]] && plan+=("Ersten Zugang erzeugen: Link zum Passwort-Setzen für „$zugang“")
+neue_dbs=""
+if (( db_neu )); then neue_dbs=$(dbneu_ziele | paste -sd' '); neue_dbs="${neue_dbs:+ mit NEUER Datenbank (-DbNeu): $neue_dbs}"; fi
+plan+=("Ausrollen: neue Version ($MODUS)$neue_dbs – Sicherung vorher, automatischer Rückweg bei Fehlern")
+[[ -n "$zugang" ]] && plan+=("Ersten Zugang erzeugen: Link zum Passwort-Setzen für „$zugang“${mandant:+ bei $mandant}")
 for p in "${plan[@]}"; do printf '  \033[1m•\033[0m %s\n' "$p"; done
 echo
 if (( nur_pruefen )); then ok "Vorabprüfung beendet – nichts geändert (deploy.ps1 ohne -NurPruefen setzt den Plan um)."; exit 0; fi
@@ -204,6 +215,6 @@ if [[ -n "$zugang" ]]; then
     abschnitt "Erster Zugang"
     quelle="$PROGRAMM"
     [[ "$MODUS" == docker ]] && quelle=$(sed -n 's/^BILD=//p' "$DOCKER_ORDNER/.env" 2>/dev/null)
-    app_werkzeug "$quelle" --zugangslink "$zugang" || warn "Zugangslink konnte nicht erzeugt werden – Meldung oben."
+    app_werkzeug "$quelle" --zugangslink "$zugang" ${mandant:+--mandant "$mandant"} || warn "Zugangslink konnte nicht erzeugt werden – Meldung oben."
 fi
 ok "Fertig · $ADRESSE · Mitschrift: $MITSCHRIFT"

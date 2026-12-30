@@ -16,7 +16,8 @@
 #         sudo bash ausrollen.sh --zurueck [--ja]   letzten Lauf zurücknehmen (Programm, Konfiguration und ggf. Datenbanken)
 #         sudo bash ausrollen.sh --neustart         laufende Version neu starten (z. B. nach Änderungen an /etc/<dienst>/<dienst>.env)
 #   --pruefen             nur Schritt 1 („Trockenlauf“), nichts wird geändert
-#   --db-neu              Hauptdatenbank umbenennen (<db>_alt_<Zeit>, nicht löschen); die Anwendung legt sie neu an
+#   --db-neu              Hauptdatenbank umbenennen (<db>_alt_<Zeit>, nicht löschen); die Anwendung legt sie neu an.
+#                         Mit mehreren Mandanten nur die Datenbanken, die nicht zur neuen Version passen (Zustand Neuaufbau)
 #   --ja                  Rückfragen beim Rückweg überspringen
 source "$(dirname "$0")/gemeinsam.sh"
 source "$(dirname "$0")/dotnet-runtime.sh"
@@ -110,7 +111,7 @@ zurueckrollen() {
     fi
 
     alles_anhalten
-    db_zurueck "$DB_AENDERUNG" "${DB_BEISEITE:-}" "${DB_VORHER:-}" "${DB_SICHERUNGEN:-}"
+    db_zurueck "$DB_AENDERUNG" "${DB_BEISEITE:-}" "${DB_VORHER:-}" "${DB_SICHERUNGEN:-}" "${DB_MIGRIERT:-}"
     # Programm
     if [[ "$LAUF_MODUS" == "docker" ]]; then
         if [[ -n "${VORHER_BILD:-}" ]]; then docker_env_schreiben "$VORHER_BILD"
@@ -223,15 +224,23 @@ fi
 abschnitt "2/6 Sichern"
 db_sichern
 lauf_zeit=$(date '+%d.%m.%Y %H:%M:%S')
-db_aenderung="keine"; db_beiseite=""
+db_aenderung="keine"; db_beiseite=""; db_migriert=""
 [[ "$DB_LAGE" == "migration" || "$DB_LAGE" == "neu" ]] && db_aenderung="migration"
-if (( db_neu )) && db_vorhanden "$DB_NAME"; then db_aenderung="neu"; db_beiseite="${DB_NAME}_alt_${kennung//-/_}"; fi
+if (( db_neu )); then
+    for d in $(dbneu_ziele); do
+        if db_vorhanden "$d"; then db_beiseite+="${db_beiseite:+ }$d=$(db_beiseitename "$d" "alt_${kennung//-/_}")"; fi
+    done
+    if [[ -n "$db_beiseite" ]]; then
+        db_aenderung="neu"
+        for d in $(db_mit_zustand Migrierbar); do [[ " $db_beiseite" == *" $d="* ]] || db_migriert+="$d "; done
+    fi
+fi
 vorher_bild=""; [[ "$vorher_modus" == "docker" ]] && vorher_bild=$(docker_bild_aktuell)
 zustand_schreiben() {
     install -d -m 0700 "$(dirname "$ZUSTAND")"
     {
         printf 'LAUF_ZEIT=%q\nLAUF_MODUS=%q\nVORHER_MODUS=%q\nVORHER_BILD=%q\n' "$lauf_zeit" "$MODUS" "$vorher_modus" "$vorher_bild"
-        printf 'DB_AENDERUNG=%q\nDB_BEISEITE=%q\nDB_VORHER=%q\nDB_SICHERUNGEN=%q\n' "$db_aenderung" "$db_beiseite" "$DB_VORHER" "$DB_SICHERUNGEN"
+        printf 'DB_AENDERUNG=%q\nDB_BEISEITE=%q\nDB_VORHER=%q\nDB_SICHERUNGEN=%q\nDB_MIGRIERT=%q\n' "$db_aenderung" "$db_beiseite" "$DB_VORHER" "$DB_SICHERUNGEN" "$db_migriert"
     } > "$ZUSTAND"
     konfig_protokoll_schreiben "$KONFIG_LISTE"
 }
@@ -241,6 +250,7 @@ ok "Stand für den Rückweg: $ZUSTAND"
 # ════════════════════════════════════════ 3/6 Konfiguration ergänzen ════════════════════════════════════════
 abschnitt "3/6 Konfiguration ergänzen (Bestehendes bleibt)"
 rueckweg_aktiv=1
+mandanten_ordner_anlegen
 if [[ "$MODUS" != "docker" ]]; then dienst_anwenden; fi
 nginx_anwenden
 zustand_schreiben
@@ -250,8 +260,10 @@ abschnitt "4/6 Umschalten"
 start=$(date +%s)
 alles_anhalten
 if [[ "$db_aenderung" == "neu" ]]; then
-    db_umbenennen "$DB_NAME" "$db_beiseite"
-    ok "beiseitegelegt: Datenbank $DB_NAME → $db_beiseite (die Anwendung legt sie neu an)"
+    for paar in $db_beiseite; do
+        db_umbenennen "${paar%%=*}" "${paar#*=}"
+        ok "beiseitegelegt: Datenbank ${paar%%=*} → ${paar#*=} (die Anwendung legt sie neu an)"
+    done
 fi
 if [[ "$MODUS" == "docker" ]]; then
     systemctl disable "$DIENST" >/dev/null 2>&1 || true
@@ -286,7 +298,7 @@ rueckweg_aktiv=0
 ok "läuft: $(curl -fsS "$GESUND") · $ADRESSE · Modus $MODUS"
 case "$db_aenderung" in
     migration)  ok "Datenbankstand jetzt: $(app_werkzeug "${bild:-$PROGRAMM}" --datenbankstand 2>/dev/null | grep '^DATENBANKSTAND|' | cut -d'|' -f3,4 | tr '\n' ' ')" ;;
-    neu)        warn "Datenbank ist neu – die vorige liegt als $db_beiseite im Container" ;;
+    neu)        for paar in $db_beiseite; do warn "Datenbank ${paar%%=*} ist neu – die vorige liegt als ${paar#*=} im Container"; done ;;
 esac
 fehlerzeilen=$(dienst_log "$start" | grep -E '(FTL|ERR)\]' || true)
 if [[ -n "$fehlerzeilen" ]]; then

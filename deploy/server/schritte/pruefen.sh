@@ -112,6 +112,7 @@ grundgeruest_pruefen() {
     if [[ -f "$UMGEBUNG" ]] && grep -qsE "$VERBOTEN_MUSTER" "$UMGEBUNG"; then
         pruef_fehler "In $UMGEBUNG ist ein auf dem Server verbotener Schalter eingeschaltet: $(grep -E "$VERBOTEN_MUSTER" "$UMGEBUNG" | head -1) – Zeile entfernen."
     fi
+    mandanten_pruefen
     if ! grep -qsE "^\s*ConnectionStrings__${VERBINDUNG}=" "$UMGEBUNG" || [[ ! -f "$PG_UMGEBUNG" ]]; then
         pruef_fehler "Datenbank nicht eingerichtet (ConnectionStrings__$VERBINDUNG in $UMGEBUNG bzw. $PG_UMGEBUNG fehlt) – erst: sudo bash $KIT/schritte/postgresql.sh"
     elif ! db_container_bereit; then
@@ -119,6 +120,33 @@ grundgeruest_pruefen() {
     else
         ok "PostgreSQL bereit: Container $DB_CONTAINER ($(psql_admin 'SHOW server_version' 2>/dev/null | cut -d' ' -f1))"
     fi
+}
+
+# Mandantendateien: vorhanden, nur für den Dienst lesbar, keine verbotenen Schalter? Ob der Inhalt trägt, sagt danach --datenbankstand.
+mandanten_pruefen() {
+    mandanten_aktiv || return 0
+    local ordner datei dateien=() treffer pool grenze
+    ordner=$(sed -nE 's/^\s*Mandanten__Ordner\s*=\s*//p' "$UMGEBUNG" | tail -1); ordner="${ordner%$'\r'}"
+    if [[ "${ordner%/}" != "$MANDANTEN_ORDNER" ]]; then
+        pruef_fehler "Mandanten__Ordner in $UMGEBUNG ist $ordner, erwartet wird $MANDANTEN_ORDNER."; return
+    fi
+    for datei in "$MANDANTEN_ORDNER"/*.json; do [[ -f "$datei" ]] && dateien+=("$datei"); done
+    if (( ${#dateien[@]} == 0 )); then
+        pruef_fehler "Mandanten__Ordner ist gesetzt, aber $MANDANTEN_ORDNER enthält keine Datei <kennung>.json – anlegen (Vorlage: mandant.json.beispiel) oder die Zeile aus $UMGEBUNG entfernen."; return
+    fi
+    for datei in "${dateien[@]}"; do
+        if [[ "$(stat -c %a "$datei")" != *0 ]] || ! runuser -u "$DIENST" -- test -r "$datei"; then
+            pruef_fehler "$datei muss für $DIENST lesbar sein und für sonst niemanden: sudo chown root:$DIENST $datei; sudo chmod 640 $datei"
+        fi
+        treffer=$(grep -oE "$MANDANTEN_VERBOTEN" "$datei" | head -1 || true)
+        [[ -z "$treffer" ]] || pruef_fehler "In $datei ist ein auf dem Server verbotener Schalter eingeschaltet (\"$treffer) – Zeile entfernen."
+    done
+    pool=$(sed -nE 's/^\s*Mandanten__Poolgroesse\s*=\s*([0-9]+).*/\1/p' "$UMGEBUNG" | tail -1)
+    grenze=$(db_container_bereit && psql_admin 'SHOW max_connections' 2>/dev/null || true)
+    if [[ "$grenze" =~ ^[0-9]+$ ]] && (( ${#dateien[@]} * ${pool:-20} > grenze - 10 )); then
+        warn "${#dateien[@]} Mandanten mit je bis zu ${pool:-20} Verbindungen, PostgreSQL erlaubt $grenze – Mandanten__Poolgroesse in $UMGEBUNG verkleinern."
+    fi
+    ok "Mandanten: ${#dateien[@]} Dateien in $MANDANTEN_ORDNER"
 }
 
 uhr_pruefen() {

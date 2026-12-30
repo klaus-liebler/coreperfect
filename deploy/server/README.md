@@ -48,6 +48,7 @@ Schritte der Anwendung unter `schritte/` laufen mit `-Schritt <name>` wie die de
 | `konfiguration.env` | **System** | Name, Dienst, Programm, Pfad, Port, Betriebsart, Datenbank, Fehlermuster, verbotene Schalter |
 | `umgebung.kit` | **System** | feste Umgebung der Anwendung (`SCHLÜSSEL=WERT`, Vorsilbe `nativ:`/`docker:`), landet in Unit bzw. compose.yml |
 | `umgebung.beispiel` | **System** | Vorlage für `/etc/<dienst>/<dienst>.env` (Geheimnisse und Schalter, nur auf dem Server) |
+| `mandant.beispiel` | **System**, nur mit `MANDANTEN="ja"` | Vorlage für die Datei eines Mandanten, landet als `mandant.json.beispiel` im Mandantenordner |
 | `nginx/locations.conf` | **System** | `location`-Blöcke (öffentliche Teile, Ausnahmen); Platzhalter `@ZUGANGSPASSWORT@` für die Basic-Auth |
 | `nginx/eigener-port.conf` | Kit | eigener Server-Block, wenn `HTTPS_PORT` nicht 443 ist (siehe Erreichbarkeit) |
 | `deploy.ps1` (Kit) | Kit | Windows-Seite: Optionen, (Tests), Build, Prüfsumme, SBOM, einmal Hochladen, Aufruf von `gesamt.sh` |
@@ -85,6 +86,20 @@ Damit das Kit eine Anwendung ausrollen kann, muss sie Folgendes können (Anwendu
 Den Prüflauf startet das Kit mit der **neuen** Version, als Dienstbenutzer und mit der Umgebung des Dienstes (nativ über
 `systemd-run`, im Modus docker über `docker run` mit dem neuen Abbild) – während die alte Version weiterläuft.
 
+## Mehrere Mandanten
+
+Für Anwendungen mit `CorePerfect.Mandanten` (ein Prozess, je Mandant eigene Datenbank, Konfiguration und Schlüssel, WK-816). `MANDANTEN="ja"` in `konfiguration.env` heißt nur, dass
+die Anwendung es kann: Das Kit legt dann `/etc/<dienst>/mandanten` an (`root:<dienst>`, 0750) und bindet den Ordner im Modus docker lesend ein. Eingeschaltet wird es auf dem
+Server mit `Mandanten__Ordner=/etc/<dienst>/mandanten` in der Umgebungsdatei. Ohne diese Zeile läuft alles wie mit einem Mandanten.
+
+- **Vorabprüfung:** Jede Datei `<kennung>.json` muss für den Dienst lesbar sein und für sonst niemanden. Verbotene Schalter (`MANDANTEN_VERBOTEN`) halten das Ausrollen auf. Eine Warnung gibt es,
+  wenn alle Mandanten zusammen mehr Verbindungen öffnen dürften, als PostgreSQL erlaubt.
+- **`--datenbankstand`** meldet je Mandant eine Zeile, die Rolle ist die Kennung. Ein Mandant, der nicht starten könnte, hält das Ausrollen für alle auf: `/gesund` würde nie 200.
+- **`-DbNeu`** legt nur die Datenbanken mit dem Zustand `Neuaufbau` beiseite und nennt sie vorher mit der Kennung. Die anderen behalten ihre Daten, `-Zurueck` holt jede einzeln zurück.
+- **`-ErsterZugang`** braucht `-Mandant <kennung>`. `-Demodaten` wirkt nicht, das regelt die Datei des Mandanten.
+- **Sicherung:** Alle Datenbanken des Containers und die Schlüsselordner samt Unterordnern sind dabei. Die Mandantendateien und die Umgebungsdatei nicht, sie enthalten Zugangsdaten.
+- **nginx:** `nginx/locations.conf` muss seine Ausnahmen auch unter `<PFAD>/v/<kennung>/` zulassen. Eigene Hostnamen je Mandant richtet das Kit nicht ein (Beispiel in VereinPerfekt).
+
 ## Erstinstallation und Updates: ein Aufruf
 
 Voraussetzung auf dem Server: nginx mit einem TLS-Server-Block für den Hostnamen (mit `map $http_upgrade $connection_upgrade` für
@@ -116,7 +131,7 @@ daneben, lädt Kit und Archiv **einmal** nach `/tmp` und ruft `schritte/gesamt.s
 1. **Prüfen** (ändert nichts) wie oben, mit dem entpackten Paket.
 2. **Sichern**: jede Datenbank per `pg_dump` mit Rücksicherungsprobe, die Schlüsselordner (`SICHERN_ORDNER`), Stand für den Rückweg.
 3. **Ergänzen**: Unit bzw. Drop-in, nginx-Snippets und `<NGINX_APPS_D>/<dienst>.conf` (mit `nginx -t`, sonst sofort zurück).
-4. **Umschalten**: alte Version anhalten, ggf. `-DbNeu` (Hauptdatenbank → `<db>_alt_<Zeit>`),
+4. **Umschalten**: alte Version anhalten, ggf. `-DbNeu` (Hauptdatenbank → `<db>_alt_<Zeit>`; Namen über 63 Zeichen kürzt das Kit selbst),
    neue Version an ihre Stelle (`/opt/<dienst>`, vorige bleibt als `.vorher`; im Modus docker das neue Abbild), starten.
 5. **Beobachten**: Countdown (`WARTEZEIT`) bis zum automatischen Rückweg; sofort zurück bei Absturz, Neustart durch systemd/Docker
    oder einer Zeile auf `FEHLER_MUSTER` im Startlog. Erfolg = `/gesund` antwortet und bleibt `STABIL` Sekunden ohne Fehler.
@@ -125,10 +140,10 @@ daneben, lädt Kit und Archiv **einmal** nach `/tmp` und ruft `schritte/gesamt.s
 | Aufruf (`.\deploy\server\deploy.ps1 …`, Ziel aus `SERVER` bzw. `-Server`) | Wirkung |
 |---|---|
 | `-NurPruefen` | Vorabprüfung und Plan, nichts ändern |
-| `-DbNeu` | Hauptdatenbank beiseitelegen und neu aufbauen lassen (große rote Warnung, „ja“ eintippen) |
+| `-DbNeu` | Hauptdatenbank beiseitelegen und neu aufbauen lassen (große rote Warnung, „ja“ eintippen); mit mehreren Mandanten nur die unpassenden Datenbanken |
 | `-HttpPasswort neu` / `entfernen` (`-HttpBenutzer`) | Basic-Auth-Datei `/etc/nginx/<dienst>.htpasswd` setzen bzw. löschen; nginx folgt beim Ausrollen |
 | `-Lerninstanz an` / `aus`, `-Demodaten an` / `aus` | Schalter in der Umgebungsdatei setzen bzw. entfernen |
-| `-ErsterZugang <kennung>` | nach dem Ausrollen Link zum Passwort-Setzen erzeugen |
+| `-ErsterZugang <kennung>` (`-Mandant <kennung>`) | nach dem Ausrollen Link zum Passwort-Setzen erzeugen |
 | `-Tests` | Tests vor dem Bauen |
 | `-Modus docker` / `self-contained` | andere Betriebsart (Wechsel jederzeit, Rückweg inklusive) |
 | `-Zurueck` | letzten Lauf zurücknehmen: Programm, Konfiguration, Datenbanken (der aktuelle Stand bleibt als `…_verworfen_<Zeit>`) |
@@ -178,7 +193,7 @@ wenn das Submodul fehlt oder nicht auf dem eingetragenen Stand ist.
 ## Simulation
 
 Spielt das ganze Kit ohne Server durch – Einrichtung, Datenbank, Migration, Absturz und Hänger
-mit Rückweg, fremder Datenbankstand, `-DbNeu`, Rückweg von Hand, Konfigurationskonflikte, Sicherung. systemd, journalctl, nginx und
+mit Rückweg, fremder Datenbankstand, `-DbNeu`, mehrere Mandanten (mit `MANDANTEN="ja"`), Rückweg von Hand, Konfigurationskonflikte, Sicherung. systemd, journalctl, nginx und
 docker sind nachgebildet, die Datenbank ist ein echtes PostgreSQL im Wegwerf-Container:
 
 ```powershell

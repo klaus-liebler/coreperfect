@@ -42,12 +42,13 @@ URL="http://127.0.0.1:$PORT$PFAD${GESUND_PFAD:-/gesund}"
 bestanden=0; gescheitert=0
 pruefe() { if eval "$2"; then printf '\033[32m  ✓ %s\033[0m\n' "$1"; ((bestanden++)); else printf '\033[31m  ✗ %s\033[0m\n' "$1"; ((gescheitert++)); fi; }
 szenario() { printf '\n\033[1;35m━━━ %s ━━━\033[0m\n' "$*"; }
-paket() {   # <name> <verhalten> <migration> … → /tmp/<name>.tar.gz
+paket() {   # <name> <verhalten> <migration> … → /tmp/<name>.tar.gz; UNPASSEND="kennung …" = Mandanten, deren Datenbank neu aufgebaut werden muss
     local name="$1" verhalten="$2" d; shift 2
     d=$(mktemp -d); mkdir "$d/$DIENST"
     cp "$HIER/fake-app.py" "$d/$DIENST/$APP"; chmod +x "$d/$DIENST/$APP"
     printf '%s\n' "$@" > "$d/$DIENST/MIGRATIONEN"
     echo "$verhalten" > "$d/$DIENST/VERHALTEN"
+    [[ -n "${UNPASSEND:-}" ]] && echo "$UNPASSEND" > "$d/$DIENST/MANDANTEN"
     printf '{"runtimeOptions":{"framework":{\n"name":"Microsoft.AspNetCore.App",\n"version":"11.0.0"}}}\n' > "$d/$DIENST/$APP.runtimeconfig.json"
     tar -czf "/tmp/$name.tar.gz" -C "$d" "$DIENST"; rm -rf "$d"
 }
@@ -149,6 +150,12 @@ pruefe "neue Datenbank ohne Konten, alte als …_alt_… beiseite" '[[ "$(konten
 bash "$KIT/ausrollen.sh" --zurueck --ja; pruefe "Rückweg erfolgreich" '[[ $? -eq 0 ]]'
 pruefe "alte Datenbank mit Konten wieder da" '[[ "$(konten)" -ge 2 ]] && laeuft'
 
+szenario "Rückweg eines -DbNeu-Laufs, der vor dem Umbenennen abbrach → die Datenbank bleibt"
+ausrollen /tmp/v2.tar.gz >/dev/null 2>&1; vorher=$(konten)
+sed -i "s/^DB_AENDERUNG=.*/DB_AENDERUNG=neu/; s/^DB_BEISEITE=.*/DB_BEISEITE=$DB_NAME=${DB_NAME}_alt_20200101_000000/" /root/$DIENST-sicherung/letzter-lauf.env
+bash "$KIT/ausrollen.sh" --zurueck --ja >/dev/null 2>&1; rc=$?
+pruefe "Rückweg erfolgreich, Konten noch da" '[[ $rc -eq 0 && "$vorher" -ge 2 && "$(konten)" == "$vorher" ]] && laeuft'
+
 szenario "Unit wurde von Hand geändert: fehlender Eintrag → Drop-in, Bestehendes bleibt"
 sed -i '/Speicher__Logs\|PathBase/d; s/^RestartSec=5/RestartSec=10/' /etc/systemd/system/$DIENST.service
 cp /etc/systemd/system/$DIENST.service "$SIM/unit-vorher"
@@ -244,6 +251,62 @@ pruefe "Ausrollen räumt alte Datenbank und gescheiterte Version weg, die junge 
 echo ja | bash "$aufraeumen" --dienst "$DIENST" --loeschen --db-tage 0 --naechte 3 >/dev/null; rc=$?
 pruefe "alte Sicherungen weg, neueste da" '[[ $rc -eq 0 && ! -e /var/backups/$DIENST/nacht-20200101-010101-$DB_NAME.dump ]] && ls /var/backups/$DIENST/nacht-*-$DB_NAME.dump >/dev/null'
 bash "$KIT/ausrollen.sh" --zurueck --ja >/dev/null 2>&1; pruefe "Rückweg geht danach noch" '[[ $? -eq 0 ]] && laeuft'
+
+if [[ "${MANDANTEN:-nein}" == ja ]]; then
+MO=/etc/$DIENST/mandanten; LANG63=$(printf '%s_%063d' "$DB_NAME" 0 | cut -c1-63); LANGDUMP=/var/backups/$DIENST
+mandant() { printf '%s\n' "$2" > "$MO/$1.json"; chown "root:$DIENST" "$MO/$1.json"; chmod 640 "$MO/$1.json"; }
+konto() { psql_db "INSERT INTO \"Konten\" VALUES ('$2')" "$1" >/dev/null; }
+zahl() { psql_db 'SELECT count(*) FROM "Konten"' "$1"; }
+wie() { psql_db "SELECT count(*) FROM pg_database WHERE datname LIKE '$1'" postgres; }
+
+szenario "Mandanten: einschalten, Rechte und verbotene Schalter der Mandantendateien"
+pruefe "Ordner nur für den Dienst lesbar, mit Vorlage" '[[ "$(stat -c "%a %G" $MO)" == "750 $DIENST" && "$(stat -c "%a %G" $MO/mandant.json.beispiel)" == "640 $DIENST" ]]'
+ausrollen /tmp/v2.tar.gz >/dev/null 2>&1; konto "$DB_NAME" a1; konto "$DB_NAME" a2; konto "$DB_NAME" a3   # der bisherige einzige Verein hat Daten
+echo "Mandanten__Ordner=$MO" >> /etc/$DIENST/$DIENST.env
+ausgabe=$(ausrollen --pruefen /tmp/v2.tar.gz 2>&1); rc=$?
+pruefe "ohne Dateien abgebrochen" '[[ $rc -ne 0 ]] && grep -q "enthält keine Datei" <<<"$ausgabe"'
+mandant alt "{ \"Mandant\": { \"Datenbank\": \"$DB_NAME\" } }"; mandant sport '{}'; mandant lang "{ \"Mandant\": { \"Datenbank\": \"$LANG63\" } }"
+chmod 644 "$MO/sport.json"; ausgabe=$(ausrollen --pruefen /tmp/v2.tar.gz 2>&1); rc=$?
+pruefe "für alle lesbare Datei → abgebrochen mit Befehl" '[[ $rc -ne 0 ]] && grep -q "chmod 640 $MO/sport.json" <<<"$ausgabe"'
+mandant sport '{ "Datenbank": { "BeiAbweichungNeuAnlegen": true } }'; ausgabe=$(ausrollen --pruefen /tmp/v2.tar.gz 2>&1); rc=$?
+pruefe "verbotener Schalter → abgebrochen" '[[ $rc -ne 0 ]] && grep -q "sport.json ist ein auf dem Server verbotener" <<<"$ausgabe"'
+mandant sport '{}'
+
+szenario "Mandanten: erstes Ausrollen, Sicherung aller Datenbanken"
+ausrollen /tmp/v2.tar.gz >/dev/null 2>&1; rc=$?
+pruefe "drei Datenbanken, die vorhandene mit ihren Daten" '[[ $rc -eq 0 && "$(konten)" -ge 3 && "$(zahl ${DB_NAME}_sport)" == 0 && "$(zahl $LANG63)" == 0 ]]'
+altkonten=$(konten); konto "${DB_NAME}_sport" s1; konto "$LANG63" l1; konto "$LANG63" l2
+/usr/local/sbin/$DIENST-sicherung.sh nacht >/dev/null 2>&1; rc=$?
+pruefe "je Datenbank ein Dump" '[[ $rc -eq 0 ]] && ls $LANGDUMP/nacht-*-${DB_NAME}_sport.dump $LANGDUMP/nacht-*-$LANG63.dump >/dev/null 2>&1'
+pruefe "die Probe rührt die Datenbank mit 63 Zeichen nicht an" '[[ "$(zahl $LANG63)" == 2 ]]'
+
+szenario "Mandanten: neue Version passt zu zwei von drei Datenbanken nicht"
+UNPASSEND="sport lang" paket v4 gut 20260101_Initial 20260201_Zweite 20260301_Dritte
+UNPASSEND="sport lang" paket v4kaputt absturz 20260101_Initial 20260201_Zweite 20260301_Dritte
+ausgabe=$(ausrollen /tmp/v4.tar.gz 2>&1); rc=$?
+pruefe "ohne -DbNeu abgebrochen, beide mit Namen genannt, der dritte nicht" '[[ $rc -ne 0 ]] && grep -q "• sport (Datenbank ${DB_NAME}_sport)" <<<"$ausgabe" && grep -q "• lang" <<<"$ausgabe" && ! grep -q "• alt" <<<"$ausgabe"'
+ausrollen --db-neu /tmp/v4kaputt.tar.gz >/dev/null 2>&1; rc=$?
+pruefe "Absturz mit -DbNeu → alle Daten wieder da" '[[ $rc -ne 0 && "$(konten)" == "$altkonten" && "$(zahl ${DB_NAME}_sport)" == 1 && "$(zahl $LANG63)" == 2 ]] && laeuft'
+mandant neuling '{}'
+ausgabe=$(ausrollen --db-neu /tmp/v4.tar.gz 2>&1); rc=$?; grep -A4 "Betroffen sind" <<<"$ausgabe"
+pruefe "-DbNeu: zwei neu aufgebaut, der dritte migriert mit Daten, der vierte angelegt" '[[ $rc -eq 0 && "$(zahl ${DB_NAME}_sport)" == 0 && "$(zahl $LANG63)" == 0 && "$(konten)" == "$altkonten" && "$(migrationen)" == 3 && "$(zahl ${DB_NAME}_neuling)" == 0 ]]'
+lauf=/root/$DIENST-sicherung/letzter-lauf.env
+pruefe "beiseitegelegte Namen höchstens 63 Zeichen und genau so vorhanden" '(source $lauf; n=0; for p in $DB_BEISEITE; do d=${p#*=}; (( ${#d} <= 63 )) && [[ "$(psql_db "SELECT 1 FROM pg_database WHERE datname = '"'"'$d'"'"'" postgres)" == 1 ]] && ((n++)); done; [[ $n -eq 2 ]])'
+
+szenario "Mandanten: Rückweg von Hand holt jede Datenbank zurück"
+bash "$KIT/ausrollen.sh" --zurueck --ja; rc=$?
+pruefe "Daten der beiden neu aufgebauten wieder da" '[[ $rc -eq 0 && "$(zahl ${DB_NAME}_sport)" == 1 && "$(zahl $LANG63)" == 2 ]] && laeuft'
+pruefe "der migrierte ist auf dem Stand davor" '[[ "$(migrationen)" == 2 && "$(konten)" == "$altkonten" ]]'
+pruefe "die Datenbank des neuen Vereins aus der neuen Version liegt beiseite" '[[ "$(wie "${DB_NAME}_neuling_verworfen_%")" == 1 ]]'
+
+szenario "Mandanten: -DbNeu ohne Bedarf lässt alle Daten, Zugangslink braucht die Kennung"
+ausgabe=$(ausrollen --db-neu /tmp/v2.tar.gz 2>&1); rc=$?
+pruefe "nichts beiseitegelegt" '[[ $rc -eq 0 && "$(konten)" == "$altkonten" && "$(zahl $LANG63)" == 2 ]] && grep -q "Kein Mandant braucht" <<<"$ausgabe"'
+cp /tmp/v2.tar.gz /tmp/g.tar.gz; ausgabe=$(bash "$KIT/gesamt.sh" --nur-pruefen --erster-zugang vera /tmp/g.tar.gz 2>&1); rc=$?
+pruefe "ohne --mandant abgebrochen" '[[ $rc -ne 0 ]] && grep -q "braucht hier --mandant" <<<"$ausgabe"'
+ausgabe=$(bash "$KIT/gesamt.sh" --ja --wartezeit 20 --erster-zugang vera --mandant sport /tmp/g.tar.gz 2>&1); rc=$?
+pruefe "Link für den genannten Verein" '[[ $rc -eq 0 ]] && grep -q "zugang?vera --mandant sport" <<<"$ausgabe"'
+fi
 
 systemctl stop "$DIENST"
 printf '\n\033[1m%s bestanden, %s gescheitert\033[0m\n' "$bestanden" "$gescheitert"

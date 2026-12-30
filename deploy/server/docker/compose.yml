@@ -23,6 +23,7 @@ services:
       - /var/lib/@DIENST@:/var/lib/@DIENST@
       - /var/log/@DIENST@:/var/log/@DIENST@
       - /var/backups/@DIENST@:/var/backups/@DIENST@
+      - @MANDANTEN_ORDNER@:@MANDANTEN_ORDNER@:ro
     # Härtung wie die systemd-Unit: nur Lesezugriff aufs Abbild, keine Zusatzrechte
     read_only: true
     tmpfs: [/tmp]

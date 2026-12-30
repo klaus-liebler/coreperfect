@@ -59,6 +59,13 @@ SICHERN_ORDNER="${SICHERN_ORDNER:-schluessel}"
 DB_PARAMETER="${DB_PARAMETER:-}"   # Startparameter für PostgreSQL, z. B. "-c max_locks_per_transaction=256"
 VERBOTEN_MUSTER="${VERBOTEN_MUSTER:-^\s*(Anmeldung__TestanmeldungErlaubt|Demodaten__Anlegen)\s*=\s*[Tt]rue}"
 
+# Mehrere Mandanten in einem Prozess (CorePerfect.Mandanten): MANDANTEN=ja in konfiguration.env heißt, die Anwendung kann es. Eingeschaltet
+# wird es erst auf dem Server, mit „Mandanten__Ordner=/etc/<dienst>/mandanten“ in der Umgebungsdatei; je Mandant liegt dort <kennung>.json.
+MANDANTEN="${MANDANTEN:-nein}"
+MANDANTEN_ORDNER="/etc/$DIENST/mandanten"
+# In Mandantendateien (JSON) verbotene Schalter, das Gegenstück zu VERBOTEN_MUSTER
+MANDANTEN_VERBOTEN="${MANDANTEN_VERBOTEN:-(TestanmeldungErlaubt|BeiAbweichungNeuAnlegen)\"\s*:\s*\"?[Tt]rue}"
+
 info()  { printf '\033[1;34m»\033[0m %s\n' "$*"; }
 ok()    { printf '\033[1;32m✓\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33m!\033[0m %s\n' "$*"; }
@@ -84,6 +91,17 @@ BANNER
 }
 
 als_root() { [[ $EUID -eq 0 ]] || fehler "Bitte mit sudo starten: sudo bash $0"; }
+
+# Betreibt dieser Server mehrere Mandanten?
+mandanten_aktiv() { [[ "$MANDANTEN" == ja ]] && grep -qsE '^\s*Mandanten__Ordner\s*=\s*\S' "$UMGEBUNG"; }
+# Ordner für die Mandantendateien samt Vorlage; nur der Dienst darf lesen, denn darin stehen Zugangsdaten. Vorhandenes bleibt.
+mandanten_ordner_anlegen() {
+    [[ "$MANDANTEN" == ja ]] || return 0
+    [[ -d "$MANDANTEN_ORDNER" ]] || { install -d -o root -g "$DIENST" -m 0750 "$MANDANTEN_ORDNER"; ok "$MANDANTEN_ORDNER angelegt (je Mandant eine Datei, erst nach Einschalten wirksam)"; }
+    if [[ -f "$KIT/mandant.beispiel" && ! -e "$MANDANTEN_ORDNER/mandant.json.beispiel" ]]; then
+        install -o root -g "$DIENST" -m 0640 "$KIT/mandant.beispiel" "$MANDANTEN_ORDNER/mandant.json.beispiel"
+    fi
+}
 
 sichern() {
     mkdir -p "$SICHERUNG"
@@ -142,6 +160,8 @@ vorlage_fuellen() {   # <pfad-im-kit>
                     grep -E '^[[:space:]]*ssl_certificate(_key)?[[:space:]]' "$NGINX_SITE" | sed -E "s/^[[:space:]]*/$einzug/" || true
                     if [[ "${NGINX_ANKER:-}" == include* ]] && grep -qF "$NGINX_ANKER" "$NGINX_SITE"; then printf '%s%s\n' "$einzug" "$NGINX_ANKER"; fi
                 fi ;;
+            *@MANDANTEN_ORDNER@*)   # nur, wenn die Anwendung mehrere Mandanten kann
+                if [[ "$MANDANTEN" == ja ]]; then printf '%s\n' "${zeile//@MANDANTEN_ORDNER@/$MANDANTEN_ORDNER}"; fi ;;
             *) _platzhalter <<<"$zeile" ;;
         esac
     done < "$KIT/$1"
@@ -187,6 +207,16 @@ db_liste() {
 }
 db_trennen() { psql_admin "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$1' AND pid <> pg_backend_pid()" >/dev/null; }
 db_umbenennen() { db_trennen "$1"; psql_admin "ALTER DATABASE \"$1\" RENAME TO \"$2\"" >/dev/null; }
+# db_beiseitename <datenbank> <anhang>: „<datenbank>_<anhang>“, höchstens 63 Zeichen. PostgreSQL kürzt längere Namen stillschweigend hinten,
+# der Rückweg fände die Datenbank dann nicht wieder. Gekürzt wird deshalb hier der Stamm, eine Prüfsumme hält ihn eindeutig.
+db_beiseitename() {
+    local LC_ALL=C stamm="$1" frei=$(( 62 - ${#2} ))
+    if (( ${#stamm} > frei )); then
+        stamm="${stamm//[^a-zA-Z0-9_-]/_}"
+        stamm="${stamm:0:frei-9}-$(printf '%s' "$1" | sha256sum | cut -c1-8)"
+    fi
+    printf '%s_%s' "$stamm" "$2"
+}
 db_loeschen() { psql_admin "DROP DATABASE IF EXISTS \"$1\" WITH (FORCE)" >/dev/null; }
 # db_aus_dump <datenbank> <dump>: Datenbank aus einer pg_dump-Sicherung (custom format) neu anlegen
 db_aus_dump() {

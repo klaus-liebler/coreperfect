@@ -35,6 +35,8 @@ if [[ ! -f "$UMGEBUNG" ]]; then
     ok "$UMGEBUNG angelegt (Schalter und Geheimnisse dort eintragen, nie ins Repository)"
 fi
 
+mandanten_ordner_anlegen
+
 # systemd: Dienst (vorhandene Unit bleibt unverändert, Fehlendes ins Drop-in; Widerspruch → Abbruch)
 dienst_planen
 pruef_ende
