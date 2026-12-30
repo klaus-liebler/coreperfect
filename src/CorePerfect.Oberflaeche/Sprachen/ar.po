@@ -2551,6 +2551,38 @@ msgstr "الإجابات"
 msgid "Antwort fehlt"
 msgstr "الإجابة ناقصة"
 
+#. {0} = Name
+#: Components/Unterschriftfeld.razor:4
+#, csharp-format, maschinell
+msgid "Feld für die Unterschrift von {0}. Ohne Zeichnen geht es mit dem Knopf „Namen einsetzen“."
+msgstr "حقل توقيع {0}. إذا تعذّر الرسم فاستخدم الزر «إدراج الاسم»."
+
+#. {0} = Name
+#: Components/Unterschriftfeld.razor:5
+#, csharp-format, maschinell
+msgid "Bitte mit Finger, Stift oder Maus unterschreiben: {0}"
+msgstr "يرجى التوقيع بالإصبع أو القلم أو الفأرة: {0}"
+
+#: Components/Unterschriftfeld.razor:7
+#, maschinell
+msgid "Unterschreiben"
+msgstr "توقيع"
+
+#: Components/Unterschriftfeld.razor:8
+#, maschinell
+msgid "Namen einsetzen"
+msgstr "إدراج الاسم"
+
+#: Components/Unterschriftfeld.razor:9
+#, maschinell
+msgid "Neu beginnen"
+msgstr "البدء من جديد"
+
+#: Components/Unterschriftfeld.razor:11
+#, maschinell
+msgid "Bitte zuerst unterschreiben."
+msgstr "يرجى التوقيع أولاً."
+
 #. {0} = Ab.ToString("d")
 #. {1} = Ab.AddDays(Tage - 1).ToString("d")
 #: Components/Wochenplan.razor:7

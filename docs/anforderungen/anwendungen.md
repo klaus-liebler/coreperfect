@@ -110,6 +110,7 @@ Anwendung ihn braucht (WK-1604).
 | WK-1123 | F | Wo es Mitteilungen aufs Handy gibt, wählt jede Person selbst: Mitteilung, Mail oder beides. Erreicht eine Mitteilung kein Gerät oder bleibt die Antwort aus, folgt eine Mail. Ausfall und Verlegung gehen immer auf beiden Wegen hinaus. | `Zustellwahl`, `Zustellwahlregel` |
 | WK-1124 | F | Wo Rollen, Stimmen oder Aufgaben besetzt sein müssen, zeigt das System je Posten „gut besetzt“, „knapp“ oder „fehlt“ und schlägt vor, wer einspringen kann. Es bewertet Posten, nie Menschen, und entscheidet nichts selbst. | `Bedarfsregeln` |
 | WK-1125 | F | Steht ein Termin noch nicht fest, weil jemand anderes darüber entscheidet, sagt das System es überall in Worten: in der Nachricht, in der Terminliste, beim Antworten und im Kalender. Es fragt dann nur, wer könnte, und liefert keine Kalenderdatei. Wird der Termin fest, gelten die Antworten weiter und alle Betroffenen erfahren es; ändern sich dabei Tag oder Uhrzeit, wird neu gefragt. | `Kalendertermin.Fest` |
+| WK-1126 | F | Was unterschrieben werden muss, lässt sich auf dem Bildschirm unterschreiben, mit Finger, Stift oder Maus, und ohne Zeichnen mit dem eingesetzten Namen. Die Unterschrift gehört zu genau einer Fassung und steht mit Name und Zeit in der Datei; eine Änderung braucht neue. Wo Papier nötig ist, bleibt der Ausdruck (⚑ prüfen). | `Unterschriftfeld` |
 
 ## 12. Datenschutz in der Fachanwendung
 

@@ -53,4 +53,28 @@ public class WahlauswertungTests
         Should.Throw<ArgumentException>(() => Wahlauswertung.Auswerten(S(-1)));
         Should.Throw<ArgumentException>(() => Wahlauswertung.Auswerten(S(1), 0));
     }
+
+    [Fact]
+    public void Listen_bekommen_Sitze_nach_Hoechstzahlen_in_ihrer_Reihenfolge()
+    {
+        Guid[] a = [Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()], b = [Guid.NewGuid(), Guid.NewGuid()], c = [Guid.NewGuid()];
+        // 60 / 30 / 10 auf 5 Sitze: Höchstzahlen 60, 30, 20, 12, dann 10 (B und C gleichauf)
+        var e = Wahlauswertung.NachListen([new(60, a), new(30, b), new(10, c)], 4);
+        e.Gewaehlt.ShouldBe([a[0], b[0], a[1], a[2]]);
+        (e.Strittig.Count, e.OffeneSitze).ShouldBe((0, 0));
+        e = Wahlauswertung.NachListen([new(60, a), new(30, b), new(10, c)], 5);
+        (e.Gewaehlt.Count, e.OffeneSitze).ShouldBe((4, 1));
+        e.Strittig.ShouldBe([b[1], c[0]]);
+        Wahlauswertung.NachListen([new(60, a), new(30, b), new(10, c)], 6).Gewaehlt.Count.ShouldBe(6);
+    }
+
+    [Fact]
+    public void Zu_kurze_Listen_und_Listen_ohne_Stimme()
+    {
+        Guid[] a = [Guid.NewGuid()], b = [Guid.NewGuid(), Guid.NewGuid()], c = [Guid.NewGuid()];
+        var e = Wahlauswertung.NachListen([new(90, a), new(10, b), new(0, c)], 4);
+        e.Gewaehlt.ShouldBe([a[0], b[0], b[1]]);
+        (e.Strittig.Count, e.OffeneSitze).ShouldBe((0, 1));
+        Wahlauswertung.NachListen([new(0, a)], 1).Gewaehlt.ShouldBeEmpty();
+    }
 }

@@ -2143,6 +2143,34 @@ msgstr ""
 msgid "Antwort fehlt"
 msgstr ""
 
+#. {0} = Name
+#: Components/Unterschriftfeld.razor:4
+#, csharp-format
+msgid "Feld für die Unterschrift von {0}. Ohne Zeichnen geht es mit dem Knopf „Namen einsetzen“."
+msgstr ""
+
+#. {0} = Name
+#: Components/Unterschriftfeld.razor:5
+#, csharp-format
+msgid "Bitte mit Finger, Stift oder Maus unterschreiben: {0}"
+msgstr ""
+
+#: Components/Unterschriftfeld.razor:7
+msgid "Unterschreiben"
+msgstr ""
+
+#: Components/Unterschriftfeld.razor:8
+msgid "Namen einsetzen"
+msgstr ""
+
+#: Components/Unterschriftfeld.razor:9
+msgid "Neu beginnen"
+msgstr ""
+
+#: Components/Unterschriftfeld.razor:11
+msgid "Bitte zuerst unterschreiben."
+msgstr ""
+
 #. {0} = Ab.ToString("d")
 #. {1} = Ab.AddDays(Tage - 1).ToString("d")
 #: Components/Wochenplan.razor:7

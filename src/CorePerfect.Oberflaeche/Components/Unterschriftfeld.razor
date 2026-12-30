@@ -1,0 +1,67 @@
+@inject IJSRuntime Js
+@* Unterschrift auf dem Bildschirm (WK-1126), als PNG an die Anwendung. Interaktive Seite nötig. Wer nicht zeichnen kann, setzt den Namen als Schriftzug ein. *@
+<div class="coreperfect-unterschrift">
+    <canvas @ref="flaeche" width="800" height="260" role="img" aria-label="@T["Feld für die Unterschrift von {0}. Ohne Zeichnen geht es mit dem Knopf „Namen einsetzen“.", Name]"></canvas>
+    <p class="fussnote">@T["Bitte mit Finger, Stift oder Maus unterschreiben: {0}", Name]</p>
+    <div class="knopfreihe">
+        <button type="button" @onclick="AbgebenAsync">@(Knopf ?? T["Unterschreiben"])</button>
+        <button type="button" class="leise" @onclick="@(() => AufrufenAsync("name", Name))">@T["Namen einsetzen"]</button>
+        <button type="button" class="leise" @onclick="@(() => AufrufenAsync("leeren"))">@T["Neu beginnen"]</button>
+    </div>
+    @if (leer) { <p class="hinweis" role="alert">@T["Bitte zuerst unterschreiben."]</p> }
+</div>
+
+@code {
+    private const string Skript = "./_content/CorePerfect.Oberflaeche/unterschrift.js";
+    private ElementReference flaeche;
+    private bool leer;
+
+    /// <summary>Wer unterschreibt.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    /// <summary>Bekommt das Bild als PNG mit durchsichtigem Grund. Der Dienst prüft Recht und Dateiformat.</summary>
+    [Parameter, EditorRequired] public Func<byte[], Task> Abgeben { get; set; } = default!;
+
+    [Parameter] public string? Knopf { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await AufrufenAsync("starten");
+        }
+    }
+
+    private async Task AufrufenAsync(string was, params object?[] werte)
+    {
+        try
+        {
+            await using var modul = await Js.InvokeAsync<IJSObjectReference>("import", Skript);
+            await modul.InvokeVoidAsync(was, [flaeche, .. werte]);
+        }
+        catch (JSDisconnectedException)
+        {
+            // Seite schon geschlossen
+        }
+    }
+
+    private async Task AbgebenAsync()
+    {
+        string? bild;
+        try
+        {
+            await using var modul = await Js.InvokeAsync<IJSObjectReference>("import", Skript);
+            bild = await modul.InvokeAsync<string?>("bild", flaeche);
+        }
+        catch (JSDisconnectedException)
+        {
+            return;   // Seite schon geschlossen
+        }
+
+        leer = bild is null;
+        if (bild is not null)
+        {
+            await Abgeben(Convert.FromBase64String(bild));
+        }
+    }
+}

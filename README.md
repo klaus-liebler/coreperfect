@@ -370,6 +370,8 @@ Das Auszählen. Welche Regel gilt, wer stimmberechtigt ist und wie geheim abgest
 - **`Wahlauswertung.Auswerten`**: ein oder mehrere Sitze, absolut oder relativ. `weitereGueltige` nimmt Nein-Stimmen auf und, wo die Geschäftsordnung es
   verlangt, Enthaltungen. `Strittig` nennt, zwischen wem noch zu entscheiden ist; ob Stichwahl oder Los, entscheidet das System.
 
+- **`Wahlauswertung.NachListen`**: Listenwahl mit Höchstzahlen nach Sainte-Laguë, je Liste in ihrer Reihenfolge; strittig sind die Nächsten der Listen mit gleicher Höchstzahl.
+
 ### Umfragen und Terminfindung
 
 Meinungsbild oder „Wann passt es euch?“ (WK-1120), kein verbindlicher Beschluss.
@@ -396,6 +398,12 @@ Getrennte Tabellen genügen nicht: Wer Vermerk und Stimme in einer Transaktion s
 Was bleibt, sagt der Stimmzettel selbst: Wer den Server betreibt und währenddessen mitliest oder das Programm ändert, kann Personen erkennen. Eine Zertifizierung gibt es nicht.
 Der Browserteil (`wwwroot/lib/blindrsa`, eingecheckt) ist `@cloudflare/blindrsa-ts` 0.4.6 mit sjcl 1.0.9, gebündelt mit `esbuild --bundle --minify --format=esm` aus
 `export const verfahren = () => RSABSSA.SHA384.PSS.Deterministic()`.
+
+## Unterschrift auf dem Bildschirm (`<Unterschriftfeld>`)
+
+Protokoll, Übergabe oder Quittung am Handy oder Tablet unterschreiben (WK-1126). `Name` sagt, wer unterschreibt; `Abgeben` bekommt ein PNG mit durchsichtigem Grund. Ohne
+Zeichnen geht es mit „Namen einsetzen“. Der Dienst prüft Recht und Dateiformat und speichert das Bild mit Vorgang zu genau der Fassung, die unterschrieben wurde: Eine geänderte
+Fassung braucht neue Unterschriften. Es ist eine einfache elektronische Signatur; wo das Gesetz Papier oder mehr verlangt, bleibt der Ausdruck (⚑ prüfen).
 
 ## Zahlungsverkehr (`CorePerfect.Zahlungen`)
 
