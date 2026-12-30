@@ -1,0 +1,59 @@
+@* Belege fotografieren oder auswählen, für jedes Formular mit Belegen. Fotos verkleinert schon der Browser; geprüft wird im Dienst mit Belegpruefung. *@
+<fieldset class="coreperfect-fotos">
+    <legend>@(Titel ?? T["Beleg"])</legend>
+    <label class="coreperfect-kamera">@T["Beleg fotografieren"] <InputFile @key="@($"k{wahl}")" OnChange="DazuAsync" accept="image/*" capture="environment" /></label>
+    <label>@T["Foto oder PDF auswählen"] <InputFile @key="@($"d{wahl}")" OnChange="DazuAsync" accept="image/jpeg,image/png,application/pdf" multiple /></label>
+    <ul aria-live="polite">
+        @foreach (var b in Belege)
+        {
+            <li @key="b">@b.Dateiname <button type="button" class="leise" aria-label="@T["{0} entfernen", b.Dateiname]" @onclick="() => BelegeChanged.InvokeAsync([.. Belege.Where(x => x != b)])">@T["Entfernen"]</button></li>
+        }
+    </ul>
+    @if (liest) { <p role="status">@T["Der Beleg wird geladen …"]</p> }
+    @if (fehler is not null) { <p class="hinweis" role="alert">@fehler</p> }
+</fieldset>
+
+@code {
+    private string? fehler;
+    private bool liest;
+    private int wahl;
+
+    [Parameter, EditorRequired] public IReadOnlyList<Belegdatei> Belege { get; set; } = [];
+
+    [Parameter] public EventCallback<IReadOnlyList<Belegdatei>> BelegeChanged { get; set; }
+
+    /// <summary>Solange geladen wird, sollte sich das Formular nicht absenden lassen.</summary>
+    [Parameter] public EventCallback<bool> LiestGeaendert { get; set; }
+
+    [Parameter] public string? Titel { get; set; }
+
+    private async Task DazuAsync(InputFileChangeEventArgs e)
+    {
+        (fehler, liest) = (null, true);
+        var neu = Belege.ToList();
+        await LiestGeaendert.InvokeAsync(true);
+        try
+        {
+            foreach (var datei in e.GetMultipleFiles(Belegpruefung.HoechstensDateien))
+            {
+                var d = datei.ContentType.StartsWith("image/", StringComparison.Ordinal) ? await datei.RequestImageFileAsync("image/jpeg", 2000, 2000) : datei;
+                using var inhalt = new MemoryStream();
+                await using (var quelle = d.OpenReadStream(Belegpruefung.HoechstensBytes))
+                {
+                    await quelle.CopyToAsync(inhalt);
+                }
+
+                neu.Add(new(datei.Name, inhalt.ToArray()));
+            }
+        }
+        catch (Exception f) when (f is IOException or InvalidOperationException or JSException or TaskCanceledException)
+        {
+            fehler = T["Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen.", Belegpruefung.HoechstensBytes / 1024 / 1024];
+        }
+
+        liest = false;
+        await BelegeChanged.InvokeAsync(neu);
+        await LiestGeaendert.InvokeAsync(false);
+        wahl++;   // dieselbe Datei lässt sich danach noch einmal wählen
+    }
+}

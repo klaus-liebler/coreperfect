@@ -568,61 +568,28 @@ msgid "Protokoll öffnen"
 msgstr ""
 
 #: Components/Auslagen/Auslagenformular.razor:4
-#: Components/Auslagen/Auslagenpruefung.razor:14
-msgid "Beleg"
-msgstr ""
-
-#: Components/Auslagen/Auslagenformular.razor:5
-msgid "Beleg fotografieren"
-msgstr ""
-
-#: Components/Auslagen/Auslagenformular.razor:6
-msgid "Foto oder PDF auswählen"
-msgstr ""
-
-#. {0} = b.Dateiname
-#: Components/Auslagen/Auslagenformular.razor:10
-#, csharp-format
-msgid "{0} entfernen"
-msgstr ""
-
-#: Components/Auslagen/Auslagenformular.razor:10
-msgid "Entfernen"
-msgstr ""
-
-#: Components/Auslagen/Auslagenformular.razor:13
-msgid "Der Beleg wird geladen …"
-msgstr ""
-
-#: Components/Auslagen/Auslagenformular.razor:16
 msgid "Betrag in Euro"
 msgstr ""
 
-#: Components/Auslagen/Auslagenformular.razor:17
+#: Components/Auslagen/Auslagenformular.razor:5
 #: Components/Auslagen/Auslagenpruefung.razor:10
 msgid "Wofür?"
 msgstr ""
 
-#: Components/Auslagen/Auslagenformular.razor:18
+#: Components/Auslagen/Auslagenformular.razor:6
 msgid "Tag des Kaufs"
 msgstr ""
 
-#: Components/Auslagen/Auslagenformular.razor:21
+#: Components/Auslagen/Auslagenformular.razor:9
 msgid "Für welchen Bereich?"
 msgstr ""
 
-#: Components/Auslagen/Auslagenformular.razor:23
+#: Components/Auslagen/Auslagenformular.razor:11
 msgid "bitte wählen"
 msgstr ""
 
-#: Components/Auslagen/Auslagenformular.razor:28
+#: Components/Auslagen/Auslagenformular.razor:16
 msgid "Einreichen"
-msgstr ""
-
-#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
-#: Components/Auslagen/Auslagenformular.razor:72
-#, csharp-format
-msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
 msgstr ""
 
 #: Components/Auslagen/Auslagenpruefung.razor:7
@@ -657,6 +624,11 @@ msgstr ""
 
 #: Components/Auslagen/Auslagenpruefung.razor:13
 msgid "Betrag"
+msgstr ""
+
+#: Components/Auslagen/Auslagenpruefung.razor:14
+#: Components/Auslagen/Belegwahl.razor:3
+msgid "Beleg"
 msgstr ""
 
 #: Components/Auslagen/Auslagenpruefung.razor:15
@@ -716,6 +688,34 @@ msgstr ""
 
 #: Components/Auslagen/Auslagentexte.cs:21
 msgid "wartet auf Freigabe"
+msgstr ""
+
+#: Components/Auslagen/Belegwahl.razor:4
+msgid "Beleg fotografieren"
+msgstr ""
+
+#: Components/Auslagen/Belegwahl.razor:5
+msgid "Foto oder PDF auswählen"
+msgstr ""
+
+#. {0} = b.Dateiname
+#: Components/Auslagen/Belegwahl.razor:9
+#, csharp-format
+msgid "{0} entfernen"
+msgstr ""
+
+#: Components/Auslagen/Belegwahl.razor:9
+msgid "Entfernen"
+msgstr ""
+
+#: Components/Auslagen/Belegwahl.razor:12
+msgid "Der Beleg wird geladen …"
+msgstr ""
+
+#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
+#: Components/Auslagen/Belegwahl.razor:51
+#, csharp-format
+msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
 msgstr ""
 
 #: Components/Auslagen/EigeneAuslagen.razor:10

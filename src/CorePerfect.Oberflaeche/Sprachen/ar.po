@@ -675,73 +675,35 @@ msgid "Protokoll öffnen"
 msgstr "فتح السجل"
 
 #: Components/Auslagen/Auslagenformular.razor:4
-#: Components/Auslagen/Auslagenpruefung.razor:14
-#, maschinell
-msgid "Beleg"
-msgstr "إيصال"
-
-#: Components/Auslagen/Auslagenformular.razor:5
-#, maschinell
-msgid "Beleg fotografieren"
-msgstr "تصوير الإيصال"
-
-#: Components/Auslagen/Auslagenformular.razor:6
-#, maschinell
-msgid "Foto oder PDF auswählen"
-msgstr "اختيار صورة أو ملف PDF"
-
-#. {0} = b.Dateiname
-#: Components/Auslagen/Auslagenformular.razor:10
-#, csharp-format, maschinell
-msgid "{0} entfernen"
-msgstr "إزالة {0}"
-
-#: Components/Auslagen/Auslagenformular.razor:10
-#, maschinell
-msgid "Entfernen"
-msgstr "إزالة"
-
-#: Components/Auslagen/Auslagenformular.razor:13
-#, maschinell
-msgid "Der Beleg wird geladen …"
-msgstr "جارٍ تحميل الإيصال …"
-
-#: Components/Auslagen/Auslagenformular.razor:16
 #, maschinell
 msgid "Betrag in Euro"
 msgstr "المبلغ باليورو"
 
-#: Components/Auslagen/Auslagenformular.razor:17
+#: Components/Auslagen/Auslagenformular.razor:5
 #: Components/Auslagen/Auslagenpruefung.razor:10
 #, maschinell
 msgid "Wofür?"
 msgstr "لأي غرض؟"
 
-#: Components/Auslagen/Auslagenformular.razor:18
+#: Components/Auslagen/Auslagenformular.razor:6
 #, maschinell
 msgid "Tag des Kaufs"
 msgstr "تاريخ الشراء"
 
-#: Components/Auslagen/Auslagenformular.razor:21
+#: Components/Auslagen/Auslagenformular.razor:9
 #, maschinell
 msgid "Für welchen Bereich?"
 msgstr "لأي قسم؟"
 
-#: Components/Auslagen/Auslagenformular.razor:23
+#: Components/Auslagen/Auslagenformular.razor:11
 #, maschinell
 msgid "bitte wählen"
 msgstr "يرجى الاختيار"
 
-#: Components/Auslagen/Auslagenformular.razor:28
+#: Components/Auslagen/Auslagenformular.razor:16
 #, maschinell
 msgid "Einreichen"
 msgstr "تقديم"
-
-#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
-#: Components/Auslagen/Auslagenformular.razor:72
-#, csharp-format, maschinell
-msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
-msgstr "تعذّر تحميل هذا الملف. يرجى اختيار صورة (JPG أو PNG) أو ملف PDF لا يتجاوز {0} ميغابايت."
 
 #: Components/Auslagen/Auslagenpruefung.razor:7
 #: Components/Auslagen/Auslagenpruefung.razor:7
@@ -782,6 +744,12 @@ msgstr "القسم"
 #, maschinell
 msgid "Betrag"
 msgstr "المبلغ"
+
+#: Components/Auslagen/Auslagenpruefung.razor:14
+#: Components/Auslagen/Belegwahl.razor:3
+#, maschinell
+msgid "Beleg"
+msgstr "إيصال"
 
 #: Components/Auslagen/Auslagenpruefung.razor:15
 #: Components/Auswertungsbaukasten.razor:19
@@ -852,6 +820,38 @@ msgstr "تم التبرع به"
 #, maschinell
 msgid "wartet auf Freigabe"
 msgstr "بانتظار الموافقة"
+
+#: Components/Auslagen/Belegwahl.razor:4
+#, maschinell
+msgid "Beleg fotografieren"
+msgstr "تصوير الإيصال"
+
+#: Components/Auslagen/Belegwahl.razor:5
+#, maschinell
+msgid "Foto oder PDF auswählen"
+msgstr "اختيار صورة أو ملف PDF"
+
+#. {0} = b.Dateiname
+#: Components/Auslagen/Belegwahl.razor:9
+#, csharp-format, maschinell
+msgid "{0} entfernen"
+msgstr "إزالة {0}"
+
+#: Components/Auslagen/Belegwahl.razor:9
+#, maschinell
+msgid "Entfernen"
+msgstr "إزالة"
+
+#: Components/Auslagen/Belegwahl.razor:12
+#, maschinell
+msgid "Der Beleg wird geladen …"
+msgstr "جارٍ تحميل الإيصال …"
+
+#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
+#: Components/Auslagen/Belegwahl.razor:51
+#, csharp-format, maschinell
+msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
+msgstr "تعذّر تحميل هذا الملف. يرجى اختيار صورة (JPG أو PNG) أو ملف PDF لا يتجاوز {0} ميغابايت."
 
 #: Components/Auslagen/EigeneAuslagen.razor:10
 #, maschinell

@@ -449,6 +449,7 @@ Wer etwas ausgelegt hat, fotografiert den Beleg, trägt den Betrag ein und sieht
   `Auslagenregeln.Verzichten` prüft Stand und Frist (Vorgabe drei Monate nach dem Kauf ⚑ prüfen). Rechtsgrundlage, Buchung und Bestätigung bleiben in der Anwendung.
 - Bausteine in `CorePerfect.Oberflaeche.Components.Auslagen`: **`<EigeneAuslagen>`** (einreichen, Stand, zurückziehen, verzichten; zuerst fürs Handy) und
   **`<Auslagenpruefung>`** (Tabelle zum Freigeben und Zurückgeben). Beide laden selbst, deshalb je Seite nur einen verwenden.
+- **`<Belegwahl @bind-Belege>`** fotografiert oder wählt Belege in jedem Formular, z. B. direkt beim Buchen. Der Dienst prüft sie mit `Belegpruefung`, das entfernt auch den Aufnahmeort.
 - `Belegadresse` ist ein POST-Endpunkt der Anwendung mit Fälschungsschutz, der jede Ausgabe protokolliert.
 
 ## Jahresplan (`CorePerfect.Planung`)

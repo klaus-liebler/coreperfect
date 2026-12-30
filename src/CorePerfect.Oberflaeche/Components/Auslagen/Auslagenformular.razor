@@ -1,18 +1,6 @@
-@* Auslage einreichen, zuerst fürs Handy: Der Beleg kommt direkt aus der Kamera, Fotos verkleinert schon der Browser. *@
+@* Auslage einreichen, zuerst fürs Handy: Der Beleg kommt direkt aus der Kamera (Belegwahl). *@
 <form class="coreperfect-formular formular" @onsubmit="AbsendenAsync" @onsubmit:preventDefault>
-    <fieldset class="coreperfect-fotos">
-        <legend>@T["Beleg"]</legend>
-        <label class="coreperfect-kamera">@T["Beleg fotografieren"] <InputFile @key="@($"k{wahl}")" OnChange="DazuAsync" accept="image/*" capture="environment" /></label>
-        <label>@T["Foto oder PDF auswählen"] <InputFile @key="@($"d{wahl}")" OnChange="DazuAsync" accept="image/jpeg,image/png,application/pdf" multiple /></label>
-        <ul aria-live="polite">
-            @foreach (var b in belege)
-            {
-                <li @key="b">@b.Dateiname <button type="button" class="leise" aria-label="@T["{0} entfernen", b.Dateiname]" @onclick="() => belege.Remove(b)">@T["Entfernen"]</button></li>
-            }
-        </ul>
-        @if (liest) { <p role="status">@T["Der Beleg wird geladen …"]</p> }
-        @if (fehler is not null) { <p class="hinweis" role="alert">@fehler</p> }
-    </fieldset>
+    <Belegwahl @bind-Belege="belege" LiestGeaendert="l => liest = l" />
     <label>@T["Betrag in Euro"] <input type="number" min="0.01" step="0.01" inputmode="decimal" class="schmal" required @bind="betrag" /></label>
     <label>@T["Wofür?"] <input maxlength="@Auslagenregeln.ZweckZeichen" required @bind="zweck" placeholder="@Beispiel" /></label>
     <label>@T["Tag des Kaufs"] <input type="date" required max="@Heute.ToString("yyyy-MM-dd")" @bind="tag" /></label>
@@ -29,13 +17,12 @@
 </form>
 
 @code {
-    private readonly List<Belegdatei> belege = [];
+    private IReadOnlyList<Belegdatei> belege = [];
     private decimal? betrag;
-    private string? zweck, fehler;
+    private string? zweck;
     private DateOnly? tag;
     private Guid? ziel;
     private bool liest;
-    private int wahl;
 
     [Parameter, EditorRequired] public DateOnly Heute { get; set; }
 
@@ -50,31 +37,5 @@
 
     protected override void OnInitialized() => tag = Heute;
 
-    private async Task DazuAsync(InputFileChangeEventArgs e)
-    {
-        (fehler, liest) = (null, true);
-        try
-        {
-            foreach (var datei in e.GetMultipleFiles(Belegpruefung.HoechstensDateien))
-            {
-                var d = datei.ContentType.StartsWith("image/", StringComparison.Ordinal) ? await datei.RequestImageFileAsync("image/jpeg", 2000, 2000) : datei;
-                using var inhalt = new MemoryStream();
-                await using (var quelle = d.OpenReadStream(Belegpruefung.HoechstensBytes))
-                {
-                    await quelle.CopyToAsync(inhalt);
-                }
-
-                belege.Add(new(datei.Name, inhalt.ToArray()));
-            }
-        }
-        catch (Exception f) when (f is IOException or InvalidOperationException or JSException or TaskCanceledException)
-        {
-            fehler = T["Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen.", Belegpruefung.HoechstensBytes / 1024 / 1024];
-        }
-
-        liest = false;
-        wahl++;   // dieselbe Datei lässt sich danach noch einmal wählen
-    }
-
-    private Task AbsendenAsync() => Einreichen(new(tag ?? Heute, zweck ?? "", (long)Math.Round((betrag ?? 0) * 100, MidpointRounding.AwayFromZero), ziel ?? Ziele.Select(z => z.Id).FirstOrDefault(), [.. belege]));
+    private Task AbsendenAsync() => Einreichen(new(tag ?? Heute, zweck ?? "", (long)Math.Round((betrag ?? 0) * 100, MidpointRounding.AwayFromZero), ziel ?? Ziele.Select(z => z.Id).FirstOrDefault(), belege));
 }

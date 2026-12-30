@@ -659,73 +659,35 @@ msgid "Protokoll öffnen"
 msgstr "Open the log"
 
 #: Components/Auslagen/Auslagenformular.razor:4
-#: Components/Auslagen/Auslagenpruefung.razor:14
-#, maschinell
-msgid "Beleg"
-msgstr "Receipt"
-
-#: Components/Auslagen/Auslagenformular.razor:5
-#, maschinell
-msgid "Beleg fotografieren"
-msgstr "Take a photo of the receipt"
-
-#: Components/Auslagen/Auslagenformular.razor:6
-#, maschinell
-msgid "Foto oder PDF auswählen"
-msgstr "Choose photo or PDF"
-
-#. {0} = b.Dateiname
-#: Components/Auslagen/Auslagenformular.razor:10
-#, csharp-format, maschinell
-msgid "{0} entfernen"
-msgstr "Remove {0}"
-
-#: Components/Auslagen/Auslagenformular.razor:10
-#, maschinell
-msgid "Entfernen"
-msgstr "Remove"
-
-#: Components/Auslagen/Auslagenformular.razor:13
-#, maschinell
-msgid "Der Beleg wird geladen …"
-msgstr "Loading the receipt …"
-
-#: Components/Auslagen/Auslagenformular.razor:16
 #, maschinell
 msgid "Betrag in Euro"
 msgstr "Amount in euros"
 
-#: Components/Auslagen/Auslagenformular.razor:17
+#: Components/Auslagen/Auslagenformular.razor:5
 #: Components/Auslagen/Auslagenpruefung.razor:10
 #, maschinell
 msgid "Wofür?"
 msgstr "What for?"
 
-#: Components/Auslagen/Auslagenformular.razor:18
+#: Components/Auslagen/Auslagenformular.razor:6
 #, maschinell
 msgid "Tag des Kaufs"
 msgstr "Date of purchase"
 
-#: Components/Auslagen/Auslagenformular.razor:21
+#: Components/Auslagen/Auslagenformular.razor:9
 #, maschinell
 msgid "Für welchen Bereich?"
 msgstr "For which area?"
 
-#: Components/Auslagen/Auslagenformular.razor:23
+#: Components/Auslagen/Auslagenformular.razor:11
 #, maschinell
 msgid "bitte wählen"
 msgstr "please choose"
 
-#: Components/Auslagen/Auslagenformular.razor:28
+#: Components/Auslagen/Auslagenformular.razor:16
 #, maschinell
 msgid "Einreichen"
 msgstr "Submit"
-
-#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
-#: Components/Auslagen/Auslagenformular.razor:72
-#, csharp-format, maschinell
-msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
-msgstr "This file could not be loaded. Please choose a photo (JPG, PNG) or PDF of at most {0} MB."
 
 #: Components/Auslagen/Auslagenpruefung.razor:7
 #: Components/Auslagen/Auslagenpruefung.razor:7
@@ -766,6 +728,12 @@ msgstr "Area"
 #, maschinell
 msgid "Betrag"
 msgstr "Amount"
+
+#: Components/Auslagen/Auslagenpruefung.razor:14
+#: Components/Auslagen/Belegwahl.razor:3
+#, maschinell
+msgid "Beleg"
+msgstr "Receipt"
 
 #: Components/Auslagen/Auslagenpruefung.razor:15
 #: Components/Auswertungsbaukasten.razor:19
@@ -836,6 +804,38 @@ msgstr "donated"
 #, maschinell
 msgid "wartet auf Freigabe"
 msgstr "awaiting approval"
+
+#: Components/Auslagen/Belegwahl.razor:4
+#, maschinell
+msgid "Beleg fotografieren"
+msgstr "Take a photo of the receipt"
+
+#: Components/Auslagen/Belegwahl.razor:5
+#, maschinell
+msgid "Foto oder PDF auswählen"
+msgstr "Choose photo or PDF"
+
+#. {0} = b.Dateiname
+#: Components/Auslagen/Belegwahl.razor:9
+#, csharp-format, maschinell
+msgid "{0} entfernen"
+msgstr "Remove {0}"
+
+#: Components/Auslagen/Belegwahl.razor:9
+#, maschinell
+msgid "Entfernen"
+msgstr "Remove"
+
+#: Components/Auslagen/Belegwahl.razor:12
+#, maschinell
+msgid "Der Beleg wird geladen …"
+msgstr "Loading the receipt …"
+
+#. {0} = Belegpruefung.HoechstensBytes / 1024 / 1024
+#: Components/Auslagen/Belegwahl.razor:51
+#, csharp-format, maschinell
+msgid "Diese Datei ließ sich nicht laden. Bitte ein Foto (JPG, PNG) oder PDF mit höchstens {0} MB wählen."
+msgstr "This file could not be loaded. Please choose a photo (JPG, PNG) or PDF of at most {0} MB."
 
 #: Components/Auslagen/EigeneAuslagen.razor:10
 #, maschinell
